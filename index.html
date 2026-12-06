@@ -26,11 +26,16 @@
   <h1>Hallo Welt</h1>
   <p>Wetter-App – Installationstest</p>
   <p id="modus"></p>
+  <p id="masse"></p>
 <script>
   // Zeigt an, ob die Seite als installierte App (Vollbild) oder im Browser läuft.
   const alsApp = window.matchMedia('(display-mode: standalone)').matches;
   document.getElementById('modus').textContent =
     alsApp ? '✅ Läuft als installierte App' : 'Läuft im Browser – bitte „App installieren“ wählen';
+  const w = window;
+  document.getElementById('masse').textContent =
+    'Fenster: ' + w.innerWidth + ' × ' + w.innerHeight + ' px · Pixelverhältnis: ' + w.devicePixelRatio +
+    ' · Bildschirm: ' + screen.width + ' × ' + screen.height;
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js');
   }

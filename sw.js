@@ -1,5 +1,5 @@
 // Minimaler Service Worker: macht die Seite installierbar und hält sie offline verfügbar.
-const CACHE = 'wetter-test-v1';
+const CACHE = 'wetter-test-v2';
 const DATEIEN = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
