@@ -2,7 +2,6 @@
 // Jede Karte prüft selbst, ob sie laut Einstellungen (⚙️) angezeigt werden soll, und liefert sonst ''.
 import { esc, wochentag } from './ui.js';
 import { einstellung } from './store.js';
-import { imDwdGebiet } from './radar.js';
 
 const r = Math.round;
 const ok = x => x !== null && x !== undefined && !Number.isNaN(x);
@@ -34,8 +33,8 @@ export function renderRegenNah(d) {
     text = `${wort} (${staerke(werte[erster])}) beginnt in ca. ${erster * 15} Min.`;
     ic = '🌦️';
   } else {
-    text = `Kein Niederschlag in den nächsten ${Math.max(1, r(werte.length / 4))} Stunden`;
-    ic = '✅';
+    // Trocken: nur eine schmale, dezente Zeile statt einer ganzen Karte
+    return `<p class="rn-trocken" role="status">☂️ Kein Niederschlag in den nächsten ${Math.max(1, r(werte.length / 4))} Std.</p>`;
   }
 
   let balken = '';
@@ -52,16 +51,6 @@ export function renderRegenNah(d) {
     <div class="rn-text"><span class="ic">${ic}</span><b>${esc(text)}</b></div>
     ${balken}
   </section>`;
-}
-
-// ---------- Regenradar (Knopf, öffnet die Radar-Seite) ----------
-export function renderRadarKnopf(d, ort) {
-  if (!einstellung('radar') || !ort) return '';
-  const text = imDwdGebiet(ort.lat, ort.lon) ? 'Aktuelle Lage und Vorhersage für die nächsten 2 Stunden' : 'Aktuelle Lage der letzten 2 Stunden';
-  return `
-  <button id="btnRadar" class="karte radarknopf" aria-label="Regenradar öffnen">
-    <span class="ic">🛰️</span><span class="rk-text"><b>Regenradar</b><small>${esc(text)}</small></span><span class="pfeil">›</span>
-  </button>`;
 }
 
 // ---------- Schnee und Nullgradgrenze ----------

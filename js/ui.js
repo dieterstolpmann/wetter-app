@@ -32,7 +32,7 @@ export function renderAktuell(d) {
   ];
   return `
   <section class="karte aktuell" aria-label="Aktuelles Wetter">
-    <div class="gross"><span class="ic">${b.icon}</span><span class="temp">${grad(c.temperature_2m)}</span></div>
+    <div class="gross"><span class="ic">${b.icon}</span><span class="temp">${grad(c.temperature_2m)}</span>${einstellung('radar') ? '<button id="btnRadar" class="radar-icon" aria-label="Regenradar öffnen" title="Regenradar">📡</button>' : ''}</div>
     <div class="text">${esc(b.text)}</div>
     <div class="klein">Gefühlt ${grad(c.apparent_temperature)} · Höchstwert ${grad(t.temperature_2m_max[0])} · Tiefstwert ${grad(t.temperature_2m_min[0])}</div>
     <dl class="werte">
