@@ -1,6 +1,10 @@
-// Minimaler Service Worker: macht die Seite installierbar und hält sie offline verfügbar.
-const CACHE = 'wetter-test-v2';
-const DATEIEN = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+// Service Worker: macht die Seite installierbar und hält die App-Dateien offline verfügbar.
+// Wetterdaten selbst werden in der App (localStorage) zwischengespeichert, nicht hier.
+const CACHE = 'wetter-v9';
+const DATEIEN = [
+  './', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
+  'css/style.css', 'js/app.js', 'js/api.js', 'js/store.js', 'js/ui.js', 'js/codes.js', 'js/tag.js', 'js/tagseite.js',
+];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(DATEIEN)));
@@ -14,7 +18,15 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// Erst Netz, bei Fehler Cache (so sieht man Updates sofort).
+// Nur eigene Dateien: erst Netz (so sieht man Updates sofort), bei Fehler der Zwischenspeicher.
 self.addEventListener('fetch', e => {
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  e.respondWith(
+    fetch(e.request).then(antwort => {
+      const kopie = antwort.clone();
+      caches.open(CACHE).then(c => c.put(e.request, kopie));
+      return antwort;
+    }).catch(() => caches.match(e.request))
+  );
 });

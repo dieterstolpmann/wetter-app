@@ -2,43 +2,59 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1e5fa8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Wetter – Test</title>
-<style>
-  html, body { height: 100%; margin: 0; }
-  body {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: linear-gradient(#1e5fa8, #5aa9e6); color: #fff;
-    font-family: system-ui, sans-serif; text-align: center;
-  }
-  h1 { font-size: 2.6rem; margin: .2em 0; }
-  p { font-size: 1.1rem; margin: .3em 1em; }
-  #modus { font-weight: bold; }
-</style>
+<link rel="stylesheet" href="css/style.css">
+<title>Wetter</title>
 </head>
-<body>
-  <div style="font-size:4rem">☀️</div>
-  <h1>Hallo Welt</h1>
-  <p>Wetter-App – Installationstest</p>
-  <p id="modus"></p>
-  <p id="masse"></p>
-<script>
-  // Zeigt an, ob die Seite als installierte App (Vollbild) oder im Browser läuft.
-  const alsApp = window.matchMedia('(display-mode: standalone)').matches;
-  document.getElementById('modus').textContent =
-    alsApp ? '✅ Läuft als installierte App' : 'Läuft im Browser – bitte „App installieren“ wählen';
-  const w = window;
-  document.getElementById('masse').textContent =
-    'Fenster: ' + w.innerWidth + ' × ' + w.innerHeight + ' px · Pixelverhältnis: ' + w.devicePixelRatio +
-    ' · Bildschirm: ' + screen.width + ' × ' + screen.height;
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
-  }
-</script>
+<body data-zeit="tag">
+  <header class="kopf">
+    <button id="btnOrte" class="titel" aria-label="Ort wählen">
+      <span id="ortName">Wetter</span>
+      <small id="stand"></small>
+    </button>
+    <button id="btnStern" class="symbol" hidden>☆</button>
+    <button id="btnReload" class="symbol" aria-label="Aktualisieren">⟳</button>
+  </header>
+  <nav id="chips" class="chips" hidden></nav>
+
+  <main id="inhalt"><p class="laedt">Lade …</p></main>
+
+  <footer class="fuss">
+    Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) ·
+    Ortsdaten: GeoNames
+  </footer>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-kopf">
+      <input id="suche" type="search" placeholder="Ort suchen …" autocomplete="off" autocapitalize="words" enterkeyhint="search">
+      <button id="btnZu" class="symbol" aria-label="Schließen">✕</button>
+    </div>
+    <div id="sheetListe" class="sheet-liste"></div>
+  </div>
+
+  <div id="tagSeite" class="tagseite" hidden>
+    <div class="tagoben">
+    <div class="tagkopf">
+      <button id="btnTagZu" class="symbol" aria-label="Zurück zur Übersicht">←</button>
+      <div class="tagtitel"><b id="tagName"></b><small id="tagDatum"></small></div>
+      <button id="btnTagVor" class="symbol" aria-label="Voriger Tag">‹</button>
+      <button id="btnTagNach" class="symbol" aria-label="Nächster Tag">›</button>
+    </div>
+    <nav id="tagLeiste" class="tagleiste" aria-label="Tage"></nav>
+    <div id="tagReiter" class="reiter" role="tablist">
+      <button data-reiter="ueberblick" role="tab">Überblick</button>
+      <button data-reiter="stuendlich" role="tab">Stündlich</button>
+      <button data-reiter="dreistuendlich" role="tab">3-stündlich</button>
+    </div>
+    </div>
+    <div id="tagInhalt" class="taginhalt"></div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

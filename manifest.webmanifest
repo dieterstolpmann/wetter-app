@@ -1,10 +1,10 @@
 {
-  "name": "Wetter – Test",
+  "name": "Wetter",
   "short_name": "Wetter",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#1e5fa8",
+  "background_color": "#123d73",
   "theme_color": "#1e5fa8",
   "lang": "de",
   "icons": [
