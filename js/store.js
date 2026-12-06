@@ -26,7 +26,27 @@ export function favoritUmschalten(o) {
 export const aktuellerOrt = () => lies('ort', null);
 export const setzeAktuellenOrt = o => schreibe('ort', o);
 
-export const tageAnzeige = () => { const n = lies('tage', 7); return [3, 7, 16].includes(n) ? n : 7; };
+// Ein- und ausschaltbare Anzeigen (Menü ⚙️). Neue Funktionen hier eintragen, dann erscheint der Schalter automatisch.
+export const EINSTELLUNGEN = [
+  { key: 'radar', label: 'Regenradar', hinweis: 'Karte mit Radarbildern, in Deutschland mit 2 Std. Vorhersage', standard: true },
+  { key: 'regenNah', label: 'Regen in den nächsten Stunden', hinweis: 'Minutengenau, z. B. „Regen beginnt in ca. 30 Min.“', standard: true },
+  { key: 'schnee', label: 'Schnee & Nullgradgrenze', hinweis: 'Erscheint nur, wenn Schnee oder Frost in Sicht ist', standard: true },
+  { key: 'luft', label: 'Luftqualität', hinweis: 'Luftqualitäts-Index, Feinstaub, Ozon', standard: true },
+  { key: 'pollen', label: 'Pollen', hinweis: 'Birke, Gräser, Erle, Beifuß, Ambrosia (nur Europa, nur in der Saison)', standard: false },
+  { key: 'modelle', label: 'Modellvergleich', hinweis: 'Wie einig sich die Wettermodelle sind, vor allem bei 8–16 Tagen', standard: true },
+  { key: 'stunden', label: 'Stundenverlauf', hinweis: 'Die nächsten 48 Stunden auf der Startseite', standard: true },
+];
+export function einstellung(key) {
+  const gespeichert = lies('einst', {});
+  if (key in gespeichert) return !!gespeichert[key];
+  const e = EINSTELLUNGEN.find(x => x.key === key);
+  return e ? e.standard : false;
+}
+export function setzeEinstellung(key, wert) {
+  schreibe('einst', { ...lies('einst', {}), [key]: !!wert });
+}
+
+export const tageAnzeige =() => { const n = lies('tage', 7); return [3, 7, 16].includes(n) ? n : 7; };
 export const setzeTageAnzeige = n => schreibe('tage', n);
 
 // Zwischenspeicher: letzte Wetterdaten je Ort, damit die App auch offline etwas zeigt.

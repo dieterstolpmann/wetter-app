@@ -9,10 +9,10 @@
 body[data-zeit="nacht"] { --bg1: #1b2c4d; --bg2: #090f1f; }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; font-size: 14.5px; } /* Grundgröße: alles in rem skaliert mit */
 body {
   margin: 0; min-height: 100vh; color: var(--text);
-  font: 16px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 1rem/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: linear-gradient(var(--bg1), var(--bg2)) fixed;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
@@ -31,7 +31,9 @@ a { color: var(--text2); }
 .titel small { display: block; min-height: 1.1em; }
 .symbol { width: 2.75rem; height: 2.75rem; font-size: 1.5rem; border-radius: 50%; }
 .symbol:active, .titel:active { background: var(--karte); }
-#btnStern { color: var(--akzent); }
+#btnFolgen { font-size: 1.35rem; }
+#btnFolgen[aria-pressed="false"] { opacity: .4; filter: grayscale(1); } /* Folgen aus: ausgegraut */
+#btnFolgen[aria-pressed="true"] { background: var(--karte); }
 @keyframes dreh { to { transform: rotate(360deg); } }
 .dreht { animation: dreh 1s linear infinite; }
 
@@ -98,12 +100,12 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 /* Ort-Auswahl */
 .sheet { position: fixed; inset: 0; z-index: 20; background: linear-gradient(#1c4f8f, #0c2b52); overflow-y: auto; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 .sheet-kopf { display: flex; gap: .3rem; padding: .7rem; position: sticky; top: 0; background: #1c4f8f; }
-#suche { flex: 1; min-width: 0; font: inherit; font-size: 1.1rem; padding: .7rem .9rem; border-radius: .8rem; border: 0; background: #fff; color: #102a4c; }
+#suche { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: .7rem .9rem; border-radius: .8rem; border: 0; background: #fff; color: #102a4c; }
 .sheet-liste { padding: 0 .7rem 2rem; }
 .zeile { display: flex; align-items: center; gap: .7rem; width: 100%; text-align: left; padding: .75rem .5rem; border-bottom: 1px solid var(--linie); }
 .zeile b, .zeile small { display: block; }
 .zeile .waehlen { flex: 1; text-align: left; }
-.zeile .weg { font-size: 1.2rem; padding: .3rem .6rem; }
+.zeile .weg { font-size: 1.4rem; padding: .3rem .7rem; color: #ffd45e; }
 
 .wi { display: inline-block; width: 1em; height: 1em; vertical-align: middle; overflow: visible; }
 
@@ -170,3 +172,71 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 .zeile-std .rg b, .zeile-std .rg small { color: var(--regen); }
 .zeile-std .wd b { font-size: .85rem; font-weight: 600; }
 .zeile-std .extra { grid-column: 1 / -1; font-size: .78rem; color: var(--text2); padding-left: .2rem; }
+
+/* Regen in den nächsten Stunden */
+.regennah { padding: .7rem .9rem; }
+.rn-text { display: flex; align-items: center; gap: .6rem; }
+.rn-text .ic { font-size: 1.5rem; line-height: 1; }
+.rn-text b { font-weight: 600; }
+.rn-balken { display: grid; gap: 2px; align-items: end; height: 2.6rem; margin-top: .6rem; }
+.rn-balken i { display: block; background: var(--regen); border-radius: 2px 2px 0 0; min-height: 2px; opacity: .95; }
+.rn-balken i[style*="height:0%"] { background: rgba(255, 255, 255, .15); }
+.rn-namen { display: grid; gap: 2px; margin-top: .2rem; font-size: .7rem; color: var(--text2); }
+.rn-namen span { white-space: nowrap; overflow: visible; }
+
+/* Schnee / Luft */
+.werte .breit { grid-column: 1 / -1; }
+.werte.klein { margin-top: .6rem; }
+.werte.klein dd { font-size: .95rem; }
+.luft-kopf { display: flex; align-items: center; gap: .5rem; }
+.luft-kopf small { margin-left: auto; }
+.punkt { width: .8rem; height: .8rem; border-radius: 50%; flex: none; }
+.luft-h3 { margin: 1rem 0 .5rem; }
+.pollen { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pollen-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .6rem; border-radius: 2rem; border: 1px solid; background: rgba(0, 0, 0, .14); font-size: .85rem; }
+.pollen-chip i { width: .55rem; height: .55rem; border-radius: 50%; }
+
+/* Modellvergleich */
+.modelle { display: grid; grid-template-columns: minmax(0, 1fr) 3rem 3rem 4.2rem; gap: .35rem .4rem; align-items: baseline; }
+.modelle small { text-align: right; }
+.modelle span { text-align: right; font-variant-numeric: tabular-nums; }
+.modelle .rr { color: var(--regen); }
+.bar i.spanne { background: rgba(255, 255, 255, .3); }
+
+/* Einstellungen */
+.einst-titel { flex: 1; align-self: center; font-size: 1.2rem; padding-left: .3rem; }
+.einst-zeile { display: flex; align-items: center; gap: .8rem; padding: .8rem .5rem; border-bottom: 1px solid var(--linie); cursor: pointer; }
+.einst-zeile > span { flex: 1; min-width: 0; }
+.einst-zeile b, .einst-zeile small { display: block; }
+.einst-zeile small { margin-top: .1rem; }
+.schalter { -webkit-appearance: none; appearance: none; flex: none; width: 2.9rem; height: 1.65rem; border-radius: 1rem; background: rgba(0, 0, 0, .35); position: relative; transition: background .15s; margin: 0; cursor: pointer; }
+.schalter::after { content: ""; position: absolute; top: .17rem; left: .17rem; width: 1.31rem; height: 1.31rem; border-radius: 50%; background: #fff; transition: transform .15s; }
+.schalter:checked { background: #3fbf7f; }
+.schalter:checked::after { transform: translateX(1.25rem); }
+
+/* Regenradar */
+.radarknopf { display: flex; align-items: center; gap: .8rem; width: 100%; text-align: left; padding: .75rem .9rem; }
+.radarknopf .ic { font-size: 1.6rem; line-height: 1; }
+.radarknopf .rk-text { flex: 1; min-width: 0; }
+.radarknopf b, .radarknopf small { display: block; }
+.radarknopf .pfeil { font-size: 1.6rem; color: var(--text2); }
+.radarseite { position: fixed; inset: 0; z-index: 25; display: flex; flex-direction: column; background: #0b1424;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.radarseite[hidden] { display: none; }
+.radarkopf { display: flex; align-items: center; gap: .3rem; padding: .5rem .6rem; background: var(--bg2); }
+.radartitel { min-width: 0; }
+.radartitel b { display: block; font-size: 1.2rem; }
+.radartitel small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#radarKarte { flex: 1; min-height: 0; background: #0d1b2e; }
+.leaflet-container { background: #0d1b2e; font: inherit; }
+.leaflet-control-attribution { font-size: .62rem; background: rgba(0, 0, 0, .55) !important; color: #cfe0f5; }
+.leaflet-control-attribution a { color: #fff; }
+.radarfuss { padding: .6rem .8rem .8rem; background: var(--bg2); display: grid; gap: .35rem; }
+.radarzeit { display: flex; align-items: center; gap: .6rem; min-height: 1.5rem; }
+.radarbadge { background: var(--akzent); color: #3a2c00; font-size: .72rem; font-weight: 700; padding: .1rem .5rem; border-radius: 1rem; }
+.radarsteuerung { display: flex; align-items: center; gap: .5rem; }
+.radarsteuerung input[type=range] { flex: 1; min-width: 0; height: 2rem; accent-color: #fff; }
+.radarlegende { display: flex; align-items: center; gap: .5rem; font-size: .72rem; color: var(--text2); }
+.radarlegende i { flex: 1; height: .5rem; border-radius: .3rem;
+  background: linear-gradient(90deg, #3ee0ff, #19b36b, #9bd400, #ffd400, #ff8a00, #ff2a1f, #c4008a, #6a1bd1); }
+.basiskarte { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6); } /* helle OSM-Karte -> dunkel */

@@ -1,12 +1,16 @@
 // Steuerung: Ort wählen, Daten laden, Seite aufbauen.
-import { sucheOrte, ladeVorhersage } from './api.js';
+import { sucheOrte, ladeVorhersage, ladeLuft, ladeModelle, ortZuKoordinaten } from './api.js';
 import * as store from './store.js';
 import { renderAktuell, renderStunden, renderTage, esc } from './ui.js';
+import { renderRegenNah, renderRadarKnopf, renderSchnee, renderLuft } from './extras.js';
+import { initRadar, oeffneRadar } from './radar.js';
+import { initEinstellungen } from './einst.js';
 import { initTagSeite, oeffneTag, aktualisiereTag } from './tagseite.js';
 
 // Reihenfolge der Abschnitte auf der Seite. Neue Funktionen (Radar, Warnungen, ...) hier ergänzen.
-const ABSCHNITTE = [renderAktuell, renderStunden, renderTage];
+const ABSCHNITTE = [renderRegenNah, renderRadarKnopf, renderAktuell, renderSchnee, renderStunden, renderTage, renderLuft];
 const AUTO_AKTUALISIEREN_NACH_MS = 10 * 60 * 1000;
+const MAX_CHIPS = 3; // so viele Favoriten stehen als Schnellwahl unter der Kopfzeile
 
 const $ = id => document.getElementById(id);
 let ort = null;
@@ -41,22 +45,23 @@ function zeichne(neuerModus) {
        </section>`
     : '';
   $('inhalt').innerHTML = hinweis + ABSCHNITTE.map(f => f(aktuell.daten, ort)).join('');
-  $('stand').textContent = modus === 'offline' ? `Offline · Stand ${zeitpunktText(aktuell.zeit)}`
+  $('stand').textContent = (modus === 'offline' ? `Offline · Stand ${zeitpunktText(aktuell.zeit)}`
     : modus === 'laedt' ? 'Aktualisiere …'
-    : `Stand ${uhrzeitText(aktuell.zeit)} Uhr`;
+    : `Stand ${uhrzeitText(aktuell.zeit)} Uhr`)
+    + (ort && ort.folgt && ortungFehler ? ' · Standort nicht aktuell' : '');
   aktualisiereTag();
 }
 
 function zeichneKopf() {
   $('ortName').textContent = ort ? ort.name : 'Ort wählen';
-  const fav = ort && store.istFavorit(ort);
-  $('btnStern').textContent = fav ? '★' : '☆';
-  $('btnStern').setAttribute('aria-label', fav ? 'Aus Favoriten entfernen' : 'Zu Favoriten hinzufügen');
-  $('btnStern').hidden = !ort;
+  const folgt = !!(ort && ort.folgt);
+  $('btnFolgen').setAttribute('aria-pressed', String(folgt));
+  $('btnFolgen').setAttribute('aria-label', folgt ? 'Standort folgen: an (tippen zum Ausschalten)' : 'Standort folgen: aus (tippen zum Einschalten)');
+  // Nur die ersten Favoriten als Schnellwahl, der Rest steht in der Ortsliste (Tippen auf den Ortsnamen).
   const favs = store.favoriten();
-  $('chips').innerHTML = favs.map(f =>
+  $('chips').innerHTML = favs.slice(0, MAX_CHIPS).map(f =>
     `<button class="chip${ort && store.ortKey(f) === store.ortKey(ort) ? ' an' : ''}" data-key="${esc(store.ortKey(f))}">${esc(f.name)}</button>`
-  ).join('');
+  ).join('') + (favs.length > MAX_CHIPS ? `<button class="chip" data-alle="1">▾ Alle (${favs.length})</button>` : '');
   $('chips').hidden = favs.length === 0;
 }
 
@@ -73,8 +78,18 @@ async function lade() {
   else { aktuell = null; $('inhalt').innerHTML = '<p class="laedt">Lade Wetter …</p>'; $('stand').textContent = ''; }
   $('btnReload').classList.add('dreht');
   try {
-    const daten = await ladeVorhersage(ort.lat, ort.lon);
+    // Zusatzdaten nur holen, wenn sie laut Einstellungen angezeigt werden. Schlägt eine Zusatzabfrage fehl,
+    // bleibt der Rest trotzdem nutzbar (dann gilt der zuletzt gespeicherte Wert oder die Karte entfällt).
+    const brauchtLuft = store.einstellung('luft') || store.einstellung('pollen');
+    const brauchtModelle = store.einstellung('modelle');
+    const [daten, luft, modelle] = await Promise.all([
+      ladeVorhersage(ort.lat, ort.lon),
+      brauchtLuft ? ladeLuft(ort.lat, ort.lon).catch(() => null) : null,
+      brauchtModelle ? ladeModelle(ort.lat, ort.lon).catch(() => null) : null,
+    ]);
     if (nummer !== ladeNummer) return; // inzwischen anderer Ort gewählt
+    daten.luft = luft || (cache && cache.daten.luft) || null;
+    daten.modelle = modelle || (cache && cache.daten.modelle) || null;
     store.cacheSchreiben(ort, daten);
     aktuell = { zeit: Date.now(), daten };
     zeichne('ok');
@@ -108,12 +123,12 @@ function schliesseSheet() { $('sheet').hidden = true; }
 function zeigeFavoriten() {
   const favs = store.favoriten();
   $('sheetListe').innerHTML = `
-    <button class="zeile" id="btnStandort"><span>📍</span><span><b>Mein Standort</b><small>Fragt das Handy nach deiner Position</small></span></button>
+    <button class="zeile" id="btnStandort"><span>📍</span><span><b>Mein Standort</b><small>Folgt dir automatisch, wenn du unterwegs bist</small></span></button>
     ${favs.length ? '<h3>Favoriten</h3>' : '<p class="hinweis">Noch keine Favoriten. Ort suchen und oben auf ☆ tippen.</p>'}
     ${favs.map(f => `
       <div class="zeile">
         <button class="waehlen" data-key="${esc(store.ortKey(f))}"><b>${esc(f.name)}</b><small>${esc(f.region)}</small></button>
-        <button class="weg" data-weg="${esc(store.ortKey(f))}" aria-label="${esc(f.name)} entfernen">🗑️</button>
+        <button class="weg" data-weg="${esc(store.ortKey(f))}" aria-label="${esc(f.name)} aus Favoriten entfernen">★</button>
       </div>`).join('')}`;
 }
 
@@ -125,30 +140,114 @@ async function suche(text) {
     if ($('suche').value.trim() !== text) return; // veraltet
     window.__treffer = treffer;
     liste.innerHTML = treffer.length
-      ? treffer.map((t, i) => `<button class="zeile" data-treffer="${i}"><span>📍</span><span><b>${esc(t.name)}</b><small>${esc(t.region)}</small></span></button>`).join('')
+      ? treffer.map((t, i) => `
+        <div class="zeile">
+          <button class="waehlen" data-treffer="${i}"><b>${esc(t.name)}</b><small>${esc(t.region)}</small></button>
+          <button class="weg" data-favtreffer="${i}" aria-label="${esc(t.name)} als Favorit umschalten">${store.istFavorit(t) ? '★' : '☆'}</button>
+        </div>`).join('')
       : '<p class="hinweis">Kein Ort gefunden.</p>';
   } catch {
     liste.innerHTML = '<p class="hinweis">Suche nicht möglich. Bitte Internetverbindung prüfen.</p>';
   }
 }
 
-function standortHolen() {
-  if (!navigator.geolocation) { alert('Dieses Gerät kann den Standort nicht bestimmen.'); return; }
-  $('sheetListe').innerHTML = '<p class="hinweis">Standort wird ermittelt …</p>';
-  navigator.geolocation.getCurrentPosition(
-    pos => waehleOrt({ name: 'Mein Standort', region: '', lat: +pos.coords.latitude.toFixed(2), lon: +pos.coords.longitude.toFixed(2) }),
-    () => { zeigeFavoriten(); $('sheetListe').insertAdjacentHTML('afterbegin', '<p class="hinweis">Standort nicht verfügbar. Bitte den Zugriff erlauben oder einen Ort suchen.</p>'); },
-    { enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000 }
-  );
+// Schalter im ⚙️-Menü: Seite neu aufbauen; fehlen dafür noch Daten (z. B. Pollen eben erst eingeschaltet), neu laden.
+function einstellungGeaendert() {
+  if (!aktuell) return;
+  const d = aktuell.daten;
+  const fehlt = ((store.einstellung('luft') || store.einstellung('pollen')) && !d.luft)
+    || (store.einstellung('modelle') && !d.modelle);
+  if (fehlt) lade(); else zeichne();
+}
+
+// ---------- Mein Standort (folgt dem Handy) ----------
+// Ein Ort mit folgt:true wandert mit: Position und Ortsname werden bei Start, Rückkehr in die App,
+// Aktualisieren und alle 5 Minuten neu bestimmt. Im Hintergrund kann eine Web-App nicht orten.
+const STANDORT_INTERVALL_MS = 5 * 60 * 1000;
+let positionLaeuft = false;
+let ortungFehler = false;
+
+function holePosition() {
+  return new Promise((ok, nein) => {
+    if (!navigator.geolocation) return nein(new Error('keine Ortung'));
+    navigator.geolocation.getCurrentPosition(ok, nein, { enableHighAccuracy: false, timeout: 15000, maximumAge: 2 * 60 * 1000 });
+  });
+}
+
+async function ortsnameZu(lat, lon) {
+  try {
+    const treffer = await ortZuKoordinaten(lat, lon);
+    if (treffer) return treffer;
+  } catch { /* ohne Namen weitermachen, das Wetter geht trotzdem */ }
+  return { name: 'Mein Standort', region: '' };
+}
+
+async function standortAktualisieren(neuLaden) {
+  if (!ort || !ort.folgt || positionLaeuft) return;
+  positionLaeuft = true;
+  try {
+    const pos = await holePosition();
+    const lat = +pos.coords.latitude.toFixed(2), lon = +pos.coords.longitude.toFixed(2);
+    ortungFehler = false;
+    if (store.ortKey({ lat, lon }) === store.ortKey(ort)) {
+      if (neuLaden) lade(); else if (aktuell) zeichne();
+      return;
+    }
+    const { name, region } = await ortsnameZu(lat, lon);
+    if (!ort || !ort.folgt) return; // inzwischen anderer Ort gewählt
+    ort = { name, region, lat, lon, folgt: true };
+    store.setzeAktuellenOrt(ort);
+    zeichneKopf();
+    lade();
+  } catch {
+    ortungFehler = true;
+    if (neuLaden) lade(); else if (aktuell) zeichne();
+  } finally {
+    positionLaeuft = false;
+  }
+}
+
+// Schalter in der Kopfzeile: aus = der Ort bleibt, wo er ist; an = Ort springt auf den aktuellen Standort und wandert mit.
+function folgenUmschalten() {
+  if (ort && ort.folgt) {
+    ort = { ...ort, folgt: false };
+    store.setzeAktuellenOrt(ort);
+    ortungFehler = false;
+    zeichneKopf();
+    if (aktuell) zeichne();
+  } else {
+    standortHolen(false);
+  }
+}
+
+async function standortHolen(imSheet = true) {
+  if (imSheet) $('sheetListe').innerHTML = '<p class="hinweis">Standort wird ermittelt …</p>';
+  else $('stand').textContent = 'Standort wird ermittelt …';
+  try {
+    const pos = await holePosition();
+    const lat = +pos.coords.latitude.toFixed(2), lon = +pos.coords.longitude.toFixed(2);
+    const { name, region } = await ortsnameZu(lat, lon);
+    ortungFehler = false;
+    waehleOrt({ name, region, lat, lon, folgt: true });
+  } catch {
+    if (imSheet) {
+      zeigeFavoriten();
+      $('sheetListe').insertAdjacentHTML('afterbegin', '<p class="hinweis">Standort nicht verfügbar. Bitte den Zugriff erlauben oder einen Ort suchen.</p>');
+    } else {
+      $('stand').textContent = 'Standort nicht verfügbar – bitte Zugriff erlauben';
+    }
+  }
 }
 
 // ---------- Ereignisse ----------
 function verdrahten() {
   initTagSeite(() => (aktuell ? aktuell.daten : null));
+  initEinstellungen(einstellungGeaendert);
+  initRadar();
   $('btnOrte').addEventListener('click', oeffneSheet);
   $('btnZu').addEventListener('click', schliesseSheet);
-  $('btnReload').addEventListener('click', lade);
-  $('btnStern').addEventListener('click', () => { if (ort) { store.favoritUmschalten(ort); zeichneKopf(); } });
+  $('btnReload').addEventListener('click', () => (ort && ort.folgt ? standortAktualisieren(true) : lade()));
+  $('btnFolgen').addEventListener('click', folgenUmschalten);
 
   $('suche').addEventListener('input', () => {
     clearTimeout(sucheTimer);
@@ -162,6 +261,13 @@ function verdrahten() {
     if (!k) return;
     if (k.id === 'btnStandort') return standortHolen();
     if (k.dataset.treffer !== undefined) return waehleOrt(window.__treffer[+k.dataset.treffer]);
+    if (k.dataset.favtreffer !== undefined) {
+      const t = window.__treffer[+k.dataset.favtreffer];
+      store.favoritUmschalten(t);
+      k.textContent = store.istFavorit(t) ? '★' : '☆';
+      zeichneKopf();
+      return;
+    }
     if (k.dataset.key) return waehleOrt(store.favoriten().find(f => store.ortKey(f) === k.dataset.key));
     if (k.dataset.weg) {
       const f = store.favoriten().find(x => store.ortKey(x) === k.dataset.weg);
@@ -171,8 +277,10 @@ function verdrahten() {
   });
 
   $('chips').addEventListener('click', e => {
-    const k = e.target.closest('button[data-key]');
-    if (k) waehleOrt(store.favoriten().find(f => store.ortKey(f) === k.dataset.key));
+    const k = e.target.closest('button');
+    if (!k) return;
+    if (k.dataset.alle) return oeffneSheet();
+    if (k.dataset.key) waehleOrt(store.favoriten().find(f => store.ortKey(f) === k.dataset.key));
   });
 
   $('inhalt').addEventListener('click', e => {
@@ -181,7 +289,8 @@ function verdrahten() {
     const k = e.target.closest('button');
     if (!k) return;
     if (k.dataset.tage) { store.setzeTageAnzeige(+k.dataset.tage); zeichne(); window.scrollTo({ top: window.scrollY }); }
-    if (k.id === 'btnNochmal') lade();
+    if (k.id === 'btnRadar') { oeffneRadar(ort); return; }
+    if (k.id === 'btnNochmal') (ort && ort.folgt ? standortAktualisieren(true) : lade());
   });
 
   $('inhalt').addEventListener('keydown', e => {
@@ -190,8 +299,13 @@ function verdrahten() {
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && ort && aktuell && Date.now() - aktuell.zeit > AUTO_AKTUALISIEREN_NACH_MS) lade();
+    if (document.hidden || !ort) return;
+    const veraltet = !!aktuell && Date.now() - aktuell.zeit > AUTO_AKTUALISIEREN_NACH_MS;
+    if (ort.folgt) standortAktualisieren(veraltet); // Position neu bestimmen, Wetter nur laden wenn nötig
+    else if (veraltet) lade();
   });
+  // Solange die App offen ist, regelmäßig prüfen, ob man weitergezogen ist.
+  setInterval(() => { if (!document.hidden && ort && ort.folgt) standortAktualisieren(false); }, STANDORT_INTERVALL_MS);
 }
 
 // ---------- Start ----------
@@ -205,7 +319,7 @@ function start() {
   }
   ort = store.aktuellerOrt();
   zeichneKopf();
-  if (ort) lade();
+  if (ort) { lade(); standortAktualisieren(false); } // zeigt sofort gespeicherte Daten, prüft parallel die Position
   else { $('inhalt').innerHTML = '<p class="laedt">Willkommen! Tippe oben auf „Ort wählen“.</p>'; oeffneSheet(); }
 }
 start();

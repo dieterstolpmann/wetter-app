@@ -17,8 +17,9 @@
       <span id="ortName">Wetter</span>
       <small id="stand"></small>
     </button>
-    <button id="btnStern" class="symbol" hidden>☆</button>
+    <button id="btnFolgen" class="symbol" aria-pressed="false" aria-label="Standort folgen">📍</button>
     <button id="btnReload" class="symbol" aria-label="Aktualisieren">⟳</button>
+    <button id="btnEinst" class="symbol" aria-label="Einstellungen">⚙️</button>
   </header>
   <nav id="chips" class="chips" hidden></nav>
 
@@ -26,7 +27,8 @@
 
   <footer class="fuss">
     Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) ·
-    Ortsdaten: GeoNames
+    Ortsdaten: GeoNames, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende ·
+    Luft- und Pollendaten: Copernicus (CAMS) · Radar: Deutscher Wetterdienst, RainViewer
   </footer>
 
   <div id="sheet" class="sheet" hidden>
@@ -35,6 +37,30 @@
       <button id="btnZu" class="symbol" aria-label="Schließen">✕</button>
     </div>
     <div id="sheetListe" class="sheet-liste"></div>
+  </div>
+
+  <div id="radar" class="radarseite" hidden>
+    <div class="radarkopf">
+      <button id="btnRadarZu" class="symbol" aria-label="Zurück zur Übersicht">←</button>
+      <div class="radartitel"><b>Regenradar</b><small id="radarInfo"></small></div>
+    </div>
+    <div id="radarKarte"></div>
+    <div class="radarfuss">
+      <div class="radarzeit"><b id="radarZeit"></b><span id="radarBadge" class="radarbadge" hidden></span></div>
+      <div class="radarsteuerung">
+        <button id="btnRadarPlay" class="symbol" aria-label="Abspielen">▶</button>
+        <input id="radarSlider" type="range" min="0" max="0" value="0" step="1" aria-label="Zeitpunkt" disabled>
+      </div>
+      <div class="radarlegende" aria-label="Regenstärke"><span>leicht</span><i></i><span>stark</span></div>
+    </div>
+  </div>
+
+  <div id="einst" class="sheet" hidden>
+    <div class="sheet-kopf">
+      <b class="einst-titel">Einstellungen</b>
+      <button id="btnEinstZu" class="symbol" aria-label="Schließen">✕</button>
+    </div>
+    <div id="einstListe" class="sheet-liste"></div>
   </div>
 
   <div id="tagSeite" class="tagseite" hidden>

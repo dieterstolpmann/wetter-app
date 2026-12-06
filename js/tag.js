@@ -2,6 +2,7 @@
 // Alle Daten werden vorsichtig gelesen: Fehlt etwas (z. B. in älteren gespeicherten Daten), erscheint "–".
 import { beschreibung, windrichtung } from './codes.js';
 import { esc } from './ui.js';
+import { renderModelle } from './extras.js';
 
 const r = x => Math.round(x);
 const ok = x => x !== null && x !== undefined && !Number.isNaN(x);
@@ -144,7 +145,8 @@ function ueberblick(d, i) {
     <section class="karte"><h2>Tagesabschnitte</h2><div class="abschnitte">${abschnitte}</div></section>` : ''}
     <section class="karte"><h2>Werte des Tages</h2>
       <dl class="werte">${werte.map(([ic, name, w]) => `<div><dt>${ic} ${name}</dt><dd>${esc(w)}</dd></div>`).join('')}</dl>
-    </section>`;
+    </section>
+    ${renderModelle(d, i)}`;
 }
 
 // ---------- Reiter 2 und 3: Tabellen ----------

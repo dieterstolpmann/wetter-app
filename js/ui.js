@@ -1,7 +1,7 @@
 // Darstellung: jeder Abschnitt der Wetterseite ist eine eigene Funktion, die HTML liefert.
 // Neue Abschnitte (Radar, Warnungen, ...) werden in app.js einfach in die Liste ABSCHNITTE eingetragen.
 import { beschreibung, windrichtung } from './codes.js';
-import { tageAnzeige } from './store.js';
+import { tageAnzeige, einstellung } from './store.js';
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -9,8 +9,9 @@ export const esc = s => String(s).replace(/[&<>"']/g, c => (
 const r = x => Math.round(x);
 const grad = x => `${r(x)}°`;
 const uhrzeit = iso => iso.slice(11, 16);
+const ok = x => x !== null && x !== undefined && !Number.isNaN(x);
 
-const wochentag = iso => new Intl.DateTimeFormat('de-DE', { weekday: 'short', timeZone: 'UTC' })
+export const wochentag = iso => new Intl.DateTimeFormat('de-DE', { weekday: 'short', timeZone: 'UTC' })
   .format(new Date(iso.slice(0, 10) + 'T00:00:00Z')).replace('.', '');
 const datum = iso => new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
   .format(new Date(iso.slice(0, 10) + 'T00:00:00Z'));
@@ -42,6 +43,7 @@ export function renderAktuell(d) {
 
 // ---------- Stundenverlauf (48 Stunden) ----------
 export function renderStunden(d) {
+  if (!einstellung('stunden')) return '';
   const h = d.hourly;
   const jetzt = d.current.time.slice(0, 13) + ':00';
   const start = Math.max(0, h.time.findIndex(z => z >= jetzt));
@@ -73,14 +75,28 @@ export function renderStunden(d) {
 export function renderTage(d) {
   const t = d.daily;
   const n = tageAnzeige();
-  const tiefste = Math.min(...t.temperature_2m_min.slice(0, n));
-  const hoechste = Math.max(...t.temperature_2m_max.slice(0, n));
+  // Mit Modellvergleich: Balken zeigt zusätzlich die Bandbreite der Modelle (heller Hintergrund).
+  const mod = einstellung('modelle') && d.modelle ? d.modelle : null;
+  const umfang = i => {
+    let lo = t.temperature_2m_min[i], hi = t.temperature_2m_max[i];
+    if (mod) for (const k of ['icon', 'ecmwf', 'gfs']) {
+      const m = mod[k];
+      if (!m) continue;
+      if (ok(m.tmin[i])) lo = Math.min(lo, m.tmin[i]);
+      if (ok(m.tmax[i])) hi = Math.max(hi, m.tmax[i]);
+    }
+    return [lo, hi];
+  };
+  const alle = Array.from({ length: Math.min(n, t.time.length) }, (_, i) => umfang(i));
+  const tiefste = Math.min(...alle.map(x => x[0]));
+  const hoechste = Math.max(...alle.map(x => x[1]));
   const spanne = Math.max(1, hoechste - tiefste);
   let zeilen = '';
   for (let i = 0; i < n && i < t.time.length; i++) {
     const beschr = beschreibung(t.weather_code[i], 1);
     const links = ((t.temperature_2m_min[i] - tiefste) / spanne) * 100;
     const breite = Math.max(6, ((t.temperature_2m_max[i] - t.temperature_2m_min[i]) / spanne) * 100);
+    const hell = mod ? `<i class="spanne" style="left:${(((alle[i][0] - tiefste) / spanne) * 100).toFixed(0)}%;width:${Math.max(6, ((alle[i][1] - alle[i][0]) / spanne) * 100).toFixed(0)}%"></i>` : '';
     const name = i === 0 ? 'Heute' : i === 1 ? 'Morgen' : wochentag(t.time[i]);
     const regen = t.precipitation_probability_max[i];
     zeilen += `
@@ -89,7 +105,7 @@ export function renderTage(d) {
         <span class="ic" title="${esc(beschr.text)}">${beschr.icon}</span>
         <span class="rr"><b>${regen != null && regen >= 10 ? regen + ' %' : ''}</b><small>${t.precipitation_sum[i] >= 0.1 ? t.precipitation_sum[i].toFixed(1) + ' mm' : ''}</small></span>
         <span class="tmin">${grad(t.temperature_2m_min[i])}</span>
-        <span class="bar"><i style="left:${links.toFixed(0)}%;width:${breite.toFixed(0)}%"></i></span>
+        <span class="bar">${hell}<i style="left:${links.toFixed(0)}%;width:${breite.toFixed(0)}%"></i></span>
         <span class="tmax">${grad(t.temperature_2m_max[i])}</span>
       </div>`;
   }
@@ -101,7 +117,7 @@ export function renderTage(d) {
       <div class="umschalter" role="group" aria-label="Anzahl Tage">${knopf(3)}${knopf(7)}${knopf(16)}</div>
     </div>
     <div class="tage">${zeilen}</div>
-    <p class="hinweis">Tippe auf einen Tag für Details.</p>
+    <p class="hinweis">Tippe auf einen Tag für Details.${mod ? ' Der hellere Balken dahinter zeigt, wie weit die Wettermodelle auseinanderliegen.' : ''}</p>
     ${n > 7 ? '<p class="hinweis">Ab dem 8. Tag sind Vorhersagen deutlich unsicherer (blasser dargestellt), die letzten beiden Tage sind besonders vage.</p>' : ''}
   </section>`;
 }

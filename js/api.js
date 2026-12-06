@@ -1,6 +1,7 @@
 // Alle Netzwerkabfragen an Open-Meteo (Wetterdaten: Open-Meteo.com, CC BY 4.0).
 const GEO = 'https://geocoding-api.open-meteo.com/v1/search';
 const VORHERSAGE = 'https://api.open-meteo.com/v1/forecast';
+const LUFT = 'https://air-quality-api.open-meteo.com/v1/air-quality';
 
 async function holeJson(url) {
   const antwort = await fetch(url, { signal: AbortSignal.timeout(12000) });
@@ -19,6 +20,18 @@ export async function sucheOrte(name) {
   }));
 }
 
+// Ortsname zu Koordinaten (OpenStreetMap Nominatim, © OpenStreetMap-Mitwirkende, ODbL).
+// Liefert { name, region } oder null, wenn nichts gefunden wurde.
+export async function ortZuKoordinaten(lat, lon) {
+  const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&addressdetails=1&accept-language=de&lat=${lat}&lon=${lon}`;
+  const daten = await holeJson(url);
+  const a = daten.address || {};
+  // kleinste Ortsebene zuerst (Dorf vor Stadt), damit z. B. der Ortsteil statt der Nachbarstadt erscheint
+  const name = a.village || a.town || a.city || a.municipality || a.suburb || a.hamlet;
+  if (!name) return null;
+  return { name, region: [a.state, a.country].filter(Boolean).join(', ') };
+}
+
 export function ladeVorhersage(lat, lon) {
   const p = new URLSearchParams({
     latitude: lat,
@@ -27,8 +40,57 @@ export function ladeVorhersage(lat, lon) {
     forecast_days: 16,
     wind_speed_unit: 'kmh',
     current: 'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
-    hourly: 'temperature_2m,apparent_temperature,relative_humidity_2m,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,precipitation,weather_code,is_day',
-    daily: 'weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,precipitation_hours,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunshine_duration,sunrise,sunset,uv_index_max',
+    hourly: 'temperature_2m,apparent_temperature,relative_humidity_2m,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,precipitation,weather_code,is_day,snowfall,snow_depth,freezing_level_height',
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,precipitation_hours,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunshine_duration,sunrise,sunset,uv_index_max,snowfall_sum',
+    minutely_15: 'precipitation', // Regen in 15-Minuten-Schritten für "Regen in 20 Min."
+    forecast_minutely_15: 12,     // = die nächsten 3 Stunden
   });
   return holeJson(`${VORHERSAGE}?${p}`);
+}
+
+// Luftqualität und Pollen (eigener Open-Meteo-Dienst; Daten: Copernicus CAMS). Wird klein zusammengefasst gespeichert.
+export async function ladeLuft(lat, lon) {
+  const p = new URLSearchParams({
+    latitude: lat, longitude: lon, timezone: 'auto', forecast_days: 2,
+    current: 'european_aqi,pm10,pm2_5,ozone,nitrogen_dioxide',
+    hourly: 'birch_pollen,grass_pollen,alder_pollen,mugwort_pollen,ragweed_pollen',
+  });
+  const d = await holeJson(`${LUFT}?${p}`);
+  const c = d.current || {};
+  const h = d.hourly || { time: [] };
+  const jetzt = c.time ? c.time.slice(0, 13) + ':00' : '';
+  const von = Math.max(0, h.time.findIndex(z => z >= jetzt));
+  // Höchster Wert der nächsten 24 Stunden je Pollenart (null = keine Daten für diesen Ort)
+  const maxWert = name => {
+    const l = (h[name] || []).slice(von, von + 24).filter(x => x !== null && x !== undefined);
+    return l.length ? Math.max(...l) : null;
+  };
+  return {
+    aqi: c.european_aqi ?? null, pm10: c.pm10 ?? null, pm25: c.pm2_5 ?? null,
+    o3: c.ozone ?? null, no2: c.nitrogen_dioxide ?? null,
+    pollen: {
+      birke: maxWert('birch_pollen'), gras: maxWert('grass_pollen'), erle: maxWert('alder_pollen'),
+      beifuss: maxWert('mugwort_pollen'), ambrosia: maxWert('ragweed_pollen'),
+    },
+  };
+}
+
+// Mehrere Wettermodelle im Vergleich (Tageswerte, 16 Tage). Die Zeitachse ist dieselbe wie bei ladeVorhersage.
+const MODELLE = { icon: 'icon_seamless', ecmwf: 'ecmwf_ifs025', gfs: 'gfs_seamless' };
+export async function ladeModelle(lat, lon) {
+  const p = new URLSearchParams({
+    latitude: lat, longitude: lon, timezone: 'auto', forecast_days: 16,
+    models: Object.values(MODELLE).join(','),
+    daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum',
+  });
+  const d = await holeJson(`${VORHERSAGE}?${p}`);
+  const aus = { time: d.daily.time };
+  for (const [kurz, name] of Object.entries(MODELLE)) {
+    aus[kurz] = {
+      tmax: d.daily[`temperature_2m_max_${name}`] || [],
+      tmin: d.daily[`temperature_2m_min_${name}`] || [],
+      rr: d.daily[`precipitation_sum_${name}`] || [],
+    };
+  }
+  return aus;
 }
