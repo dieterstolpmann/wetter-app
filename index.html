@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1e5fa8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Wetter – Test</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: linear-gradient(#1e5fa8, #5aa9e6); color: #fff;
+    font-family: system-ui, sans-serif; text-align: center;
+  }
+  h1 { font-size: 2.6rem; margin: .2em 0; }
+  p { font-size: 1.1rem; margin: .3em 1em; }
+  #modus { font-weight: bold; }
+</style>
+</head>
+<body>
+  <div style="font-size:4rem">☀️</div>
+  <h1>Hallo Welt</h1>
+  <p>Wetter-App – Installationstest</p>
+  <p id="modus"></p>
+<script>
+  // Zeigt an, ob die Seite als installierte App (Vollbild) oder im Browser läuft.
+  const alsApp = window.matchMedia('(display-mode: standalone)').matches;
+  document.getElementById('modus').textContent =
+    alsApp ? '✅ Läuft als installierte App' : 'Läuft im Browser – bitte „App installieren“ wählen';
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</body>
+</html>
