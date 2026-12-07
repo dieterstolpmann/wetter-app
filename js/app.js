@@ -324,4 +324,19 @@ function start() {
 }
 start();
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+// Version anzeigen (Fußzeile und Einstellungen), damit man sieht, welche Fassung wirklich läuft.
+const versionText = `Version ${self.APP_VERSION || '?'}`;
+$('version').textContent = versionText;
+
+// Service Worker: Updates immer am Server prüfen (nicht aus dem Browser-Zwischenspeicher) und
+// bei neuer Version die Seite einmal neu laden, damit sofort die neue Fassung läuft.
+if ('serviceWorker' in navigator) {
+  const hatteSw = !!navigator.serviceWorker.controller;
+  let neuGeladen = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hatteSw && !neuGeladen) { neuGeladen = true; location.reload(); }
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  });
+}

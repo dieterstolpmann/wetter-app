@@ -9,7 +9,7 @@ function oeffne() {
     <label class="einst-zeile">
       <span><b>${esc(e.label)}</b><small>${esc(e.hinweis)}</small></span>
       <input type="checkbox" class="schalter" role="switch" data-key="${esc(e.key)}"${einstellung(e.key) ? ' checked' : ''}>
-    </label>`).join('') + '<p class="hinweis">Die Einstellungen gelten nur auf diesem Gerät.</p>';
+    </label>`).join('') + `<p class="hinweis">Die Einstellungen gelten nur auf diesem Gerät.</p><p class="hinweis">Version ${esc(self.APP_VERSION || '?')}</p>`;
   $('einst').hidden = false;
 }
 

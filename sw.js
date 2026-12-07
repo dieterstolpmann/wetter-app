@@ -1,8 +1,9 @@
 // Service Worker: macht die Seite installierbar und hält die App-Dateien offline verfügbar.
 // Wetterdaten selbst werden in der App (localStorage) zwischengespeichert, nicht hier.
-const CACHE = 'wetter-v19';
+importScripts('version.js'); // setzt self.APP_VERSION
+const CACHE = 'wetter-v' + self.APP_VERSION;
 const DATEIEN = [
-  './', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
+  './', 'index.html', 'version.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'css/style.css', 'js/app.js', 'js/api.js', 'js/store.js', 'js/ui.js', 'js/codes.js', 'js/tag.js', 'js/tagseite.js', 'js/extras.js', 'js/einst.js', 'js/radar.js', 'lib/leaflet.js', 'lib/leaflet.css',
 ];
 
@@ -23,7 +24,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request).then(antwort => {
+    fetch(e.request, { cache: 'no-cache' }).then(antwort => {
       const kopie = antwort.clone();
       caches.open(CACHE).then(c => c.put(e.request, kopie));
       return antwort;
