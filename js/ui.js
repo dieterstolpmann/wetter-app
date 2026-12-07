@@ -24,7 +24,7 @@ export function renderAktuell(d) {
     ['💨', 'Wind', `${r(c.wind_speed_10m)} km/h ${windrichtung(c.wind_direction_10m)}`],
     ['🌬️', 'Böen', `${r(c.wind_gusts_10m)} km/h`],
     ['💧', 'Luftfeuchte', `${r(c.relative_humidity_2m)} %`],
-    ['☔', 'Regen heute', `${t.precipitation_probability_max[0] ?? '–'} % · ${(t.precipitation_sum[0] ?? 0).toFixed(1)} mm`],
+    ['☔', 'Regen heute', `${t.precipitation_probability_max[0] ?? '–'} % · ${(t.precipitation_sum[0] ?? 0).toFixed(1)} mm`, true],
     ['🧭', 'Luftdruck', `${r(c.pressure_msl)} hPa`],
     ['🕶️', 'UV-Index', `${r(t.uv_index_max[0])}`],
     ['🌅', 'Sonnenaufgang', uhrzeit(t.sunrise[0])],
@@ -32,11 +32,11 @@ export function renderAktuell(d) {
   ];
   return `
   <section class="karte aktuell" aria-label="Aktuelles Wetter">
-    <div class="gross"><span class="ic">${b.icon}</span><span class="temp">${grad(c.temperature_2m)}</span>${einstellung('radar') ? '<button id="btnRadar" class="radar-icon" aria-label="Regenradar öffnen" title="Regenradar">📡</button>' : ''}</div>
+    <div class="gross"><span class="ic">${b.icon}</span><span class="temp">${grad(c.temperature_2m)}</span></div>
     <div class="text">${esc(b.text)}</div>
     <div class="klein">Gefühlt ${grad(c.apparent_temperature)} · Höchstwert ${grad(t.temperature_2m_max[0])} · Tiefstwert ${grad(t.temperature_2m_min[0])}</div>
     <dl class="werte">
-      ${werte.map(([ic, name, wert]) => `<div><dt>${ic} ${name}</dt><dd>${esc(wert)}</dd></div>`).join('')}
+      ${werte.map(([ic, name, wert, radar]) => `<div${radar && einstellung('radar') ? ' class="mit-radar"' : ''}><dt>${ic} ${name}</dt><dd>${esc(wert)}</dd>${radar && einstellung('radar') ? '<button id="btnRadar" class="radar-icon" aria-label="Regenradar öffnen" title="Regenradar">📡</button>' : ''}</div>`).join('')}
     </dl>
   </section>`;
 }

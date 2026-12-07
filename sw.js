@@ -1,6 +1,6 @@
 // Service Worker: macht die Seite installierbar und hält die App-Dateien offline verfügbar.
 // Wetterdaten selbst werden in der App (localStorage) zwischengespeichert, nicht hier.
-const CACHE = 'wetter-v17';
+const CACHE = 'wetter-v19';
 const DATEIEN = [
   './', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'css/style.css', 'js/app.js', 'js/api.js', 'js/store.js', 'js/ui.js', 'js/codes.js', 'js/tag.js', 'js/tagseite.js', 'js/extras.js', 'js/einst.js', 'js/radar.js', 'lib/leaflet.js', 'lib/leaflet.css',
