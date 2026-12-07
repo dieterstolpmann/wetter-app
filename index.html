@@ -20,6 +20,7 @@
     <button id="btnFolgen" class="symbol" aria-pressed="false" aria-label="Standort folgen">📍</button>
     <button id="btnReload" class="symbol" aria-label="Aktualisieren">⟳</button>
     <button id="btnEinst" class="symbol" aria-label="Einstellungen">⚙️</button>
+    <button id="btnHilfe" class="symbol hilfe-knopf" aria-label="Hilfe">?</button>
   </header>
   <nav id="chips" class="chips" hidden></nav>
 
@@ -62,6 +63,14 @@
       <button id="btnEinstZu" class="symbol" aria-label="Schließen">✕</button>
     </div>
     <div id="einstListe" class="sheet-liste"></div>
+  </div>
+
+  <div id="hilfe" class="sheet" hidden>
+    <div class="sheet-kopf">
+      <b class="einst-titel">Hilfe</b>
+      <button id="btnHilfeZu" class="symbol" aria-label="Schließen">✕</button>
+    </div>
+    <div id="hilfeInhalt" class="sheet-liste hilfetext"></div>
   </div>
 
   <div id="tagSeite" class="tagseite" hidden>

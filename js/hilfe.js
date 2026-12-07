@@ -1,0 +1,69 @@
+// Hilfeseite (?): Bedienung und saubere Installation als App.
+const $ = id => document.getElementById(id);
+
+let installAngebot = null; // Chrome meldet, dass die App installierbar ist
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installAngebot = e; });
+window.addEventListener('appinstalled', () => { installAngebot = null; });
+
+const schonApp = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+function installBlock() {
+  if (schonApp()) return '<p class="ok">✅ Du nutzt gerade die installierte App. Alles in Ordnung.</p>';
+  const knopf = installAngebot ? '<button id="btnInstallieren" class="knopf">App jetzt installieren</button>' : '';
+  return `${knopf}
+    <h3>Android (Chrome)</h3>
+    <ol>
+      <li>Den Link zur Wetter-App <b>direkt in Chrome</b> öffnen. Nicht in WhatsApp, E-Mail oder Samsung Internet – dort fehlt die Installation oder sie wird nur als Lesezeichen angelegt.</li>
+      <li>Oben rechts auf die <b>drei Punkte ⋮</b> tippen.</li>
+      <li><b>„App installieren“</b> wählen. Steht dort nur „Zum Startbildschirm hinzufügen“, danach im nächsten Fenster wieder <b>„Installieren“</b> (nicht „Verknüpfung erstellen“).</li>
+      <li>Mit <b>„Installieren“</b> bestätigen. Das Symbol liegt jetzt auf dem Startbildschirm und in der App-Übersicht.</li>
+      <li>Ab jetzt die App <b>über dieses Symbol</b> starten, nicht mehr über Chrome. Sie öffnet sich ohne Adressleiste im Vollbild.</li>
+    </ol>
+    <h3>iPhone (Safari)</h3>
+    <ol>
+      <li>Den Link in <b>Safari</b> öffnen (nicht in Chrome oder einer anderen App).</li>
+      <li>Unten auf das <b>Teilen-Symbol</b> tippen (Quadrat mit Pfeil nach oben).</li>
+      <li><b>„Zum Home-Bildschirm“</b> wählen und mit <b>„Hinzufügen“</b> bestätigen.</li>
+    </ol>`;
+}
+
+function inhalt() {
+  return `
+    <h3>So bekommst du die App sauber aufs Handy</h3>
+    ${installBlock()}
+    <h3>Standort erlauben</h3>
+    <p>Beim ersten Start fragt das Handy nach dem Standort. Wähle <b>„Beim Verwenden der App“</b> (und am besten „Genau“). Hast du es abgelehnt: in den Handy-Einstellungen unter Apps → Wetter (bzw. Chrome) → Berechtigungen → Standort erlauben. Du kannst die App auch ganz ohne Standort mit einem gesuchten Ort nutzen.</p>
+    <h3>Doppelt installiert oder alles komisch?</h3>
+    <ul>
+      <li>Ein altes Symbol, das mit Adressleiste öffnet, ist nur eine Verknüpfung: lange drücken → <b>Entfernen</b>, dann wie oben richtig installieren.</li>
+      <li>Auf Android erscheint die richtige App in der App-Übersicht; lange drücken zeigt „App-Info“ und „Deinstallieren“.</li>
+    </ul>
+    <h3>Bedienung</h3>
+    <ul>
+      <li><b>Ortsname oben</b>: Ort suchen oder Favoriten wählen (☆/★ merkt einen Ort).</li>
+      <li><b>📍</b>: „Mein Standort“ folgt dir, wohin du auch gehst.</li>
+      <li><b>⟳</b>: Daten neu laden.</li>
+      <li><b>⚙️</b>: Anzeigen ein- und ausschalten (gilt nur auf diesem Gerät).</li>
+      <li><b>Tag antippen</b>: Details stündlich und 3-stündlich, nach links/rechts wischen für den nächsten Tag.</li>
+      <li><b>📡</b> in der Kachel „Regen heute“: Regenradar.</li>
+    </ul>
+    <h3>Updates</h3>
+    <p>Die App aktualisiert sich selbst, sobald du Internet hast. Die Versionsnummer steht ganz unten und in den Einstellungen. Ohne Netz zeigt die App die zuletzt geladenen Daten mit einem Hinweis.</p>
+    <p class="hinweis">Version ${self.APP_VERSION || '?'}</p>`;
+}
+
+export function initHilfe() {
+  $('btnHilfe').addEventListener('click', () => {
+    $('hilfeInhalt').innerHTML = inhalt();
+    $('hilfe').hidden = false;
+    const b = $('btnInstallieren');
+    if (b) b.addEventListener('click', async () => {
+      if (!installAngebot) return;
+      installAngebot.prompt();
+      await installAngebot.userChoice;
+      installAngebot = null;
+      $('hilfeInhalt').innerHTML = inhalt();
+    });
+  });
+  $('btnHilfeZu').addEventListener('click', () => { $('hilfe').hidden = true; });
+}

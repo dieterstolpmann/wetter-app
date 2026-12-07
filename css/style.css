@@ -242,3 +242,12 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 .basiskarte { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6); } /* helle OSM-Karte -> dunkel */
 
 .rn-trocken { margin: 0; padding: 0 .3rem; font-size: .8rem; color: var(--text2); }
+
+/* Hilfeseite */
+.hilfe-knopf { font-weight: 700; font-size: 1.4rem; }
+.hilfetext h3 { margin: 1.3rem 0 .4rem; font-size: 1.1rem; }
+.hilfetext p, .hilfetext li { line-height: 1.45; }
+.hilfetext ol, .hilfetext ul { padding-left: 1.3rem; margin: .3rem 0; }
+.hilfetext li { margin: .35rem 0; }
+.hilfetext .knopf { margin: .4rem 0; }
+.hilfetext .ok { background: rgba(80, 200, 120, .2); border: 1px solid rgba(120, 230, 150, .5); border-radius: .8rem; padding: .6rem .8rem; }

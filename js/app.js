@@ -5,6 +5,7 @@ import { renderAktuell, renderStunden, renderTage, esc } from './ui.js';
 import { renderRegenNah, renderSchnee, renderLuft } from './extras.js';
 import { initRadar, oeffneRadar } from './radar.js';
 import { initEinstellungen } from './einst.js';
+import { initHilfe } from './hilfe.js';
 import { initTagSeite, oeffneTag, aktualisiereTag } from './tagseite.js';
 
 // Reihenfolge der Abschnitte auf der Seite. Neue Funktionen (Radar, Warnungen, ...) hier ergänzen.
@@ -243,6 +244,7 @@ async function standortHolen(imSheet = true) {
 function verdrahten() {
   initTagSeite(() => (aktuell ? aktuell.daten : null));
   initEinstellungen(einstellungGeaendert);
+  initHilfe();
   initRadar();
   $('btnOrte').addEventListener('click', oeffneSheet);
   $('btnZu').addEventListener('click', schliesseSheet);
