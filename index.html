@@ -42,15 +42,19 @@
   <div id="radar" class="radarseite" hidden>
     <div class="radarkopf">
       <button id="btnRadarZu" class="symbol" aria-label="Zurück zur Übersicht">←</button>
-      <div class="radartitel"><b>Regenradar</b><small id="radarInfo"></small></div>
+      <button id="radarOrtKnopf" class="radartitel" aria-label="Ort wählen"><b><span id="radarOrt"></span> ▾</b><small id="radarInfo"></small></button>
     </div>
     <div id="radarKarte"></div>
     <div class="radarfuss">
       <div class="radarzeit"><b id="radarZeit"></b><span id="radarBadge" class="radarbadge" hidden></span></div>
       <div class="radarsteuerung">
         <button id="btnRadarPlay" class="symbol" aria-label="Abspielen">▶</button>
-        <input id="radarSlider" type="range" min="0" max="0" value="0" step="1" aria-label="Zeitpunkt" disabled>
+        <div id="radarBalken" class="radarbalken">
+          <input id="radarSlider" type="range" min="0" max="0" value="0" step="1" aria-label="Zeitpunkt" disabled>
+          <div class="radarmarken"><span id="radarVon"></span><b id="radarJetzt"></b><span id="radarBis"></span></div>
+        </div>
       </div>
+      <div id="radarSchritte" class="reiter" aria-label="Zeitschritt"></div>
       <div class="radarlegende" aria-label="Regenstärke"><span>leicht</span><i></i><span>stark</span></div>
     </div>
   </div>

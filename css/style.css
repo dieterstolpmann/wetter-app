@@ -127,7 +127,7 @@ body { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
 .fuss { text-align: center; font-size: .72rem; color: var(--text2); padding: .4rem 1rem 1.4rem; }
 
 /* Ort-Auswahl */
-.sheet { position: fixed; inset: 0; z-index: 20; background: linear-gradient(#1c4f8f, #0c2b52); overflow-y: auto; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.sheet { position: fixed; inset: 0; z-index: 30; background: linear-gradient(#1c4f8f, #0c2b52); overflow-y: auto; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 .sheet-kopf { display: flex; gap: .3rem; padding: .7rem; position: sticky; top: 0; background: #1c4f8f; }
 #suche { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: .7rem .9rem; border-radius: .8rem; border: 0; background: #fff; color: #102a4c; }
 .sheet-liste { padding: 0 .7rem 2rem; }
@@ -272,7 +272,7 @@ body { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 .radarseite[hidden] { display: none; }
 .radarkopf { display: flex; align-items: center; gap: .3rem; padding: .5rem .6rem; background: var(--bg2); }
-.radartitel { min-width: 0; }
+.radartitel { flex: 1; min-width: 0; text-align: left; }
 .radartitel b { display: block; font-size: 1.2rem; }
 .radartitel small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #radarKarte { flex: 1; min-height: 0; background: #0d1b2e; }
@@ -283,7 +283,21 @@ body { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
 .radarzeit { display: flex; align-items: center; gap: .6rem; min-height: 1.5rem; }
 .radarbadge { background: var(--akzent); color: #3a2c00; font-size: .72rem; font-weight: 700; padding: .1rem .5rem; border-radius: 1rem; }
 .radarsteuerung { display: flex; align-items: center; gap: .5rem; }
-.radarsteuerung input[type=range] { flex: 1; min-width: 0; height: 2rem; accent-color: #fff; }
+/* Zeitbalken: weiß = Rückblick, gelb = Vorhersage, Strich = jetzt. --jetzt liegt zwischen 0 und 1. */
+.radarbalken { flex: 1; min-width: 0; --jetzt: .5; --knopf: 20px; position: relative; padding-bottom: 1rem; }
+.radarbalken input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 2rem; margin: 0; background: none; position: relative; z-index: 1; }
+.radarbalken input::-webkit-slider-thumb { -webkit-appearance: none; width: var(--knopf); height: var(--knopf); border-radius: 50%; background: #fff; border: 3px solid #2d78c8; box-shadow: 0 0 4px rgba(0, 0, 0, .6); }
+.radarbalken::before { content: ""; position: absolute; left: calc(var(--knopf) / 2); right: calc(var(--knopf) / 2); top: calc(1rem - 4px); height: 8px; border-radius: 4px;
+  background: linear-gradient(90deg, #9fc3ec calc(var(--jetzt) * 100%), var(--akzent) calc(var(--jetzt) * 100%)); }
+.radarbalken.ohne-vorhersage::before { background: #9fc3ec; }
+.radarbalken::after { content: ""; position: absolute; left: calc(var(--knopf) / 2 + (100% - var(--knopf)) * var(--jetzt) - 1px); top: calc(1rem - 11px); width: 2px; height: 22px; background: #fff; }
+.radarmarken { position: absolute; left: 0; right: 0; bottom: 0; height: 1rem; font-size: .72rem; color: var(--text2); white-space: nowrap; }
+.radarmarken span:first-child { position: absolute; left: 0; }
+.radarmarken span:last-child { position: absolute; right: 0; color: var(--akzent); }
+.radarmarken b { position: absolute; left: calc(var(--knopf) / 2 + (100% - var(--knopf)) * var(--jetzt)); transform: translateX(-50%); color: #fff; }
+.radarbalken.ohne-vorhersage .radarmarken b { transform: translateX(-100%); }
+#radarSchritte { margin: .1rem 0; }
+#radarSchritte button:disabled { opacity: .35; }
 .radarlegende { display: flex; align-items: center; gap: .5rem; font-size: .72rem; color: var(--text2); }
 .radarlegende i { flex: 1; height: .5rem; border-radius: .3rem;
   background: linear-gradient(90deg, #3ee0ff, #19b36b, #9bd400, #ffd400, #ff8a00, #ff2a1f, #c4008a, #6a1bd1); }

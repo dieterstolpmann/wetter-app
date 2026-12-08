@@ -38,6 +38,11 @@ const EINHEIT_STANDARD = { temp: 'c', wind: 'kmh' };
 export const einheit = art => lies('einheiten', {})[art] || EINHEIT_STANDARD[art];
 export const setzeEinheit = (art, wert) => schreibe('einheiten', { ...lies('einheiten', {}), [art]: wert });
 
+// Zeitschritt der Radarbilder in Minuten
+export const RADAR_SCHRITTE = [5, 10, 15];
+export const radarSchritt = () => { const n = lies('radarSchritt', 15); return RADAR_SCHRITTE.includes(n) ? n : 15; };
+export const setzeRadarSchritt = n => schreibe('radarSchritt', n);
+
 export const aktuellerOrt = () => lies('ort', null);
 export const setzeAktuellenOrt = o => schreibe('ort', o);
 

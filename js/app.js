@@ -3,7 +3,7 @@ import { sucheOrte, ladeVorhersage, ladeLuft, ladeModelle, ortZuKoordinaten } fr
 import * as store from './store.js';
 import { renderAktuell, renderStunden, renderTage, esc } from './ui.js';
 import { renderRegenNah, renderSchnee, renderLuft } from './extras.js';
-import { initRadar, oeffneRadar } from './radar.js';
+import { initRadar, oeffneRadar, wechsleRadarOrt } from './radar.js';
 import { initDiagramme, oeffneDiagramme, schliesseDiagramme, aktualisiereDiagramme } from './diagramme.js';
 import { initEinstellungen } from './einst.js';
 import { initHilfe } from './hilfe.js';
@@ -112,6 +112,7 @@ function waehleOrt(neu, speichern = true) {
   schliesseSheet();
   lade();
   aktualisiereDiagramme(true);
+  wechsleRadarOrt(neu);
 }
 
 // ---------- Ort-Auswahl (Sheet) ----------
