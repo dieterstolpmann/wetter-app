@@ -233,7 +233,7 @@ function zeichneQuelle(aktiv, grund) {
 
 async function ladeRadar(ort, nummer, wahl = null) {
   radarOrt = ort;
-  zeichneQuelle(wahl, wahl ? 'Von dir gewählt, lädt …' : 'Anbieter wird gewählt …');
+  zeichneQuelle(wahl, wahl ? '' : 'Anbieter wird gewählt …');
   $('radarOrt').textContent = ort.name;
   $('radarInfo').textContent = 'Lade Radar …';
   $('radarZeit').textContent = '';
@@ -254,7 +254,7 @@ function zeige(ort, d, wahl) {
   raeumeAuf();
   entferneQuelle();
   daten = d;
-  zeichneQuelle(d.quelle, wahl ? 'Von dir gewählt'
+  zeichneQuelle(d.quelle, wahl ? ''
     : d.ersatz ? 'Automatisch: DWD über Bright Sky antwortet nicht'
     : !imDwdGebiet(ort.lat, ort.lon) ? 'Der DWD deckt diesen Ort nicht ab'
     : 'Automatisch gewählt');

@@ -304,6 +304,7 @@ body { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
 .radarquellen button:disabled { opacity: .35; }
 .radarquellzeile { display: flex; align-items: center; gap: .6rem; }
 .radarquellzeile .reiter { flex: 1; min-width: 0; }
+#radarGrund:empty { display: none; }
 .radarquellzeile .info-knopf { position: static; flex: none; }
 .info-popup p { margin: .4rem 0; }
 .radarlegende { display: flex; align-items: center; gap: .5rem; font-size: .72rem; color: var(--text2); }
