@@ -40,7 +40,7 @@ function inhalt() {
     </ul>
     <h3>Bedienung</h3>
     <ul>
-      <li><b>Ortsname oben</b>: Ort suchen oder Favoriten wählen (☆/★ merkt einen Ort).</li>
+      <li><b>Ortsname oben</b>: Ort suchen oder Favoriten wählen (☆/★ merkt einen Ort). In der Liste lassen sich Favoriten am ≡ verschieben und die Anzahl in der Zeile wählen.</li>
       <li><b>📍</b>: „Mein Standort“ folgt dir, wohin du auch gehst.</li>
       <li><b>⟳</b>: Daten neu laden.</li>
       <li><b>⚙️</b>: Anzeigen ein- und ausschalten (gilt nur auf diesem Gerät).</li>

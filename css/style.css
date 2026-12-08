@@ -106,6 +106,10 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 .zeile b, .zeile small { display: block; }
 .zeile .waehlen { flex: 1; text-align: left; }
 .zeile .weg { font-size: 1.4rem; padding: .3rem .7rem; color: #ffd45e; }
+.griff { font-size: 1.4rem; padding: .3rem .6rem; color: var(--text2); cursor: grab; touch-action: none; user-select: none; }
+.zeile.zieht { background: rgba(255, 255, 255, .16); border-radius: .6rem; }
+.anzahl { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: 0 .5rem; font-size: .9rem; }
+.anzahl .reiter { margin: 0; flex: 0 0 12rem; }
 
 .wi { display: inline-block; width: 1em; height: 1em; vertical-align: middle; overflow: visible; }
 

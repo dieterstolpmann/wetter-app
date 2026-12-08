@@ -11,7 +11,6 @@ import { initTagSeite, oeffneTag, aktualisiereTag } from './tagseite.js';
 // Reihenfolge der Abschnitte auf der Seite. Neue Funktionen (Radar, Warnungen, ...) hier ergänzen.
 const ABSCHNITTE = [renderRegenNah, renderAktuell, renderSchnee, renderStunden, renderTage, renderLuft];
 const AUTO_AKTUALISIEREN_NACH_MS = 10 * 60 * 1000;
-const MAX_CHIPS = 3; // so viele Favoriten stehen als Schnellwahl unter der Kopfzeile
 
 const $ = id => document.getElementById(id);
 let ort = null;
@@ -59,10 +58,10 @@ function zeichneKopf() {
   $('btnFolgen').setAttribute('aria-pressed', String(folgt));
   $('btnFolgen').setAttribute('aria-label', folgt ? 'Standort folgen: an (tippen zum Ausschalten)' : 'Standort folgen: aus (tippen zum Einschalten)');
   // Nur die ersten Favoriten als Schnellwahl, der Rest steht in der Ortsliste (Tippen auf den Ortsnamen).
-  const favs = store.favoriten();
-  $('chips').innerHTML = favs.slice(0, MAX_CHIPS).map(f =>
+  const favs = store.favoriten(), anzahl = store.chipAnzahl();
+  $('chips').innerHTML = favs.slice(0, anzahl).map(f =>
     `<button class="chip${ort && store.ortKey(f) === store.ortKey(ort) ? ' an' : ''}" data-key="${esc(store.ortKey(f))}">${esc(f.name)}</button>`
-  ).join('') + (favs.length > MAX_CHIPS ? `<button class="chip" data-alle="1">▾ Alle (${favs.length})</button>` : '');
+  ).join('') + (favs.length > anzahl ? `<button class="chip" data-alle="1">▾ Alle (${favs.length})</button>` : '');
   $('chips').hidden = favs.length === 0;
 }
 
@@ -125,12 +124,44 @@ function zeigeFavoriten() {
   const favs = store.favoriten();
   $('sheetListe').innerHTML = `
     <button class="zeile" id="btnStandort"><span>📍</span><span><b>Mein Standort</b><small>${ort && ort.folgt && ort.name !== OHNE_NAME ? `Gerade: ${esc(ort.name)}` : 'Folgt dir automatisch, wenn du unterwegs bist'}</small></span></button>
-    ${favs.length ? '<h3>Favoriten</h3>' : '<p class="hinweis">Noch keine Favoriten. Ort suchen und oben auf ☆ tippen.</p>'}
-    ${favs.map(f => `
-      <div class="zeile">
+    ${favs.length ? `<h3>Favoriten</h3>
+      <div class="anzahl"><span>Orte in der Zeile oben</span>
+        <div class="reiter">${store.CHIP_ZAHLEN.map(n => `<button data-anzahl="${n}"${n === store.chipAnzahl() ? ' class="an"' : ''}>${n}</button>`).join('')}</div>
+      </div>
+      <p class="hinweis">Reihenfolge ändern: am ≡ ziehen.</p>` : '<p class="hinweis">Noch keine Favoriten. Ort suchen und oben auf ☆ tippen.</p>'}
+    <div id="favListe">${favs.map(f => `
+      <div class="zeile fav" data-fav="${esc(store.ortKey(f))}">
+        <span class="griff" aria-hidden="true">≡</span>
         <button class="waehlen" data-key="${esc(store.ortKey(f))}"><b>${esc(f.name)}</b><small>${esc(f.region)}</small></button>
         <button class="weg" data-weg="${esc(store.ortKey(f))}" aria-label="${esc(f.name)} aus Favoriten entfernen">★</button>
-      </div>`).join('')}`;
+      </div>`).join('')}</div>`;
+}
+
+// Favoriten mit dem Finger (oder der Maus) am Griff verschieben. Bewegt werden die Nachbarzeilen
+// um die gezogene Zeile herum, damit diese den Finger nicht „verliert“.
+function ziehenStarten(e) {
+  const griff = e.target.closest('.griff');
+  if (!griff) return;
+  e.preventDefault();
+  $('suche').blur(); // Tastatur weg, damit die Liste sichtbar ist
+  const zeile = griff.closest('.fav');
+  zeile.classList.add('zieht');
+  const bewegen = ev => {
+    let n;
+    while ((n = zeile.previousElementSibling) && ev.clientY < n.getBoundingClientRect().top + n.offsetHeight / 2) zeile.after(n);
+    while ((n = zeile.nextElementSibling) && ev.clientY > n.getBoundingClientRect().top + n.offsetHeight / 2) zeile.before(n);
+  };
+  const ende = () => {
+    window.removeEventListener('pointermove', bewegen);
+    window.removeEventListener('pointerup', ende);
+    window.removeEventListener('pointercancel', ende);
+    zeile.classList.remove('zieht');
+    store.favoritenOrdnen([...$('favListe').children].map(z => z.dataset.fav));
+    zeichneKopf();
+  };
+  window.addEventListener('pointermove', bewegen);
+  window.addEventListener('pointerup', ende);
+  window.addEventListener('pointercancel', ende);
 }
 
 async function suche(text) {
@@ -262,10 +293,12 @@ function verdrahten() {
     sucheTimer = setTimeout(() => suche(text), 350);
   });
 
+  $('sheetListe').addEventListener('pointerdown', ziehenStarten);
   $('sheetListe').addEventListener('click', e => {
     const k = e.target.closest('button');
     if (!k) return;
     if (k.id === 'btnStandort') return standortHolen();
+    if (k.dataset.anzahl) { store.setzeChipAnzahl(+k.dataset.anzahl); zeigeFavoriten(); zeichneKopf(); return; }
     if (k.dataset.treffer !== undefined) return waehleOrt(window.__treffer[+k.dataset.treffer]);
     if (k.dataset.favtreffer !== undefined) {
       const t = window.__treffer[+k.dataset.favtreffer];

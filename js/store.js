@@ -23,6 +23,16 @@ export function favoritUmschalten(o) {
   schreibe('favoriten', liste);
 }
 
+// Neue Reihenfolge nach dem Verschieben: keys = ortKey in der gewünschten Folge.
+export function favoritenOrdnen(keys) {
+  schreibe('favoriten', favoriten().sort((a, b) => keys.indexOf(ortKey(a)) - keys.indexOf(ortKey(b))));
+}
+
+// So viele Favoriten stehen als Schnellwahl unter der Kopfzeile.
+export const CHIP_ZAHLEN = [2, 3, 4, 5, 6];
+export const chipAnzahl = () => { const n = lies('chips', 3); return CHIP_ZAHLEN.includes(n) ? n : 3; };
+export const setzeChipAnzahl = n => schreibe('chips', n);
+
 export const aktuellerOrt = () => lies('ort', null);
 export const setzeAktuellenOrt = o => schreibe('ort', o);
 
