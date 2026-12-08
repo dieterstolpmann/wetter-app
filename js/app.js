@@ -59,6 +59,12 @@ function zeichneKopf() {
   const folgt = !!(ort && ort.folgt);
   $('btnFolgen').setAttribute('aria-pressed', String(folgt));
   $('btnFolgen').setAttribute('aria-label', folgt ? 'Standort folgen: an (tippen zum Ausschalten)' : 'Standort folgen: aus (tippen zum Einschalten)');
+  // Stern: den gezeigten Ort direkt als Favorit merken (nicht bei „Mein Standort“)
+  const stern = $('btnStern'), gemerkt = !!ort && store.istFavorit(ort);
+  stern.hidden = !ort || folgt;
+  stern.textContent = gemerkt ? '★' : '☆';
+  stern.classList.toggle('an', gemerkt);
+  stern.setAttribute('aria-label', gemerkt ? 'Aus den Favoriten entfernen' : 'Als Favorit merken');
   // Nur die ersten Favoriten als Schnellwahl, der Rest steht in der Ortsliste (Tippen auf den Ortsnamen).
   const favs = store.favoriten(), anzahl = store.chipAnzahl();
   $('chips').innerHTML = favs.slice(0, anzahl).map(f =>
@@ -296,6 +302,7 @@ function verdrahten() {
   $('navDia').addEventListener('click', () => { oeffneDiagramme(); markiere('navDia'); });
   $('navRadar').addEventListener('click', () => (ort ? oeffneRadar(ort) : oeffneSheet()));
   $('btnOrte').addEventListener('click', oeffneSheet);
+  $('btnStern').addEventListener('click', () => { store.favoritUmschalten(ort); zeichneKopf(); });
   $('btnZu').addEventListener('click', schliesseSheet);
   $('btnReload').addEventListener('click', () => (ort && ort.folgt ? standortAktualisieren(true) : lade()));
   $('btnFolgen').addEventListener('click', folgenUmschalten);

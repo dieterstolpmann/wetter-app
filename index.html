@@ -17,6 +17,7 @@
       <span id="ortName">Wetter</span>
       <small id="stand"></small>
     </button>
+    <button id="btnStern" class="symbol" hidden>☆</button>
     <button id="btnFolgen" class="symbol" aria-pressed="false" aria-label="Standort folgen">📍</button>
     <button id="btnReload" class="symbol" aria-label="Aktualisieren">⟳</button>
   </header>
@@ -118,6 +119,21 @@
       <p>Ortsname zum Standort und Kartenhintergrund: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende (ODbL). Kartendarstellung: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>.</p>
       <h3>Datenschutz</h3>
       <p>Um Wetter und Karte zu laden, schickt die App den gewählten Ort oder Kartenausschnitt an diese Dienste. Ein Konto gibt es nicht.</p>
+    </div>
+  </div>
+
+  <div id="installSeite" class="sheet" hidden>
+    <div class="sheet-kopf">
+      <b class="einst-titel">Hol dir die Wetter-App aufs Handy</b>
+      <button id="btnInstallZu" class="symbol" aria-label="Schließen">✕</button>
+    </div>
+    <div class="sheet-liste hilfetext">
+      <p>Mit eigenem Symbol, im Vollbild, ohne App-Store und ohne Konto.</p>
+      <button id="btnInstallJetzt" class="knopf" hidden>App installieren</button>
+      <p id="installOhneKnopf" class="hinweis">So geht es:</p>
+      <p><b>Android:</b> Link in Chrome öffnen → ⋮ → „App installieren“</p>
+      <p><b>iPhone:</b> Link in Safari öffnen → Teilen-Symbol → „Zum Home-Bildschirm“</p>
+      <button id="btnInstallSpaeter" class="knopf">Später</button>
     </div>
   </div>
 

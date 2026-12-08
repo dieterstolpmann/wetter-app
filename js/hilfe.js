@@ -2,8 +2,34 @@
 const $ = id => document.getElementById(id);
 
 let installAngebot = null; // Chrome meldet, dass die App installierbar ist
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installAngebot = e; });
-window.addEventListener('appinstalled', () => { installAngebot = null; });
+// Direkter Installationsknopf im Hinweisfenster: nur, wenn das Handy die Installation anbietet
+function zeigeKnopf() {
+  $('btnInstallJetzt').hidden = !installAngebot;
+  $('installOhneKnopf').textContent = installAngebot ? 'Kein Erfolg mit dem Knopf? So geht es von Hand:' : 'So geht es:';
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installAngebot = e; zeigeKnopf(); });
+window.addEventListener('appinstalled', () => { installAngebot = null; $('installSeite').hidden = true; });
+
+async function installiere() {
+  if (!installAngebot) return;
+  installAngebot.prompt();
+  await installAngebot.userChoice;
+  installAngebot = null;
+}
+
+// Hinweis beim Aufruf im Browser: einmal, nie in der installierten App
+function initInstallHinweis() {
+  const zu = () => {
+    $('installSeite').hidden = true;
+    try { localStorage.setItem('installHinweis', '1'); } catch { /* Speicher voll */ }
+  };
+  $('btnInstallZu').addEventListener('click', zu);
+  $('btnInstallSpaeter').addEventListener('click', zu);
+  $('btnInstallJetzt').addEventListener('click', async () => { await installiere(); zu(); });
+  if (schonApp() || localStorage.getItem('installHinweis')) return;
+  zeigeKnopf();
+  $('installSeite').hidden = false;
+}
 
 const schonApp = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
@@ -41,6 +67,7 @@ function inhalt() {
     <h3>Bedienung</h3>
     <ul>
       <li><b>Ortsname oben</b>: Ort suchen oder Favoriten wählen (☆/★ merkt einen Ort). In der Liste lassen sich Favoriten am ≡ verschieben und die Anzahl in der Zeile wählen.</li>
+      <li><b>☆</b>: den gezeigten Ort als Favorit merken.</li>
       <li><b>📍</b>: „Mein Standort“ folgt dir, wohin du auch gehst.</li>
       <li><b>⟳</b>: Daten neu laden.</li>
       <li><b>Leiste unten</b>: Wetter, Diagramme, Radar und Menü.</li>
@@ -54,15 +81,13 @@ function inhalt() {
 }
 
 export function initHilfe() {
+  initInstallHinweis();
   $('btnHilfe').addEventListener('click', () => {
     $('hilfeInhalt').innerHTML = inhalt();
     $('hilfe').hidden = false;
     const b = $('btnInstallieren');
     if (b) b.addEventListener('click', async () => {
-      if (!installAngebot) return;
-      installAngebot.prompt();
-      await installAngebot.userChoice;
-      installAngebot = null;
+      await installiere();
       $('hilfeInhalt').innerHTML = inhalt();
     });
   });

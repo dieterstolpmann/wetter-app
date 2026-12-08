@@ -52,7 +52,7 @@ function ansicht(d, i) {
         <div class="klein">Gefühlt ${grad(w.apparent_temperature)}</div>
         <div class="klein">↑ ${grad(t.temperature_2m_max[tag])} · ↓ ${grad(t.temperature_2m_min[tag])}</div>`,
     neben: rechts.map(([ic, name, wert]) => `<div><dt>${ic}</dt><dd>${esc(wert)}<small>${name}</small></dd></div>`).join(''),
-    werte: unten.map(([ic, name, wert]) => `<div><dt>${ic} ${name}</dt><dd>${esc(wert)}</dd></div>`).join(''),
+    werte: unten.map(([ic, name, wert]) => `<div><dt><span>${ic}</span>${name}</dt><dd>${esc(wert)}</dd></div>`).join(''),
   };
 }
 
