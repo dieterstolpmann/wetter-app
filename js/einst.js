@@ -18,6 +18,7 @@ function oeffne() {
       <span><b>${esc(e.label)}</b><small>${esc(e.hinweis)}</small></span>
       <input type="checkbox" class="schalter" role="switch" data-key="${esc(e.key)}"${einstellung(e.key) ? ' checked' : ''}>
     </label>`).join('') + `<p class="hinweis">Die Einstellungen gelten nur auf diesem Gerät.</p><p class="hinweis">Version ${esc(self.APP_VERSION || '?')}</p>`
+    + '<button id="btnQuellen" class="zeile"><span>📚</span><span><b>Verwendete Quellen</b></span></button>'
     + '<button id="btnUeber" class="zeile"><span>ℹ️</span><span><b>Über diese App</b></span></button>';
   $('einst').hidden = false;
 }
@@ -25,8 +26,11 @@ function oeffne() {
 export function initEinstellungen(beiAenderung) {
   $('btnEinst').addEventListener('click', oeffne);
   $('btnEinstZu').addEventListener('click', () => { $('einst').hidden = true; });
+  $('btnQuellenFuss').addEventListener('click', () => { $('quellen').hidden = false; });
+  $('btnQuellenZu').addEventListener('click', () => { $('quellen').hidden = true; });
   $('btnUeberZu').addEventListener('click', () => { $('ueber').hidden = true; });
   $('einstListe').addEventListener('click', e => {
+    if (e.target.closest('#btnQuellen')) { $('quellen').hidden = false; return; }
     if (e.target.closest('#btnUeber')) { $('ueber').hidden = false; return; }
     const k = e.target.closest('button[data-art]');
     if (!k) return;

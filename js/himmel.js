@@ -1,6 +1,7 @@
 // Gezeichneter Himmel hinter dem aktuellen Wetter (SVG, ohne Fotos). Farbverlauf: style.css, ".himmel".
 // Der Zufall hat einen festen Startwert, damit das Bild beim Neuzeichnen nicht springt.
 let nr = 0;
+const H = 400; // Höhe der Zeichnung (Breite 400), reicht für die ganze Kachel
 function zufall(start) {
   let s = start;
   return (von = 0, bis = 1) => { s = (s * 16807) % 2147483647; return von + (s / 2147483647) * (bis - von); };
@@ -23,7 +24,7 @@ function wolken(defs, { seed, menge, farbe, deckung = 1, freq = '.006 .012', dy 
     <feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="5" seed="${seed}"/>
     <feColorMatrix values="0 0 0 0 ${farbe[0]}  0 0 0 0 ${farbe[1]}  0 0 0 0 ${farbe[2]}  ${hart} 0 0 0 ${z(-hart * (.68 - menge * .36))}"/>
     <feComponentTransfer><feFuncA type="linear" slope="${deckung}"/></feComponentTransfer></filter>`);
-  return `<rect y="${dy}" width="400" height="180" filter="url(#${id})"/>`;
+  return `<rect y="${dy}" width="400" height="${H}" filter="url(#${id})"/>`;
 }
 
 function leuchten(defs, x, y, radius, farbe, staerke) {
@@ -47,8 +48,8 @@ function regen(code) {
   const w = zufall(code * 131 + 7);
   const niesel = code <= 57, stark = [55, 65, 67, 82, 99].includes(code);
   const [anzahl, lang, kurz, breit] = niesel ? [230, 7, 2, .8] : stark ? [190, 30, 12, 1.4] : [110, 22, 8, 1.1];
-  return `<g stroke="#d4ecff" stroke-linecap="round">${mal(anzahl, () => {
-    const x = w(-10, 440), y = w(-20, 175), l = w(kurz, lang), nah = w();
+  return `<g stroke="#d4ecff" stroke-linecap="round">${mal(anzahl * 2, () => {
+    const x = w(-10, 440), y = w(-20, H), l = w(kurz, lang), nah = w();
     return `<path d="M${z(x)} ${z(y)}l${z(-l * .27)} ${z(l)}" stroke-width="${z(breit * (.4 + nah))}" opacity="${(.1 + nah * .38).toFixed(2)}"/>`;
   })}</g>`;
 }
@@ -58,8 +59,8 @@ function schnee(code) {
   const griesel = code === 77, stark = code === 75 || code === 86;
   const anzahl = griesel ? 210 : stark ? 170 : 80;
   // wenige große, unscharfe Flocken vorn, viele kleine hinten
-  return `<g fill="#fff">${mal(anzahl, () => {
-    const x = w(0, 400), y = w(0, 170), nah = w() ** 3;
+  return `<g fill="#fff">${mal(anzahl * 2, () => {
+    const x = w(0, 400), y = w(0, H), nah = w() ** 3;
     const r = griesel ? w(.5, 1.5) : .7 + nah * (stark ? 4 : 3.2);
     return `<circle cx="${z(x)}" cy="${z(y)}" r="${z(r)}" opacity="${(r > 2.4 ? w(.2, .42) : w(.3, .8)).toFixed(2)}"/>`;
   })}</g>`;
@@ -67,7 +68,7 @@ function schnee(code) {
 
 const sterne = () => {
   const w = zufall(5);
-  return `<g fill="#fff">${mal(90, () => `<circle cx="${z(w(0, 400))}" cy="${z(w(0, 150))}" r="${z(.35 + w() ** 4 * 1.2)}" opacity="${w(.25, .85).toFixed(2)}"/>`)}</g>`;
+  return `<g fill="#fff">${mal(200, () => `<circle cx="${z(w(0, 400))}" cy="${z(w(0, H))}" r="${z(.35 + w() ** 4 * 1.2)}" opacity="${w(.25, .85).toFixed(2)}"/>`)}</g>`;
 };
 
 const BLITZ = `<g fill="none" stroke-linejoin="round"><path d="M232 -4L214 44L228 47L204 96L215 99L196 150" stroke="#b9a8ff" stroke-width="7" opacity=".28"/>
@@ -99,5 +100,5 @@ export function himmelBild(code, istTag) {
     if (art === 'regen') bild += regen(code);
     if (art === 'schnee') bild += schnee(code);
   }
-  return `<svg class="himmelbild" viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs.join('')}</defs>${bild}</svg>`;
+  return `<svg class="himmelbild" viewBox="0 0 400 ${H}" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs>${defs.join('')}</defs>${bild}</svg>`;
 }

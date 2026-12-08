@@ -25,10 +25,7 @@
   <main id="inhalt"><p class="laedt">Lade …</p></main>
 
   <footer class="fuss">
-    Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) ·
-    Ortsdaten: GeoNames, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende ·
-    Luft- und Pollendaten: Copernicus (CAMS) · Radar: Deutscher Wetterdienst über Bright Sky, RainViewer ·
-    <span id="version"></span>
+    <button id="btnQuellenFuss">Verwendete Quellen</button> · <span id="version"></span>
   </footer>
 
   <div id="sheet" class="sheet" hidden>
@@ -98,7 +95,29 @@
       <p><b>Wetter</b><br>Unsere eigene Wetter-App: ohne Konto, ohne Werbung, mit 16 Tagen Vorschau.</p>
       <p>Idee und Gestaltung: <b>Dieter Stolpmann</b><br>Gebaut zusammen mit <b>Claude Code</b></p>
       <p>Nur für den privaten Gebrauch. Alle Angaben ohne Gewähr, bei Unwetter zählen die amtlichen Warnungen.</p>
-      <p class="hinweis">Die Datenquellen stehen unten auf der Wetterseite.</p>
+      <p class="hinweis">Woher die Daten kommen, steht im Menü unter „Verwendete Quellen“.</p>
+    </div>
+  </div>
+
+  <div id="quellen" class="sheet" hidden>
+    <div class="sheet-kopf">
+      <b class="einst-titel">Verwendete Quellen</b>
+      <button id="btnQuellenZu" class="symbol" aria-label="Schließen">✕</button>
+    </div>
+    <div class="sheet-liste hilfetext">
+      <h3>Vorhersage</h3>
+      <p><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0): aktuelles Wetter, Stunden, 16 Tage, Regen in 15-Minuten-Schritten, Schnee und Nullgradgrenze. Open-Meteo bereitet die Wettermodelle mehrerer Wetterdienste auf.</p>
+      <p>Der Modellvergleich zeigt: <b>ICON</b> (Deutscher Wetterdienst), <b>ECMWF</b> (Europäisches Zentrum für mittelfristige Wettervorhersage) und <b>GFS</b> (US-Wetterdienst NOAA).</p>
+      <h3>Regenradar</h3>
+      <p>In Deutschland: Radardaten des <a href="https://www.dwd.de/" target="_blank" rel="noopener">Deutschen Wetterdienstes</a> (DWD), bezogen über <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky</a>. Die Farben zeichnet die App selbst.</p>
+      <p>Sonst weltweit: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a>.</p>
+      <h3>Luft und Pollen</h3>
+      <p>Open-Meteo Air Quality mit Daten des europäischen Dienstes <a href="https://atmosphere.copernicus.eu/" target="_blank" rel="noopener">Copernicus (CAMS)</a>.</p>
+      <h3>Orte und Karte</h3>
+      <p>Ortssuche: Open-Meteo mit Daten von <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0).</p>
+      <p>Ortsname zum Standort und Kartenhintergrund: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende (ODbL). Kartendarstellung: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>.</p>
+      <h3>Datenschutz</h3>
+      <p>Um Wetter und Karte zu laden, schickt die App den gewählten Ort oder Kartenausschnitt an diese Dienste. Ein Konto gibt es nicht.</p>
     </div>
   </div>
 

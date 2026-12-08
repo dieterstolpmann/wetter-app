@@ -80,9 +80,9 @@ export function renderAktuell(d) {
   daten = d;
   const a = ansicht(d, ersteStunde(d));
   return `
-  <section class="karte aktuell" aria-label="Aktuelles Wetter">
-    <div class="${a.klasse}" data-bild="${a.code}-${a.istTag}">
-      ${himmelBild(a.code, a.istTag)}
+  <section class="karte aktuell ${a.klasse}" data-bild="${a.code}-${a.istTag}" aria-label="Aktuelles Wetter">
+    ${himmelBild(a.code, a.istTag)}
+    <div class="oben">
       <div class="jetzt">${a.jetzt}</div>
       <dl class="neben">${a.neben}</dl>
     </div>
@@ -97,17 +97,17 @@ function zeigeStunde(leiste) {
   const wahl = alle.reduce((beste, k) => (abstand(k) < abstand(beste) ? k : beste));
   if (wahl.classList.contains('an')) return;
   alle.forEach(k => k.classList.toggle('an', k === wahl));
-  const karte = leiste.closest('.aktuell'), oben = karte.querySelector('.himmel');
+  const oben = leiste.closest('.aktuell');
   const a = ansicht(daten, Number(wahl.dataset.i));
   // Das Bild nur neu zeichnen, wenn sich Wetter oder Tag/Nacht ändern
   if (oben.dataset.bild !== `${a.code}-${a.istTag}`) {
     oben.dataset.bild = `${a.code}-${a.istTag}`;
-    oben.className = a.klasse;
+    oben.className = `karte aktuell ${a.klasse}`;
     oben.querySelector('.himmelbild').outerHTML = himmelBild(a.code, a.istTag);
   }
   oben.querySelector('.jetzt').innerHTML = a.jetzt;
   oben.querySelector('.neben').innerHTML = a.neben;
-  karte.querySelector('.werte').innerHTML = a.werte;
+  oben.querySelector('.werte').innerHTML = a.werte;
 }
 
 document.addEventListener('scroll', e => {
