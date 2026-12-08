@@ -17,14 +17,17 @@ function oeffne() {
     <label class="einst-zeile">
       <span><b>${esc(e.label)}</b><small>${esc(e.hinweis)}</small></span>
       <input type="checkbox" class="schalter" role="switch" data-key="${esc(e.key)}"${einstellung(e.key) ? ' checked' : ''}>
-    </label>`).join('') + `<p class="hinweis">Die Einstellungen gelten nur auf diesem Gerät.</p><p class="hinweis">Version ${esc(self.APP_VERSION || '?')}</p>`;
+    </label>`).join('') + `<p class="hinweis">Die Einstellungen gelten nur auf diesem Gerät.</p><p class="hinweis">Version ${esc(self.APP_VERSION || '?')}</p>`
+    + '<button id="btnUeber" class="zeile"><span>ℹ️</span><span><b>Über diese App</b></span></button>';
   $('einst').hidden = false;
 }
 
 export function initEinstellungen(beiAenderung) {
   $('btnEinst').addEventListener('click', oeffne);
   $('btnEinstZu').addEventListener('click', () => { $('einst').hidden = true; });
+  $('btnUeberZu').addEventListener('click', () => { $('ueber').hidden = true; });
   $('einstListe').addEventListener('click', e => {
+    if (e.target.closest('#btnUeber')) { $('ueber').hidden = false; return; }
     const k = e.target.closest('button[data-art]');
     if (!k) return;
     setzeEinheit(k.dataset.art, k.dataset.wert);

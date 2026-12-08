@@ -17,26 +17,44 @@ const datum = iso => new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '
   .format(new Date(iso.slice(0, 10) + 'T00:00:00Z'));
 
 // ---------- Aktuelles Wetter ----------
+// Welcher gezeichnete Himmel passt zum Wetter-Code? (Aussehen: style.css, ".himmel")
+const himmel = code => code >= 95 ? 'gewitter'
+  : (code >= 71 && code <= 77) || code === 85 || code === 86 ? 'schnee'
+  : code >= 51 ? 'regen'
+  : code >= 45 ? 'nebel'
+  : code === 3 ? 'bedeckt'
+  : code === 2 ? 'wolkig' : 'klar';
+
 export function renderAktuell(d) {
   const c = d.current, t = d.daily;
   const b = beschreibung(c.weather_code, c.is_day);
-  const werte = [
-    ['💨', 'Wind', `${wind(c.wind_speed_10m)} ${windrichtung(c.wind_direction_10m)}`],
+  const rechts = [
+    ['☔', 'Regenrisiko', `${t.precipitation_probability_max[0] ?? '–'} %`],
+    ['💧', 'Menge heute', `${(t.precipitation_sum[0] ?? 0).toFixed(1).replace('.', ',')} mm`],
+    ['💨', `Wind ${windrichtung(c.wind_direction_10m)}`, wind(c.wind_speed_10m)],
     ['🌬️', 'Böen', wind(c.wind_gusts_10m)],
-    ['💧', 'Luftfeuchte', `${r(c.relative_humidity_2m)} %`],
-    ['☔', 'Regen heute', `${t.precipitation_probability_max[0] ?? '–'} % · ${(t.precipitation_sum[0] ?? 0).toFixed(1)} mm`],
+  ];
+  const unten = [
+    ['💦', 'Luftfeuchte', `${r(c.relative_humidity_2m)} %`],
     ['🧭', 'Luftdruck', `${r(c.pressure_msl)} hPa`],
     ['🕶️', 'UV-Index', `${r(t.uv_index_max[0])}`],
-    ['🌅', 'Sonnenaufgang', uhrzeit(t.sunrise[0])],
-    ['🌇', 'Sonnenuntergang', uhrzeit(t.sunset[0])],
+    ['🌅', 'Sonne', `${uhrzeit(t.sunrise[0])} – ${uhrzeit(t.sunset[0])}`],
   ];
   return `
   <section class="karte aktuell" aria-label="Aktuelles Wetter">
-    <div class="gross"><span class="ic">${b.icon}</span><span class="temp">${grad(c.temperature_2m)}</span></div>
-    <div class="text">${esc(b.text)}</div>
-    <div class="klein">Gefühlt ${grad(c.apparent_temperature)} · Höchstwert ${grad(t.temperature_2m_max[0])} · Tiefstwert ${grad(t.temperature_2m_min[0])}</div>
+    <div class="himmel ${himmel(c.weather_code)}${c.is_day ? '' : ' nacht'}">
+      <div class="jetzt">
+        <div class="gross"><span class="ic">${b.icon}</span><span class="temp">${grad(c.temperature_2m)}</span></div>
+        <div class="text">${esc(b.text)}</div>
+        <div class="klein">Gefühlt ${grad(c.apparent_temperature)}</div>
+        <div class="klein">↑ ${grad(t.temperature_2m_max[0])} · ↓ ${grad(t.temperature_2m_min[0])}</div>
+      </div>
+      <dl class="neben">
+        ${rechts.map(([ic, name, wert]) => `<div><dt>${ic}</dt><dd>${esc(wert)}<small>${name}</small></dd></div>`).join('')}
+      </dl>
+    </div>
     <dl class="werte">
-      ${werte.map(([ic, name, wert]) => `<div><dt>${ic} ${name}</dt><dd>${esc(wert)}</dd></div>`).join('')}
+      ${unten.map(([ic, name, wert]) => `<div><dt>${ic} ${name}</dt><dd>${esc(wert)}</dd></div>`).join('')}
     </dl>
   </section>`;
 }
