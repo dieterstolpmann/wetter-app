@@ -298,6 +298,8 @@ body { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
 .radarbalken.ohne-vorhersage .radarmarken b { transform: translateX(-100%); }
 #radarSchritte { margin: .1rem 0; }
 #radarSchritte button:disabled { opacity: .35; }
+.radar-dwd { justify-self: stretch; padding: .35rem; border-radius: .7rem; border: 1px solid var(--akzent); color: var(--akzent); font-size: .85rem; }
+.radar-dwd[hidden] { display: none; }
 .radarlegende { display: flex; align-items: center; gap: .5rem; font-size: .72rem; color: var(--text2); }
 .radarlegende i { flex: 1; height: .5rem; border-radius: .3rem;
   background: linear-gradient(90deg, #3ee0ff, #19b36b, #9bd400, #ffd400, #ff8a00, #ff2a1f, #c4008a, #6a1bd1); }
