@@ -33,12 +33,16 @@ export const CHIP_ZAHLEN = [2, 3, 4, 5, 6];
 export const chipAnzahl = () => { const n = lies('chips', 3); return CHIP_ZAHLEN.includes(n) ? n : 3; };
 export const setzeChipAnzahl = n => schreibe('chips', n);
 
+// Einheiten (Menü): temp = c | f, wind = kmh | ms | kn | bft
+const EINHEIT_STANDARD = { temp: 'c', wind: 'kmh' };
+export const einheit = art => lies('einheiten', {})[art] || EINHEIT_STANDARD[art];
+export const setzeEinheit = (art, wert) => schreibe('einheiten', { ...lies('einheiten', {}), [art]: wert });
+
 export const aktuellerOrt = () => lies('ort', null);
 export const setzeAktuellenOrt = o => schreibe('ort', o);
 
 // Ein- und ausschaltbare Anzeigen (Menü ⚙️). Neue Funktionen hier eintragen, dann erscheint der Schalter automatisch.
 export const EINSTELLUNGEN = [
-  { key: 'radar', label: 'Regenradar', hinweis: 'Kleines Radar-Symbol neben der Temperatur, in Deutschland mit 2 Std. Vorhersage', standard: true },
   { key: 'regenNah', label: 'Regen in den nächsten Stunden', hinweis: 'Minutengenau, z. B. „Regen beginnt in ca. 30 Min.“', standard: true },
   { key: 'schnee', label: 'Schnee & Nullgradgrenze', hinweis: 'Erscheint nur, wenn Schnee oder Frost in Sicht ist', standard: true },
   { key: 'luft', label: 'Luftqualität', hinweis: 'Luftqualitäts-Index, Feinstaub, Ozon', standard: true },

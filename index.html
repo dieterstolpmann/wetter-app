@@ -19,8 +19,6 @@
     </button>
     <button id="btnFolgen" class="symbol" aria-pressed="false" aria-label="Standort folgen">📍</button>
     <button id="btnReload" class="symbol" aria-label="Aktualisieren">⟳</button>
-    <button id="btnEinst" class="symbol" aria-label="Einstellungen">⚙️</button>
-    <button id="btnHilfe" class="symbol hilfe-knopf" aria-label="Hilfe">?</button>
   </header>
   <nav id="chips" class="chips" hidden></nav>
 
@@ -59,9 +57,10 @@
 
   <div id="einst" class="sheet" hidden>
     <div class="sheet-kopf">
-      <b class="einst-titel">Einstellungen</b>
+      <b class="einst-titel">Menü</b>
       <button id="btnEinstZu" class="symbol" aria-label="Schließen">✕</button>
     </div>
+    <div class="sheet-liste menu-hilfe"><button id="btnHilfe" class="zeile"><span>❓</span><span><b>Hilfe</b><small>Installation und Bedienung</small></span></button></div>
     <div id="einstListe" class="sheet-liste"></div>
   </div>
 
@@ -90,6 +89,23 @@
     </div>
     <div id="tagInhalt" class="taginhalt"></div>
   </div>
+
+  <div id="diaSeite" class="diaseite" hidden>
+    <button id="diaOrtKnopf" class="dia-ort"><b id="diaOrt"></b> ▾</button>
+    <nav id="diaArten" class="chips" aria-label="Wert"></nav>
+    <div class="dia-kopf"><div id="diaWerte" class="dia-werte" aria-live="polite"></div>
+      <button class="info-knopf" popovertarget="infoDia" aria-label="Erklärung zum Diagramm">i</button></div>
+    <div id="infoDia" class="info-popup" popover></div>
+    <div class="dia-flaeche"><div id="diaAchse"></div><div id="diaRollen"></div><div id="diaAchse2"></div></div>
+    <div id="diaSchritt" class="reiter"></div>
+  </div>
+
+  <nav class="leiste" aria-label="Bereiche">
+    <button id="navStart" class="an"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 2v1M2 8h1M3.8 3.8l.7.7M12.2 3.8l-.7.7"/><path d="M9 20h8a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.4 1.4A3.4 3.4 0 0 0 9 20z"/></svg><span>Wetter</span></button>
+    <button id="navDia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18"/><path d="M6 15c3-8 5 2 8-3s4-5 6-4"/></svg><span>Diagramme</span></button>
+    <button id="navRadar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg><span>Radar</span></button>
+    <button id="btnEinst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menü</span></button>
+  </nav>
 
   <script src="version.js"></script>
   <script type="module" src="js/app.js"></script>

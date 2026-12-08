@@ -40,7 +40,7 @@ export function ladeVorhersage(lat, lon) {
     forecast_days: 16,
     wind_speed_unit: 'kmh',
     current: 'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
-    hourly: 'temperature_2m,apparent_temperature,relative_humidity_2m,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,precipitation,weather_code,is_day,snowfall,snow_depth,freezing_level_height',
+    hourly: 'temperature_2m,apparent_temperature,relative_humidity_2m,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,precipitation,weather_code,is_day,snowfall,snow_depth,freezing_level_height,sunshine_duration',
     daily: 'weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,precipitation_hours,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunshine_duration,sunrise,sunset,uv_index_max,snowfall_sum',
     minutely_15: 'precipitation', // Regen in 15-Minuten-Schritten für "Regen in 20 Min."
     forecast_minutely_15: 12,     // = die nächsten 3 Stunden

@@ -1,11 +1,19 @@
-// Einstellungsmenü (⚙️): schaltet Anzeigen ein und aus. Die Liste der Schalter steht in store.js (EINSTELLUNGEN).
-import { EINSTELLUNGEN, einstellung, setzeEinstellung } from './store.js';
+// Menü: Einheiten wählen, Anzeigen ein- und ausschalten. Die Liste der Schalter steht in store.js (EINSTELLUNGEN).
+import { EINSTELLUNGEN, einstellung, setzeEinstellung, einheit, setzeEinheit } from './store.js';
 import { esc } from './ui.js';
 
 const $ = id => document.getElementById(id);
 
+const EINHEITEN = [
+  ['temp', 'Temperatur', [['c', '°C'], ['f', '°F']]],
+  ['wind', 'Wind', [['kmh', 'km/h'], ['ms', 'm/s'], ['kn', 'kn'], ['bft', 'Bft']]],
+];
+const einheitenBlock = () => '<h3>Einheiten</h3>' + EINHEITEN.map(([art, name, wahl]) => `
+  <div class="einheit"><span>${name}</span><div class="reiter">${wahl.map(([w, text]) =>
+    `<button data-art="${art}" data-wert="${w}"${einheit(art) === w ? ' class="an"' : ''}>${text}</button>`).join('')}</div></div>`).join('');
+
 function oeffne() {
-  $('einstListe').innerHTML = EINSTELLUNGEN.map(e => `
+  $('einstListe').innerHTML = einheitenBlock() + '<h3>Anzeigen</h3>' + EINSTELLUNGEN.map(e => `
     <label class="einst-zeile">
       <span><b>${esc(e.label)}</b><small>${esc(e.hinweis)}</small></span>
       <input type="checkbox" class="schalter" role="switch" data-key="${esc(e.key)}"${einstellung(e.key) ? ' checked' : ''}>
@@ -16,6 +24,13 @@ function oeffne() {
 export function initEinstellungen(beiAenderung) {
   $('btnEinst').addEventListener('click', oeffne);
   $('btnEinstZu').addEventListener('click', () => { $('einst').hidden = true; });
+  $('einstListe').addEventListener('click', e => {
+    const k = e.target.closest('button[data-art]');
+    if (!k) return;
+    setzeEinheit(k.dataset.art, k.dataset.wert);
+    oeffne();
+    beiAenderung();
+  });
   $('einstListe').addEventListener('change', e => {
     const key = e.target.dataset.key;
     if (!key) return;

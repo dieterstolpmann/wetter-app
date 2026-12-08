@@ -4,6 +4,7 @@ import * as store from './store.js';
 import { renderAktuell, renderStunden, renderTage, esc } from './ui.js';
 import { renderRegenNah, renderSchnee, renderLuft } from './extras.js';
 import { initRadar, oeffneRadar } from './radar.js';
+import { initDiagramme, oeffneDiagramme, schliesseDiagramme, aktualisiereDiagramme } from './diagramme.js';
 import { initEinstellungen } from './einst.js';
 import { initHilfe } from './hilfe.js';
 import { initTagSeite, oeffneTag, aktualisiereTag } from './tagseite.js';
@@ -50,6 +51,7 @@ function zeichne(neuerModus) {
     : `Stand ${uhrzeitText(aktuell.zeit)} Uhr`)
     + (ort && ort.folgt && ortungFehler ? ' · Standort nicht aktuell' : '');
   aktualisiereTag();
+  aktualisiereDiagramme();
 }
 
 function zeichneKopf() {
@@ -104,10 +106,12 @@ async function lade() {
 
 function waehleOrt(neu, speichern = true) {
   ort = neu;
+  aktuell = null;
   if (speichern) store.setzeAktuellenOrt(neu);
   zeichneKopf();
   schliesseSheet();
   lade();
+  aktualisiereDiagramme(true);
 }
 
 // ---------- Ort-Auswahl (Sheet) ----------
@@ -275,12 +279,21 @@ async function standortHolen(imSheet = true) {
   }
 }
 
+// ---------- Leiste unten ----------
+function markiere(id) {
+  for (const k of ['navStart', 'navDia']) $(k).classList.toggle('an', k === id);
+}
+
 // ---------- Ereignisse ----------
 function verdrahten() {
   initTagSeite(() => (aktuell ? aktuell.daten : null));
   initEinstellungen(einstellungGeaendert);
   initHilfe();
   initRadar();
+  initDiagramme(() => (aktuell ? aktuell.daten : null), () => ort, () => markiere('navStart'));
+  $('navStart').addEventListener('click', () => { schliesseDiagramme(); markiere('navStart'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('navDia').addEventListener('click', () => { oeffneDiagramme(); markiere('navDia'); });
+  $('navRadar').addEventListener('click', () => (ort ? oeffneRadar(ort) : oeffneSheet()));
   $('btnOrte').addEventListener('click', oeffneSheet);
   $('btnZu').addEventListener('click', schliesseSheet);
   $('btnReload').addEventListener('click', () => (ort && ort.folgt ? standortAktualisieren(true) : lade()));
@@ -328,7 +341,6 @@ function verdrahten() {
     const k = e.target.closest('button');
     if (!k) return;
     if (k.dataset.tage) { store.setzeTageAnzeige(+k.dataset.tage); zeichne(); window.scrollTo({ top: window.scrollY }); }
-    if (k.id === 'btnRadar') { oeffneRadar(ort); return; }
     if (k.id === 'btnNochmal') (ort && ort.folgt ? standortAktualisieren(true) : lade());
   });
 

@@ -19,6 +19,8 @@ python -m http.server 8080
 Dann http://localhost:8080/ öffnen. Zum Ausprobieren ohne Standort: `?lat=48.69&lon=8.73&name=Bad%20Teinach`.
 
 - `js/api.js`: alle Abfragen (Open-Meteo, Nominatim)
+- `js/diagramme.js`: Diagramm-Seite
+- `js/einheiten.js`: Umrechnung °C/°F und Windeinheiten
 - `js/extras.js`: Zusatzkarten (Regen nah, Schnee, Luft, Pollen, Modellvergleich)
 - `js/radar.js`: Regenradar (DWD, RainViewer) mit Leaflet aus `lib/`
 - `js/store.js`: gespeicherte Orte und Einstellungen (`EINSTELLUNGEN` listet die Schalter)

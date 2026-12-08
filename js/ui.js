@@ -2,12 +2,12 @@
 // Neue Abschnitte (Radar, Warnungen, ...) werden in app.js einfach in die Liste ABSCHNITTE eingetragen.
 import { beschreibung, windrichtung } from './codes.js';
 import { tageAnzeige, einstellung } from './store.js';
+import { grad, wind } from './einheiten.js';
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const r = x => Math.round(x);
-const grad = x => `${r(x)}°`;
 const uhrzeit = iso => iso.slice(11, 16);
 const ok = x => x !== null && x !== undefined && !Number.isNaN(x);
 
@@ -21,10 +21,10 @@ export function renderAktuell(d) {
   const c = d.current, t = d.daily;
   const b = beschreibung(c.weather_code, c.is_day);
   const werte = [
-    ['💨', 'Wind', `${r(c.wind_speed_10m)} km/h ${windrichtung(c.wind_direction_10m)}`],
-    ['🌬️', 'Böen', `${r(c.wind_gusts_10m)} km/h`],
+    ['💨', 'Wind', `${wind(c.wind_speed_10m)} ${windrichtung(c.wind_direction_10m)}`],
+    ['🌬️', 'Böen', wind(c.wind_gusts_10m)],
     ['💧', 'Luftfeuchte', `${r(c.relative_humidity_2m)} %`],
-    ['☔', 'Regen heute', `${t.precipitation_probability_max[0] ?? '–'} % · ${(t.precipitation_sum[0] ?? 0).toFixed(1)} mm`, true],
+    ['☔', 'Regen heute', `${t.precipitation_probability_max[0] ?? '–'} % · ${(t.precipitation_sum[0] ?? 0).toFixed(1)} mm`],
     ['🧭', 'Luftdruck', `${r(c.pressure_msl)} hPa`],
     ['🕶️', 'UV-Index', `${r(t.uv_index_max[0])}`],
     ['🌅', 'Sonnenaufgang', uhrzeit(t.sunrise[0])],
@@ -36,7 +36,7 @@ export function renderAktuell(d) {
     <div class="text">${esc(b.text)}</div>
     <div class="klein">Gefühlt ${grad(c.apparent_temperature)} · Höchstwert ${grad(t.temperature_2m_max[0])} · Tiefstwert ${grad(t.temperature_2m_min[0])}</div>
     <dl class="werte">
-      ${werte.map(([ic, name, wert, radar]) => `<div${radar && einstellung('radar') ? ' class="mit-radar"' : ''}><dt>${ic} ${name}</dt><dd>${esc(wert)}</dd>${radar && einstellung('radar') ? '<button id="btnRadar" class="radar-icon" aria-label="Regenradar öffnen" title="Regenradar">📡</button>' : ''}</div>`).join('')}
+      ${werte.map(([ic, name, wert]) => `<div><dt>${ic} ${name}</dt><dd>${esc(wert)}</dd></div>`).join('')}
     </dl>
   </section>`;
 }

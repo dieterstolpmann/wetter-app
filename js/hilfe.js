@@ -43,12 +43,13 @@ function inhalt() {
       <li><b>Ortsname oben</b>: Ort suchen oder Favoriten wählen (☆/★ merkt einen Ort). In der Liste lassen sich Favoriten am ≡ verschieben und die Anzahl in der Zeile wählen.</li>
       <li><b>📍</b>: „Mein Standort“ folgt dir, wohin du auch gehst.</li>
       <li><b>⟳</b>: Daten neu laden.</li>
-      <li><b>⚙️</b>: Anzeigen ein- und ausschalten (gilt nur auf diesem Gerät).</li>
+      <li><b>Leiste unten</b>: Wetter, Diagramme, Radar und Menü.</li>
+      <li><b>Diagramme</b>: Wert und Zeitschritt wählen, seitlich wischen, antippen zeigt die genauen Zahlen.</li>
+      <li><b>Menü</b>: Einheiten wählen und Anzeigen ein- und ausschalten (gilt nur auf diesem Gerät).</li>
       <li><b>Tag antippen</b>: Details stündlich und 3-stündlich, nach links/rechts wischen für den nächsten Tag.</li>
-      <li><b>📡</b> in der Kachel „Regen heute“: Regenradar.</li>
     </ul>
     <h3>Updates</h3>
-    <p>Die App aktualisiert sich selbst, sobald du Internet hast. Die Versionsnummer steht ganz unten und in den Einstellungen. Ohne Netz zeigt die App die zuletzt geladenen Daten mit einem Hinweis.</p>
+    <p>Die App aktualisiert sich selbst, sobald du Internet hast. Die Versionsnummer steht ganz unten und im Menü. Ohne Netz zeigt die App die zuletzt geladenen Daten mit einem Hinweis.</p>
     <p class="hinweis">Version ${self.APP_VERSION || '?'}</p>`;
 }
 

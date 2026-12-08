@@ -3,11 +3,10 @@
 import { beschreibung, windrichtung } from './codes.js';
 import { esc } from './ui.js';
 import { renderModelle } from './extras.js';
+import { grad, wind as tempo, windZahl } from './einheiten.js';
 
 const r = x => Math.round(x);
 const ok = x => x !== null && x !== undefined && !Number.isNaN(x);
-const grad = x => (ok(x) ? `${r(x)}°` : '–');
-const kmh = x => (ok(x) ? `${r(x)} km/h` : '–');
 const prozent = x => (ok(x) ? `${r(x)} %` : '–');
 const mm = x => (ok(x) ? `${x >= 10 ? r(x) : x.toFixed(1)} mm` : '–');
 const mittel = a => { const l = a.filter(ok); return l.length ? l.reduce((s, x) => s + x, 0) / l.length : null; };
@@ -88,7 +87,7 @@ function diagramm(d, i, s) {
   const xBeschriftung = [0, 6, 12, 18, 23].map(k => `<text x="${x(k).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="dg-achse">${k === 23 ? '23' : String(k).padStart(2, '0')}</text>`).join('');
   const yLinien = [tmin, Math.round((tmin + tmax) / 2), tmax].map(v =>
     `<line x1="${links}" x2="${W - rechts}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#fff" opacity=".12"/>
-     <text x="${links - 5}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end" class="dg-achse">${v}°</text>`).join('');
+     <text x="${links - 5}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end" class="dg-achse">${grad(v)}</text>`).join('');
   return `<svg class="diagramm" viewBox="0 0 ${W} ${H}" role="img" aria-label="Temperatur- und Regenverlauf des Tages">
     ${yLinien}${jetzt}
     <path d="${flaeche}" fill="#ffd54a" opacity=".13"/>${balken}
@@ -124,8 +123,8 @@ function ueberblick(d, i) {
   const werte = [
     ['☔', 'Regenwahrscheinlichkeit', prozent(tagWert('precipitation_probability_max'))],
     ['💧', 'Niederschlag', `${mm(tagWert('precipitation_sum'))}${ok(regenStd) && regenStd > 0 ? ` · ${r(regenStd)} Std.` : ''}`],
-    ['💨', 'Wind (max.)', `${kmh(wind)}${ok(richtung) ? ' ' + windrichtung(richtung) : ''}`],
-    ['🌬️', 'Böen (max.)', kmh(tagWert('wind_gusts_10m_max'))],
+    ['💨', 'Wind (max.)', `${tempo(wind)}${ok(richtung) ? ' ' + windrichtung(richtung) : ''}`],
+    ['🌬️', 'Böen (max.)', tempo(tagWert('wind_gusts_10m_max'))],
     ['☀️', 'Sonnenschein', sonneText],
     ['🕶️', 'UV-Index (max.)', ok(tagWert('uv_index_max')) ? String(r(tagWert('uv_index_max'))) : '–'],
     ['🌅', 'Sonnenaufgang', t.sunrise[i].slice(11, 16)],
@@ -157,7 +156,7 @@ function zeile({ zeit, sy, temp, gefuehlt, regenProzent, regenMm, windWert, wind
       <span class="ic" title="${esc(sy.text)}">${sy.icon}</span>
       <span class="tt"><b>${grad(temp)}</b><small>${ok(gefuehlt) ? 'gef. ' + grad(gefuehlt) : ''}</small></span>
       <span class="rg"><b>${ok(regenProzent) && regenProzent >= 10 ? r(regenProzent) + ' %' : ''}</b><small>${ok(regenMm) && regenMm >= 0.1 ? mm(regenMm) : ''}</small></span>
-      <span class="wd"><b>${ok(windWert) ? r(windWert) : '–'} km/h ${ok(windRichtung) ? windrichtung(windRichtung) : ''}</b><small>${ok(boeen) ? 'Böen ' + r(boeen) : ''}</small></span>
+      <span class="wd"><b>${tempo(windWert)} ${ok(windRichtung) ? windrichtung(windRichtung) : ''}</b><small>${ok(boeen) ? 'Böen ' + r(windZahl(boeen)) : ''}</small></span>
       ${extra ? `<span class="extra">${extra}</span>` : ''}
     </div>`;
 }

@@ -2,6 +2,7 @@
 // Jede Karte prüft selbst, ob sie laut Einstellungen (⚙️) angezeigt werden soll, und liefert sonst ''.
 import { esc, wochentag } from './ui.js';
 import { einstellung } from './store.js';
+import { grad, tempSpanne } from './einheiten.js';
 
 const r = Math.round;
 const ok = x => x !== null && x !== undefined && !Number.isNaN(x);
@@ -157,8 +158,8 @@ export function renderModelle(d, i) {
     <h2>Modellvergleich</h2>
     <div class="modelle">
       <span></span><small>Tief</small><small>Hoch</small><small>Regen</small>
-      ${zeilen.map(z => `<b>${esc(z.name)}</b><span>${r(z.tmin)}°</span><span>${r(z.tmax)}°</span><span class="rr">${mm(z.rr)}</span>`).join('')}
+      ${zeilen.map(z => `<b>${esc(z.name)}</b><span>${grad(z.tmin)}</span><span>${grad(z.tmax)}</span><span class="rr">${mm(z.rr)}</span>`).join('')}
     </div>
-    <p class="hinweis">${esc(urteil)} Spanne der Höchstwerte: ${r(spanne)}°.</p>
+    <p class="hinweis">${esc(urteil)} Spanne der Höchstwerte: ${r(tempSpanne(spanne))}°.</p>
   </section>`;
 }

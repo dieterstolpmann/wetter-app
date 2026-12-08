@@ -94,6 +94,35 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 .bar { position: relative; height: .4rem; border-radius: .4rem; background: rgba(0, 0, 0, .22); margin: 0 .2rem; }
 .bar i { position: absolute; top: 0; bottom: 0; border-radius: .4rem; background: linear-gradient(90deg, #7ec8ff, #ffd54a); }
 
+/* Leiste unten */
+body { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
+.leiste { height: calc(4.2rem + env(safe-area-inset-bottom)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 14; display: flex; background: #0f2c55; border-top: 1px solid var(--linie); padding-bottom: env(safe-area-inset-bottom); }
+.leiste button { flex: 1; display: grid; justify-items: center; gap: .1rem; padding: .45rem 0 .4rem; font-size: .72rem; color: var(--text2); }
+.leiste svg { width: 1.6rem; height: 1.6rem; }
+.leiste button.an { color: var(--akzent); }
+
+/* Diagramme */
+.diaseite { position: fixed; top: 0; left: 0; right: 0; bottom: calc(4.2rem + env(safe-area-inset-bottom)); z-index: 12; display: flex; flex-direction: column; background: linear-gradient(var(--bg1), var(--bg2)); padding-top: env(safe-area-inset-top); }
+.diaseite[hidden] { display: none; }
+.dia-ort { font-size: 1.2rem; padding: .7rem 1rem .3rem; text-align: left; }
+.dia-kopf { position: relative; padding: .2rem 3rem .3rem 1rem; min-height: 3.6rem; }
+.dia-kopf .info-knopf { top: .3rem; }
+.dia-werte { display: flex; flex-wrap: wrap; gap: .1rem .9rem; font-size: .9rem; }
+.dia-werte small { width: 100%; }
+.dia-werte i { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .3rem; }
+.dia-flaeche { flex: 1; min-height: 0; display: flex; }
+.dia-flaeche > div { flex: none; }
+.dia-flaeche #diaRollen { flex: 1; min-width: 0; overflow: auto; scrollbar-width: none; }
+.dia-flaeche svg { display: block; }
+.dia-flaeche .dg-achse { fill: var(--text2); font-size: 11px; }
+.dia-flaeche .dg-wert { fill: #fff; font-size: 11px; font-weight: 600; }
+#diaSchritt { margin: .4rem .8rem .5rem; }
+
+/* Menü */
+.einheit { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .35rem .5rem; }
+.einheit .reiter { margin: 0; flex: 0 0 15rem; }
+.menu-hilfe { padding-bottom: 0; }
+
 /* Fuß */
 .fuss { text-align: center; font-size: .72rem; color: var(--text2); padding: .4rem 1rem 1.4rem; }
 
