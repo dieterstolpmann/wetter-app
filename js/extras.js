@@ -67,15 +67,18 @@ export function renderSchnee(d) {
   const name = x => (x.i === 0 ? 'Heute' : x.i === 1 ? 'Morgen' : wochentag(t.time[x.i]));
   const cm = x => (x >= 10 ? r(x) : x.toFixed(1).replace('.', ','));
   const kacheln = [
-    ['❄️', 'Neuschnee (7 Tage)', schnee.length ? schnee.map(x => `${name(x)} ${cm(x.cm)} cm`).join(' · ') : 'keiner erwartet', true],
+    ['❄️', 'Neuschnee (7 Tage)', schnee.length ? schnee.map(x => `${name(x)} ${cm(x.cm)} cm`).join(' · ') : 'keiner erwartet'],
     hatTiefe ? ['⛄', 'Schneehöhe jetzt', `${r(tiefe * 100)} cm`] : null,
     ok(grenze) ? ['🏔️', 'Nullgradgrenze', `${zahl(grenze)} m`] : null,
   ].filter(Boolean);
+  // Zweispaltig; bei drei Werten bekommt der Neuschnee (der längste Text) eine eigene Zeile darunter.
+  if (kacheln.length === 3) kacheln.push([...kacheln.shift(), true]);
   return `
-  <section class="karte" aria-label="Schnee">
+  <section class="karte mit-info" aria-label="Schnee">
     <h2>Schnee und Frost</h2>
+    ${ok(grenze) ? `<button class="info-knopf" popovertarget="infoSchnee" aria-label="Erklärung zur Nullgradgrenze">i</button>
+    <div id="infoSchnee" class="info-popup" popover>Nullgradgrenze: Oberhalb dieser Höhe liegt die Lufttemperatur unter 0 °C. In klaren Nächten kann es am Boden trotzdem frieren.</div>` : ''}
     <dl class="werte">${kacheln.map(([ic, n, w, breit]) => `<div${breit ? ' class="breit"' : ''}><dt>${ic} ${n}</dt><dd>${esc(w)}</dd></div>`).join('')}</dl>
-    ${ok(grenze) ? '<p class="hinweis">Nullgradgrenze: Oberhalb dieser Höhe liegt die Lufttemperatur unter 0 °C. In klaren Nächten kann es am Boden trotzdem frieren.</p>' : ''}
   </section>`;
 }
 

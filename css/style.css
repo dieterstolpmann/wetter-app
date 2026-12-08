@@ -201,6 +201,10 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 
 /* Schnee / Luft */
 .werte .breit { grid-column: 1 / -1; }
+.mit-info { position: relative; }
+.info-knopf { position: absolute; top: .7rem; right: .8rem; width: 1.5rem; height: 1.5rem; padding: 0; border-radius: 50%; border: 1px solid var(--text2); color: var(--text2); font: italic 600 .9rem/1 Georgia, serif; }
+.info-popup { max-width: min(20rem, 85vw); padding: .9rem 1rem; border: 1px solid var(--linie); border-radius: .9rem; background: #123d73; color: #fff; font-size: .9rem; line-height: 1.4; }
+.info-popup::backdrop { background: rgba(0, 0, 0, .4); }
 .werte.klein { margin-top: .6rem; }
 .werte.klein dd { font-size: .95rem; }
 .luft-kopf { display: flex; align-items: center; gap: .5rem; }
