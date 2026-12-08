@@ -3,6 +3,7 @@ import { sucheOrte, ladeVorhersage, ladeLuft, ladeModelle, ortZuKoordinaten } fr
 import * as store from './store.js';
 import { renderAktuell, renderTage, esc } from './ui.js';
 import { renderRegenNah, renderSchnee, renderLuft } from './extras.js';
+import { ladeWarnungen, ladeWarnOrte, renderWarnungen } from './warnungen.js';
 import { initRadar, oeffneRadar, wechsleRadarOrt } from './radar.js';
 import { initDiagramme, oeffneDiagramme, schliesseDiagramme, aktualisiereDiagramme } from './diagramme.js';
 import { initEinstellungen } from './einst.js';
@@ -10,7 +11,7 @@ import { initHilfe } from './hilfe.js';
 import { initTagSeite, oeffneTag, aktualisiereTag } from './tagseite.js';
 
 // Reihenfolge der Abschnitte auf der Seite. Neue Funktionen (Radar, Warnungen, ...) hier ergänzen.
-const ABSCHNITTE = [renderRegenNah, renderAktuell, renderSchnee, renderTage, renderLuft];
+const ABSCHNITTE = [renderWarnungen, renderRegenNah, renderAktuell, renderSchnee, renderTage, renderLuft];
 const AUTO_AKTUALISIEREN_NACH_MS = 10 * 60 * 1000;
 
 const $ = id => document.getElementById(id);
@@ -90,14 +91,18 @@ async function lade() {
     // bleibt der Rest trotzdem nutzbar (dann gilt der zuletzt gespeicherte Wert oder die Karte entfällt).
     const brauchtLuft = store.einstellung('luft') || store.einstellung('pollen');
     const brauchtModelle = store.einstellung('modelle');
-    const [daten, luft, modelle] = await Promise.all([
+    const [daten, luft, modelle, warnungen, warnorte] = await Promise.all([
       ladeVorhersage(ort.lat, ort.lon),
       brauchtLuft ? ladeLuft(ort.lat, ort.lon).catch(() => null) : null,
       brauchtModelle ? ladeModelle(ort.lat, ort.lon).catch(() => null) : null,
+      store.einstellung('warnungen') ? ladeWarnungen(ort.lat, ort.lon).catch(() => null) : null,
+      store.einstellung('warnungen') ? ladeWarnOrte(ort, cache?.daten.warnorte || []) : [],
     ]);
     if (nummer !== ladeNummer) return; // inzwischen anderer Ort gewählt
     daten.luft = luft || (cache && cache.daten.luft) || null;
     daten.modelle = modelle || (cache && cache.daten.modelle) || null;
+    daten.warnungen = warnungen || (cache && cache.daten.warnungen) || null;
+    daten.warnorte = warnorte;
     store.cacheSchreiben(ort, daten);
     aktuell = { zeit: Date.now(), daten };
     zeichne('ok');
@@ -133,17 +138,19 @@ function schliesseSheet() { $('sheet').hidden = true; }
 
 function zeigeFavoriten() {
   const favs = store.favoriten();
+  const warn = new Set(store.warnOrte().map(store.ortKey));
   $('sheetListe').innerHTML = `
     <button class="zeile" id="btnStandort"><span>📍</span><span><b>Mein Standort</b><small>${ort && ort.folgt && ort.name !== OHNE_NAME ? `Gerade: ${esc(ort.name)}` : 'Folgt dir automatisch, wenn du unterwegs bist'}</small></span></button>
     ${favs.length ? `<h3>Favoriten</h3>
       <div class="anzahl"><span>Orte in der Zeile oben</span>
         <div class="reiter">${store.CHIP_ZAHLEN.map(n => `<button data-anzahl="${n}"${n === store.chipAnzahl() ? ' class="an"' : ''}>${n}</button>`).join('')}</div>
       </div>
-      <p class="hinweis">Reihenfolge ändern: am ≡ ziehen.</p>` : '<p class="hinweis">Noch keine Favoriten. Ort suchen und oben auf ☆ tippen.</p>'}
+      <p class="hinweis">Reihenfolge ändern: am ≡ ziehen. ⚠️ an: Unwetterwarnungen auch dann zeigen, wenn du den Ort nicht ansiehst.</p>` : '<p class="hinweis">Noch keine Favoriten. Ort suchen und oben auf ☆ tippen.</p>'}
     <div id="favListe" data-zeile="${store.chipAnzahl()}">${favs.map(f => `
       <div class="zeile fav" data-fav="${esc(store.ortKey(f))}">
         <span class="griff" aria-hidden="true">≡</span>
         <button class="waehlen" data-key="${esc(store.ortKey(f))}"><b>${esc(f.name)}</b><small>${esc(f.region)}</small></button>
+        <button class="warnwahl" data-warn="${esc(store.ortKey(f))}" aria-pressed="${warn.has(store.ortKey(f))}" aria-label="Unwetterwarnungen für ${esc(f.name)}">⚠️</button>
         <button class="weg" data-weg="${esc(store.ortKey(f))}" aria-label="${esc(f.name)} aus Favoriten entfernen">★</button>
       </div>`).join('')}</div>`;
 }
@@ -199,7 +206,8 @@ function einstellungGeaendert() {
   if (!aktuell) return;
   const d = aktuell.daten;
   const fehlt = ((store.einstellung('luft') || store.einstellung('pollen')) && !d.luft)
-    || (store.einstellung('modelle') && !d.modelle);
+    || (store.einstellung('modelle') && !d.modelle)
+    || (store.einstellung('warnungen') && !d.warnungen);
   if (fehlt) lade(); else zeichne();
 }
 
@@ -329,6 +337,12 @@ function verdrahten() {
       return;
     }
     if (k.dataset.key) return waehleOrt(store.favoriten().find(f => store.ortKey(f) === k.dataset.key));
+    if (k.dataset.warn) {
+      store.setzeWarnOrt(k.dataset.warn, k.getAttribute('aria-pressed') !== 'true');
+      zeigeFavoriten();
+      if (ort) lade();
+      return;
+    }
     if (k.dataset.weg) {
       const f = store.favoriten().find(x => store.ortKey(x) === k.dataset.weg);
       if (f) store.favoritUmschalten(f);

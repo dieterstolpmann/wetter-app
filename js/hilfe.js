@@ -70,6 +70,7 @@ function inhalt() {
       <li><b>☆</b>: den gezeigten Ort als Favorit merken.</li>
       <li><b>📍</b>: „Mein Standort“ folgt dir, wohin du auch gehst.</li>
       <li><b>⟳</b>: Daten neu laden.</li>
+      <li><b>⚠️ Farbiger Streifen oben</b>: amtliche Unwetterwarnung (nur Deutschland), antippen zeigt den ganzen Text. Mit ⚠️ in der Ortsliste markierst du Favoriten, für die immer mit gewarnt wird. Die App warnt nur, solange sie offen ist.</li>
       <li><b>Leiste unten</b>: Wetter, Diagramme, Radar und Menü.</li>
       <li><b>Diagramme</b>: Wert und Zeitschritt wählen, seitlich wischen, antippen zeigt die genauen Zahlen.</li>
       <li><b>Menü</b>: Einheiten wählen und Anzeigen ein- und ausschalten (gilt nur auf diesem Gerät).</li>

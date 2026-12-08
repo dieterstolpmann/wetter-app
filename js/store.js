@@ -50,8 +50,16 @@ export const setzeRadarAnbieter = a => schreibe('radarAnbieter', a);
 export const aktuellerOrt = () => lies('ort', null);
 export const setzeAktuellenOrt = o => schreibe('ort', o);
 
+// Favoriten, für die auch dann gewarnt wird, wenn ein anderer Ort gezeigt wird (⚠️ in der Ortsliste)
+export const warnOrte = () => { const keys = lies('warnorte', []); return favoriten().filter(f => keys.includes(ortKey(f))); };
+export function setzeWarnOrt(key, an) {
+  const keys = lies('warnorte', []).filter(k => k !== key);
+  schreibe('warnorte', an ? [...keys, key] : keys);
+}
+
 // Ein- und ausschaltbare Anzeigen (Menü ⚙️). Neue Funktionen hier eintragen, dann erscheint der Schalter automatisch.
 export const EINSTELLUNGEN = [
+  { key: 'warnungen', label: 'Unwetterwarnungen', hinweis: 'Amtliche Warnungen des DWD (nur Deutschland), solange die App offen ist', standard: true },
   { key: 'regenNah', label: 'Regen in den nächsten Stunden', hinweis: 'Minutengenau, z. B. „Regen beginnt in ca. 30 Min.“', standard: true },
   { key: 'schnee', label: 'Schnee & Nullgradgrenze', hinweis: 'Erscheint nur, wenn Schnee oder Frost in Sicht ist', standard: true },
   { key: 'luft', label: 'Luftqualität', hinweis: 'Luftqualitäts-Index, Feinstaub, Ozon', standard: true },

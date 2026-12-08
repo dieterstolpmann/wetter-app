@@ -350,3 +350,28 @@ body { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
 .hilfetext li { margin: .35rem 0; }
 .hilfetext .knopf { margin: .4rem 0; }
 .hilfetext .ok { background: rgba(80, 200, 120, .2); border: 1px solid rgba(120, 230, 150, .5); border-radius: .8rem; padding: .6rem .8rem; }
+
+/* Unwetterwarnungen: schmaler Streifen, Farbe nach DWD-Warnstufe */
+.warnung { border-radius: 12px; overflow: hidden; background: #fff; color: #1b1b1b; font-size: .85rem; }
+.warnung summary { display: flex; justify-content: space-between; gap: 8px; padding: 7px 12px; cursor: pointer; list-style: none; }
+.warnung summary::-webkit-details-marker { display: none; }
+.warnung summary em { font-style: normal; font-weight: 600; white-space: nowrap; }
+.warnung.stufe1 summary { background: #ffe23d; color: #1b1b1b; }
+.warnung.stufe2 summary { background: #ff9a1f; color: #1b1b1b; }
+.warnung.stufe3 summary { background: #c4161c; color: #fff; }
+.warnung.stufe4 summary { background: #7a1470; color: #fff; }
+.warntext { margin: 8px 10px; padding-left: 8px; border-left: 4px solid #ffe23d; }
+.warntext.stufe2 { border-color: #ff9a1f; }
+.warntext.stufe3 { border-color: #c4161c; }
+.warntext.stufe4 { border-color: #7a1470; }
+.warntext small { display: block; color: #555; }
+.warntext p { margin: 4px 0 0; white-space: pre-line; }
+.warntext .rat { color: #555; }
+.warnquelle { display: block; padding: 0 10px 8px; color: #555; }
+
+/* Kopfzeile der Menüseiten bleibt über den Schaltern */
+.sheet-kopf { z-index: 2; }
+
+/* Ortsliste: Warnort an/aus */
+.warnwahl { flex: none; padding: .4rem .5rem; filter: grayscale(1); opacity: .35; }
+.warnwahl[aria-pressed="true"] { filter: none; opacity: 1; }
