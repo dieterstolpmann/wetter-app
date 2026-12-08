@@ -129,7 +129,7 @@ function zeigeFavoriten() {
         <div class="reiter">${store.CHIP_ZAHLEN.map(n => `<button data-anzahl="${n}"${n === store.chipAnzahl() ? ' class="an"' : ''}>${n}</button>`).join('')}</div>
       </div>
       <p class="hinweis">Reihenfolge ändern: am ≡ ziehen.</p>` : '<p class="hinweis">Noch keine Favoriten. Ort suchen und oben auf ☆ tippen.</p>'}
-    <div id="favListe">${favs.map(f => `
+    <div id="favListe" data-zeile="${store.chipAnzahl()}">${favs.map(f => `
       <div class="zeile fav" data-fav="${esc(store.ortKey(f))}">
         <span class="griff" aria-hidden="true">≡</span>
         <button class="waehlen" data-key="${esc(store.ortKey(f))}"><b>${esc(f.name)}</b><small>${esc(f.region)}</small></button>

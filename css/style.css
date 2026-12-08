@@ -108,6 +108,17 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 .zeile .weg { font-size: 1.4rem; padding: .3rem .7rem; color: #ffd45e; }
 .griff { font-size: 1.4rem; padding: .3rem .6rem; color: var(--text2); cursor: grab; touch-action: none; user-select: none; }
 .zeile.zieht { background: rgba(255, 255, 255, .16); border-radius: .6rem; }
+/* Trennlinie: darunter stehen die Orte, die nicht in der Zeile oben erscheinen */
+#favListe[data-zeile="2"] .fav:nth-child(3),
+#favListe[data-zeile="3"] .fav:nth-child(4),
+#favListe[data-zeile="4"] .fav:nth-child(5),
+#favListe[data-zeile="5"] .fav:nth-child(6),
+#favListe[data-zeile="6"] .fav:nth-child(7) { position: relative; margin-top: 1.9rem; }
+#favListe[data-zeile="2"] .fav:nth-child(3)::before,
+#favListe[data-zeile="3"] .fav:nth-child(4)::before,
+#favListe[data-zeile="4"] .fav:nth-child(5)::before,
+#favListe[data-zeile="5"] .fav:nth-child(6)::before,
+#favListe[data-zeile="6"] .fav:nth-child(7)::before { content: 'weitere unter ▾ Alle'; position: absolute; left: 0; right: 0; bottom: 100%; padding: .3rem .5rem 0; border-top: 2px solid var(--text2); font-size: .75rem; color: var(--text2); }
 .anzahl { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: 0 .5rem; font-size: .9rem; }
 .anzahl .reiter { margin: 0; flex: 0 0 12rem; }
 
