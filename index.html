@@ -54,11 +54,14 @@
           <div class="radarmarken"><span id="radarVon"></span><b id="radarJetzt"></b><span id="radarBis"></span></div>
         </div>
       </div>
+      <div class="radarquellzeile">
       <div id="radarQuellen" class="reiter radarquellen" aria-label="Radar-Anbieter">
         <button data-quelle="brightsky"><b>DWD über Bright Sky</b><span>mit Vorhersage</span></button>
         <button data-quelle="rainviewer"><b>RainViewer</b><span>nur Rückblick</span></button>
       </div>
-      <div class="radargrund"><small id="radarGrund"></small><button class="info-knopf" popovertarget="infoRadar" aria-label="Unterschiede der Anbieter">i</button></div>
+      <button class="info-knopf" popovertarget="infoRadar" aria-label="Unterschiede der Anbieter">i</button>
+      </div>
+      <small id="radarGrund"></small>
       <div id="infoRadar" class="info-popup" popover>
         <p><b>DWD über Bright Sky</b>: Bright Sky gibt die Radardaten des Deutschen Wetterdienstes weiter. Rückblick 90 Min. und Vorhersage 2 Std., Schritte 5, 10 oder 15 Min., feines Raster (1 km). Nur Deutschland und Umgebung, Regen wird im Umkreis von 200 km um den Ort gezeigt.</p>
         <p><b>RainViewer</b>: weltweit und meist schnell, aber nur die letzten 2 Std. in 10-Min.-Schritten, keine Vorhersage, gröberes Bild.</p>
