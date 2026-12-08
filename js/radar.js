@@ -82,9 +82,11 @@ async function ersatzFrames() {
   return { ...d, ersatz: true, info: 'DWD zu langsam · RainViewer ohne Vorhersage' };
 }
 
-async function holeFrames(ort, nurDwd) {
-  if (!imDwdGebiet(ort.lat, ort.lon)) return rainviewerFrames();
-  try { return await dwdFrames(nurDwd ? DWD_GEDULD_MS : DWD_ZEITLISTE_MS); } catch { /* weiter mit RainViewer */ }
+// wahl: null = automatisch, 'dwd' oder 'rainviewer' = vom Nutzer gewählt
+async function holeFrames(ort, wahl) {
+  if (wahl === 'rainviewer' || !imDwdGebiet(ort.lat, ort.lon)) return rainviewerFrames();
+  if (wahl === 'dwd') return dwdFrames();
+  try { return await dwdFrames(DWD_ZEITLISTE_MS); } catch { /* weiter mit RainViewer */ }
   try { return await ersatzFrames(); } catch { return dwdFrames(); } // beide träge: doch auf den DWD warten
 }
 
@@ -213,8 +215,8 @@ function zeichneBalken() {
 }
 
 async function wechsleSchritt(s) {
-  setzeRadarSchritt(s);
   if (!daten || daten.quelle !== 'dwd') return;
+  setzeRadarSchritt(s);
   const zeit = daten.frames[index].zeit, nummer = ++auftrag;
   try {
     const d = await dwdFrames();
@@ -247,31 +249,42 @@ export function wechsleRadarOrt(ort) {
   ladeRadar(ort, ++auftrag);
 }
 
-async function ladeRadar(ort, nummer, nurDwd = false) {
+// Zeile unter dem Zeitbalken: welcher Anbieter läuft und warum
+function zeichneQuelle(aktiv, grund) {
+  for (const k of $('radarQuellen').querySelectorAll('button')) k.classList.toggle('an', k.dataset.quelle === aktiv);
+  $('radarQuellen').querySelector('[data-quelle="dwd"]').disabled = !imDwdGebiet(radarOrt.lat, radarOrt.lon);
+  $('radarGrund').textContent = grund;
+}
+
+async function ladeRadar(ort, nummer, wahl = null) {
   radarOrt = ort;
-  $('btnRadarDwd').hidden = true;
+  zeichneQuelle(wahl, wahl ? 'Von dir gewählt, lädt …' : 'Anbieter wird gewählt …');
   $('radarOrt').textContent = ort.name;
   $('radarInfo').textContent = 'Lade Radar …';
   $('radarZeit').textContent = '';
   $('radarBadge').hidden = true;
   $('radarSlider').disabled = true;
   try {
-    const [, d] = await Promise.all([ladeLeaflet(), holeFrames(ort, nurDwd)]);
+    const [, d] = await Promise.all([ladeLeaflet(), holeFrames(ort, wahl)]);
     if (nummer !== auftrag || !offen) return;
-    zeige(ort, d);
-    if (d.quelle === 'dwd' && !nurDwd) setTimeout(() => pruefeTempo(ort, nummer), DWD_ERSTES_BILD_MS);
+    zeige(ort, d, wahl);
+    if (d.quelle === 'dwd' && !wahl) setTimeout(() => pruefeTempo(ort, nummer), DWD_ERSTES_BILD_MS);
   } catch {
     if (nummer !== auftrag) return;
     $('radarInfo').textContent = 'Radar nicht verfügbar. Bitte Internetverbindung prüfen.';
+    zeichneQuelle(wahl, wahl ? 'Antwortet nicht, bitte den anderen wählen.' : 'Kein Anbieter erreichbar.');
   }
 }
 
-function zeige(ort, d) {
+function zeige(ort, d, wahl) {
   raeumeAuf();
   entferneQuelle();
   daten = d;
   ersteDa = false;
-  $('btnRadarDwd').hidden = !d.ersatz;
+  zeichneQuelle(d.quelle, wahl ? 'Von dir gewählt'
+    : d.ersatz ? 'Automatisch: DWD ist gerade zu langsam'
+    : !imDwdGebiet(ort.lat, ort.lon) ? 'Der DWD deckt diesen Ort nicht ab'
+    : d.quelle === 'dwd' ? 'Automatisch gewählt' : 'Automatisch: DWD nicht erreichbar');
   baueKarte(ort);
 }
 
@@ -335,7 +348,16 @@ function entferneQuelle() {
 }
 
 export function initRadar() {
-  $('btnRadarDwd').addEventListener('click', () => { raeumeAuf(); $('radarInfo').textContent = 'Warte auf den DWD …'; ladeRadar(radarOrt, ++auftrag, true); });
+  $('radarQuellen').addEventListener('click', e => {
+    const k = e.target.closest('button[data-quelle]');
+    if (!k) return;
+    raeumeAuf();
+    entferneQuelle();
+    daten = null;
+    $('radarSlider').disabled = true;
+    $('radarInfo').textContent = k.dataset.quelle === 'dwd' ? 'Warte auf den DWD …' : 'Lade RainViewer …';
+    ladeRadar(radarOrt, ++auftrag, k.dataset.quelle);
+  });
   $('radarOrtKnopf').addEventListener('click', () => $('btnOrte').click());
   $('btnRadarZu').addEventListener('click', () => {
     if (history.state && history.state.radar) history.back(); else schliesse();
