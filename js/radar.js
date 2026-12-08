@@ -2,7 +2,7 @@
 // In Deutschland: DWD-Radar über Bright Sky (Messung + Vorhersage für ca. 2 Stunden). Sonst: RainViewer (die letzten 2 Stunden).
 // Die Karten-Bibliothek Leaflet liegt in lib/ und wird erst beim ersten Öffnen des Radars geladen.
 
-import { RADAR_SCHRITTE, radarSchritt, setzeRadarSchritt } from './store.js';
+import { RADAR_SCHRITTE, radarSchritt, setzeRadarSchritt, radarAnbieter, setzeRadarAnbieter } from './store.js';
 import { holeBrightSky } from './brightsky.js';
 
 const RV_JSON = 'https://api.rainviewer.com/public/weather-maps.json';
@@ -231,7 +231,7 @@ function zeichneQuelle(aktiv, grund) {
   $('radarGrund').textContent = grund;
 }
 
-async function ladeRadar(ort, nummer, wahl = null) {
+async function ladeRadar(ort, nummer, wahl = radarAnbieter() === 'rainviewer' ? 'rainviewer' : null) {
   radarOrt = ort;
   zeichneQuelle(wahl, '');
   $('radarOrt').textContent = ort.name;
@@ -315,6 +315,7 @@ export function initRadar() {
   $('radarQuellen').addEventListener('click', e => {
     const k = e.target.closest('button[data-quelle]');
     if (!k) return;
+    setzeRadarAnbieter(k.dataset.quelle);
     raeumeAuf();
     entferneQuelle();
     daten = null;

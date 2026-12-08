@@ -43,6 +43,10 @@ export const RADAR_SCHRITTE = [5, 10, 15];
 export const radarSchritt = () => { const n = lies('radarSchritt', 15); return RADAR_SCHRITTE.includes(n) ? n : 15; };
 export const setzeRadarSchritt = n => schreibe('radarSchritt', n);
 
+// Zuletzt selbst gewählter Radar-Anbieter (Standard: Bright Sky)
+export const radarAnbieter = () => (lies('radarAnbieter', '') === 'rainviewer' ? 'rainviewer' : 'brightsky');
+export const setzeRadarAnbieter = a => schreibe('radarAnbieter', a);
+
 export const aktuellerOrt = () => lies('ort', null);
 export const setzeAktuellenOrt = o => schreibe('ort', o);
 
