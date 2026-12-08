@@ -21,6 +21,7 @@ Dann http://localhost:8080/ öffnen. Zum Ausprobieren ohne Standort: `?lat=48.69
 - `js/api.js`: alle Abfragen (Open-Meteo, Nominatim)
 - `js/diagramme.js`: Diagramm-Seite
 - `js/einheiten.js`: Umrechnung °C/°F und Windeinheiten
+- `js/brightsky.js`: Regenradar-Daten von Bright Sky holen und zeichnen
 - `js/extras.js`: Zusatzkarten (Regen nah, Schnee, Luft, Pollen, Modellvergleich)
 - `js/radar.js`: Regenradar (DWD, RainViewer) mit Leaflet aus `lib/`
 - `js/store.js`: gespeicherte Orte und Einstellungen (`EINSTELLUNGEN` listet die Schalter)

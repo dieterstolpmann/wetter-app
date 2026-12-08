@@ -27,7 +27,7 @@
   <footer class="fuss">
     Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) ·
     Ortsdaten: GeoNames, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende ·
-    Luft- und Pollendaten: Copernicus (CAMS) · Radar: Deutscher Wetterdienst, RainViewer ·
+    Luft- und Pollendaten: Copernicus (CAMS) · Radar: Deutscher Wetterdienst über Bright Sky, RainViewer ·
     <span id="version"></span>
   </footer>
 
@@ -55,14 +55,14 @@
         </div>
       </div>
       <div id="radarQuellen" class="reiter radarquellen" aria-label="Radar-Anbieter">
-        <button data-quelle="dwd"><b>DWD</b><span>mit Vorhersage</span></button>
+        <button data-quelle="brightsky"><b>DWD über Bright Sky</b><span>mit Vorhersage</span></button>
         <button data-quelle="rainviewer"><b>RainViewer</b><span>nur Rückblick</span></button>
       </div>
       <div class="radargrund"><small id="radarGrund"></small><button class="info-knopf" popovertarget="infoRadar" aria-label="Unterschiede der Anbieter">i</button></div>
       <div id="infoRadar" class="info-popup" popover>
-        <p><b>DWD</b> (Deutscher Wetterdienst): Rückblick 90 Min. und Vorhersage 2 Std., Schritte 5, 10 oder 15 Min., feines Raster (1 km). Nur Deutschland und Umgebung, der Server ist manchmal sehr langsam.</p>
+        <p><b>DWD über Bright Sky</b>: Bright Sky gibt die Radardaten des Deutschen Wetterdienstes weiter. Rückblick 90 Min. und Vorhersage 2 Std., Schritte 5, 10 oder 15 Min., feines Raster (1 km). Nur Deutschland und Umgebung, Regen wird im Umkreis von 200 km um den Ort gezeigt.</p>
         <p><b>RainViewer</b>: weltweit und meist schnell, aber nur die letzten 2 Std. in 10-Min.-Schritten, keine Vorhersage, gröberes Bild.</p>
-        <p>Beim Öffnen nimmt die App den DWD und weicht aus, wenn er zu langsam ist.</p>
+        <p>Beim Öffnen nimmt die App Bright Sky und weicht aus, wenn es nicht antwortet.</p>
       </div>
       <div id="radarSchritte" class="reiter" aria-label="Zeitschritt"></div>
       <div class="radarlegende" aria-label="Regenstärke"><span>leicht</span><i></i><span>stark</span></div>

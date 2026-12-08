@@ -1,19 +1,16 @@
 // Regenradar: Vollbild-Karte mit Zeitleiste und Abspielknopf.
-// In Deutschland: DWD-Radar (Analyse + Vorhersage für ca. 2 Stunden). Sonst: RainViewer (die letzten 2 Stunden).
+// In Deutschland: DWD-Radar über Bright Sky (Messung + Vorhersage für ca. 2 Stunden). Sonst: RainViewer (die letzten 2 Stunden).
 // Die Karten-Bibliothek Leaflet liegt in lib/ und wird erst beim ersten Öffnen des Radars geladen.
 
 import { RADAR_SCHRITTE, radarSchritt, setzeRadarSchritt } from './store.js';
+import { holeBrightSky } from './brightsky.js';
 
-const DWD_WMS = 'https://maps.dwd.de/geoserver/dwd/wms';
-const DWD_LAYER = 'dwd:Radar_rv_product_1x1km_ger';
-const DWD_CAP = 'https://maps.dwd.de/geoserver/dwd/Radar_rv_product_1x1km_ger/wms?service=WMS&version=1.3.0&request=GetCapabilities';
 const RV_JSON = 'https://api.rainviewer.com/public/weather-maps.json';
 const KARTE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'; // OSM-Standardkarte, per CSS abgedunkelt (.basiskarte)
 const MIN = 60000;
-// Ab wann der DWD als "zu langsam" gilt und RainViewer einspringt
-const DWD_ZEITLISTE_MS = 8000;   // Antwort auf die Liste der Zeitpunkte
-const DWD_ERSTES_BILD_MS = 10000; // danach das erste Radarbild
-const DWD_GEDULD_MS = 30000;      // wenn der DWD ausdrücklich gewünscht ist
+const LEER = 'data:,'; // Platzhalter, bis das Radarbild gezeichnet ist
+const BS_ZUEGIG_MS = 8000;  // so lange darf Bright Sky brauchen, bevor RainViewer einspringt
+const BS_GEDULD_MS = 30000; // wenn ausdrücklich gewünscht
 
 const $ = id => document.getElementById(id);
 
@@ -41,53 +38,37 @@ function ladeLeaflet() {
 }
 
 // ---------- Bilderliste (Frames) ----------
-async function holeJsonUndText(url, alsText, geduld = 12000) {
-  const antwort = await fetch(url, { signal: AbortSignal.timeout(geduld) });
+async function holeJson(url) {
+  const antwort = await fetch(url, { signal: AbortSignal.timeout(12000) });
   if (!antwort.ok) throw new Error('Serverfehler ' + antwort.status);
-  return alsText ? antwort.text() : antwort.json();
+  return antwort.json();
 }
 
-// DWD: Bilder in 5-, 10- oder 15-Minuten-Schritten, von 90 Minuten vor der letzten Analyse bis zum Ende der Vorhersage.
-async function dwdFrames(geduld = DWD_GEDULD_MS) {
-  const xml = await holeJsonUndText(DWD_CAP, true, geduld);
-  const zeit = xml.match(/<Dimension[^>]*name="time"[^>]*>([^<]*)<\/Dimension>/);
-  if (!zeit) throw new Error('Keine Zeitachse');
-  const [von, bis] = zeit[1].trim().split('/');
-  const ende = Date.parse(bis), anfang = Date.parse(von);
-  const ref = xml.match(/<Dimension[^>]*name="REFERENCE_TIME"[^>]*default="([^"]+)"/);
-  const t0 = ref ? Date.parse(ref[1]) : ende - 120 * MIN; // Zeitpunkt der letzten Analyse
-  const frames = [];
+// Aus allen 5-Minuten-Bildern die zum gewählten Zeitschritt passenden auswählen (gezählt ab "jetzt").
+function mitSchritt({ t0, alle }) {
   const schritt = radarSchritt();
-  for (let m = -90; m <= 120; m += schritt) {
-    const t = t0 + m * MIN;
-    if (t < anfang || t > ende) continue;
-    frames.push({ zeit: t, vorhersage: t > t0, iso: new Date(t).toISOString() });
-  }
+  const frames = alle.filter(f => Math.round((f.zeit - t0) / MIN) % schritt === 0);
   if (frames.length < 2) throw new Error('Zu wenige Bilder');
-  return { quelle: 'dwd', schritt, frames, info: `DWD · Vorhersage bis ${uhr(ende)} Uhr`, zoom: 8 };
+  return { quelle: 'brightsky', schritt, frames, t0, alle, zoom: 8,
+    info: `DWD über Bright Sky · Vorhersage bis ${uhr(alle[alle.length - 1].zeit)} Uhr` };
 }
+const brightskyFrames = async (ort, geduld) => mitSchritt(await holeBrightSky(ort, geduld));
 
 // RainViewer: die letzten Bilder (nur Vergangenheit), fest alle 10 Minuten.
 async function rainviewerFrames() {
-  const d = await holeJsonUndText(RV_JSON);
+  const d = await holeJson(RV_JSON);
   const past = (d.radar && d.radar.past) || [];
   if (past.length < 2) throw new Error('Zu wenige Bilder');
   const frames = past.map(f => ({ zeit: f.time * 1000, vorhersage: false, url: `${d.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png` }));
   return { quelle: 'rainviewer', schritt: 10, frames, info: 'RainViewer · letzte 2 Stunden, keine Vorhersage', zoom: 7 };
 }
 
-// RainViewer als Ersatz, weil der DWD zu langsam ist
-async function ersatzFrames() {
-  const d = await rainviewerFrames();
-  return { ...d, ersatz: true, info: 'DWD zu langsam · RainViewer ohne Vorhersage' };
-}
-
-// wahl: null = automatisch, 'dwd' oder 'rainviewer' = vom Nutzer gewählt
+// wahl: null = automatisch, 'brightsky' oder 'rainviewer' = vom Nutzer gewählt
 async function holeFrames(ort, wahl) {
   if (wahl === 'rainviewer' || !imDwdGebiet(ort.lat, ort.lon)) return rainviewerFrames();
-  if (wahl === 'dwd') return dwdFrames();
-  try { return await dwdFrames(DWD_ZEITLISTE_MS); } catch { /* weiter mit RainViewer */ }
-  try { return await ersatzFrames(); } catch { return dwdFrames(); } // beide träge: doch auf den DWD warten
+  if (wahl === 'brightsky') return brightskyFrames(ort, BS_GEDULD_MS);
+  try { return await brightskyFrames(ort, BS_ZUEGIG_MS); } catch { /* weiter mit RainViewer */ }
+  return { ...await rainviewerFrames(), ersatz: true };
 }
 
 // ---------- Anzeige ----------
@@ -101,16 +82,14 @@ let index = 0;
 let timer = null;
 let offen = false;
 let radarOrt = null;
-let ersteDa = false;    // ist schon ein Radarbild angekommen?
 let auftrag = 0;        // verwirft veraltete Ladevorgänge
 
 function ebeneFuer(frame, quelle) {
   const L = window.L;
-  if (quelle === 'dwd') {
-    return L.tileLayer.wms(DWD_WMS, {
-      layers: DWD_LAYER, format: 'image/png', transparent: true, version: '1.3.0',
-      time: frame.iso, opacity: 0, tileSize: 512, className: 'radarebene',
-    });
+  if (quelle === 'brightsky') {
+    const e = L.imageOverlay(LEER, frame.grenzen, { opacity: 0, className: 'radarebene' });
+    frame.bild().then(url => e.setUrl(url));
+    return e;
   }
   return L.tileLayer(frame.url, { opacity: 0, maxNativeZoom: 7, maxZoom: 11, className: 'radarebene' });
 }
@@ -119,7 +98,7 @@ function ebeneFuer(frame, quelle) {
 function ebene(i) {
   if (!ebenen[i]) {
     const e = ebeneFuer(daten.frames[i], daten.quelle);
-    e.on('load', () => { geladen[i] = true; ersteDa = true; });
+    e.on('load', () => { geladen[i] = true; });
     ebenen[i] = e.addTo(karte);
   }
   return ebenen[i];
@@ -192,7 +171,7 @@ function raeumeAuf() {
 
 // Beim Verschieben/Zoomen nur das gezeigte Bild behalten und danach neu nachladen.
 function karteBewegtSich() {
-  if (!offen || !daten) return;
+  if (!offen || daten?.quelle !== 'rainviewer') return; // Bright-Sky-Bilder müssen nicht neu geladen werden
   ladeLauf++;
   ebenen.forEach((e, k) => { if (e && k !== index) { karte.removeLayer(e); delete ebenen[k]; } });
   geladen = [];
@@ -211,25 +190,21 @@ function zeichneBalken() {
   $('radarJetzt').textContent = `Jetzt ${uhr(f[jetzt].zeit)}`;
   $('radarBis').textContent = ersteVorhersage < 0 ? '' : `+${dauer(f[n - 1].zeit - f[jetzt].zeit)}`;
   $('radarSchritte').innerHTML = RADAR_SCHRITTE.map(s =>
-    `<button data-schritt="${s}"${s === daten.schritt ? ' class="an"' : ''}${daten.quelle !== 'dwd' && s !== 10 ? ' disabled' : ''}>${s} Min.</button>`).join('');
+    `<button data-schritt="${s}"${s === daten.schritt ? ' class="an"' : ''}${daten.quelle !== 'brightsky' && s !== 10 ? ' disabled' : ''}>${s} Min.</button>`).join('');
 }
 
-async function wechsleSchritt(s) {
-  if (!daten || daten.quelle !== 'dwd') return;
+function wechsleSchritt(s) {
+  if (!daten || daten.quelle !== 'brightsky') return;
   setzeRadarSchritt(s);
-  const zeit = daten.frames[index].zeit, nummer = ++auftrag;
-  try {
-    const d = await dwdFrames();
-    if (nummer !== auftrag || !offen) return;
-    raeumeAuf();
-    daten = d;
-    $('radarSlider').max = String(d.frames.length - 1);
-    zeichneBalken();
-    // auf dem Zeitpunkt bleiben, der vorher zu sehen war
-    const naechstes = d.frames.reduce((best, f, i) => (Math.abs(f.zeit - zeit) < Math.abs(d.frames[best].zeit - zeit) ? i : best), 0);
-    zeigeBild(naechstes);
-    ladeNach();
-  } catch { $('radarInfo').textContent = 'Radar nicht verfügbar. Bitte Internetverbindung prüfen.'; }
+  const zeit = daten.frames[index].zeit, d = mitSchritt(daten);
+  raeumeAuf();
+  daten = d;
+  $('radarSlider').max = String(d.frames.length - 1);
+  zeichneBalken();
+  // auf dem Zeitpunkt bleiben, der vorher zu sehen war
+  const naechstes = d.frames.reduce((best, f, i) => (Math.abs(f.zeit - zeit) < Math.abs(d.frames[best].zeit - zeit) ? i : best), 0);
+  zeigeBild(naechstes);
+  ladeNach();
 }
 
 export async function oeffneRadar(ort) {
@@ -252,7 +227,7 @@ export function wechsleRadarOrt(ort) {
 // Zeile unter dem Zeitbalken: welcher Anbieter läuft und warum
 function zeichneQuelle(aktiv, grund) {
   for (const k of $('radarQuellen').querySelectorAll('button')) k.classList.toggle('an', k.dataset.quelle === aktiv);
-  $('radarQuellen').querySelector('[data-quelle="dwd"]').disabled = !imDwdGebiet(radarOrt.lat, radarOrt.lon);
+  $('radarQuellen').querySelector('[data-quelle="brightsky"]').disabled = !imDwdGebiet(radarOrt.lat, radarOrt.lon);
   $('radarGrund').textContent = grund;
 }
 
@@ -268,7 +243,6 @@ async function ladeRadar(ort, nummer, wahl = null) {
     const [, d] = await Promise.all([ladeLeaflet(), holeFrames(ort, wahl)]);
     if (nummer !== auftrag || !offen) return;
     zeige(ort, d, wahl);
-    if (d.quelle === 'dwd' && !wahl) setTimeout(() => pruefeTempo(ort, nummer), DWD_ERSTES_BILD_MS);
   } catch {
     if (nummer !== auftrag) return;
     $('radarInfo').textContent = 'Radar nicht verfügbar. Bitte Internetverbindung prüfen.';
@@ -280,21 +254,11 @@ function zeige(ort, d, wahl) {
   raeumeAuf();
   entferneQuelle();
   daten = d;
-  ersteDa = false;
   zeichneQuelle(d.quelle, wahl ? 'Von dir gewählt'
-    : d.ersatz ? 'Automatisch: DWD ist gerade zu langsam'
+    : d.ersatz ? 'Automatisch: DWD über Bright Sky antwortet nicht'
     : !imDwdGebiet(ort.lat, ort.lon) ? 'Der DWD deckt diesen Ort nicht ab'
-    : d.quelle === 'dwd' ? 'Automatisch gewählt' : 'Automatisch: DWD nicht erreichbar');
+    : 'Automatisch gewählt');
   baueKarte(ort);
-}
-
-// Zeitliste kam zügig, aber die Bilder trödeln: auf RainViewer wechseln.
-async function pruefeTempo(ort, nummer) {
-  if (nummer !== auftrag || !offen || ersteDa) return;
-  try {
-    const d = await ersatzFrames();
-    if (nummer === auftrag && offen && !ersteDa) zeige(ort, d);
-  } catch { /* dann eben weiter auf den DWD warten */ }
 }
 
 function baueKarte(ort) {
@@ -315,7 +279,7 @@ function baueKarte(ort) {
   punkt = L.circleMarker([ort.lat, ort.lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#2d78c8', fillOpacity: 1 }).addTo(karte);
 
   punkt.bringToFront();
-  const attribution = daten.quelle === 'dwd' ? 'Radar: Deutscher Wetterdienst' : 'Radar: RainViewer.com';
+  const attribution = daten.quelle === 'brightsky' ? 'Radar: DWD über Bright Sky' : 'Radar: RainViewer.com';
   karte.attributionControl.addAttribution(attribution);
   karte.attributionControl._radarText = attribution;
 
@@ -355,7 +319,7 @@ export function initRadar() {
     entferneQuelle();
     daten = null;
     $('radarSlider').disabled = true;
-    $('radarInfo').textContent = k.dataset.quelle === 'dwd' ? 'Warte auf den DWD …' : 'Lade RainViewer …';
+    $('radarInfo').textContent = k.dataset.quelle === 'brightsky' ? 'Lade DWD über Bright Sky …' : 'Lade RainViewer …';
     ladeRadar(radarOrt, ++auftrag, k.dataset.quelle);
   });
   $('radarOrtKnopf').addEventListener('click', () => $('btnOrte').click());
