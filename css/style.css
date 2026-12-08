@@ -66,6 +66,7 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 .himmel.nacht { --h1: #0a1330; --h2: #233559; }
 .himmel.nacht:is(.bedeckt, .nebel, .regen, .schnee, .gewitter) { --h1: #1a2231; --h2: #3a465a; }
 .jetzt { text-align: center; min-width: 0; }
+.wann { font-size: .85rem; font-weight: 600; margin-bottom: .2rem; }
 .aktuell .gross { display: flex; align-items: center; justify-content: center; gap: .5rem; }
 .aktuell .ic { font-size: 3.4rem; line-height: 1; }
 .aktuell .temp { font-size: 4.4rem; font-weight: 300; line-height: 1; }
@@ -82,15 +83,17 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 .werte dd { margin: .1rem 0 0; font-size: 1.02rem; font-weight: 600; }
 
 /* Stunden */
-.stunden { display: flex; gap: .2rem; overflow-x: auto; margin: 0 -.5rem; padding: 0 .5rem .3rem; scrollbar-width: thin; }
-.std { flex: none; width: 3.6rem; display: grid; justify-items: center; gap: .15rem; padding: .4rem 0; border-radius: .7rem; text-align: center; }
-.std.tagwechsel { border-left: 1px solid var(--linie); border-radius: 0 .7rem .7rem 0; padding-left: .3rem; width: 3.9rem; }
-.std .zeit { font-size: .8rem; color: var(--text2); }
-.std .tagname { font-size: .75rem; font-weight: 700; color: var(--akzent); min-height: .9rem; }
+.stunden { display: flex; overflow-x: auto; padding: 0 .5rem; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: .5rem; border-bottom: 1px solid var(--linie); }
+.stunden::-webkit-scrollbar { display: none; }
+.stunden::after { content: ""; flex: 0 0 calc(100% - 4rem); } /* damit auch die letzte Stunde nach links an die Markierung kommt */
+.std { flex: none; width: 4rem; display: grid; justify-items: center; align-content: start; gap: .15rem; padding: .45rem 0 .4rem; text-align: center; scroll-snap-align: start; border-top: 4px solid transparent; }
+.std.an { border-top-color: var(--akzent); background: var(--karte); border-radius: 0 0 .7rem .7rem; }
+.std.tagwechsel { box-shadow: inset 1px 0 var(--linie); }
+.std .zeit { font-size: .8rem; color: var(--text2); white-space: nowrap; }
+.std .zeit b { color: var(--akzent); }
 .std .ic { font-size: 1.7rem; line-height: 1.1; }
 .std .t { font-weight: 650; }
 .std .rr { font-size: .78rem; color: var(--regen); min-height: 1rem; }
-.std .mm { font-size: .7rem; color: var(--regen); min-height: .9rem; }
 
 /* Tage */
 .kopfzeile { display: flex; align-items: center; justify-content: space-between; margin-bottom: .4rem; }

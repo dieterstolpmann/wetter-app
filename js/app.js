@@ -1,7 +1,7 @@
 // Steuerung: Ort wählen, Daten laden, Seite aufbauen.
 import { sucheOrte, ladeVorhersage, ladeLuft, ladeModelle, ortZuKoordinaten } from './api.js';
 import * as store from './store.js';
-import { renderAktuell, renderStunden, renderTage, esc } from './ui.js';
+import { renderAktuell, renderTage, esc } from './ui.js';
 import { renderRegenNah, renderSchnee, renderLuft } from './extras.js';
 import { initRadar, oeffneRadar, wechsleRadarOrt } from './radar.js';
 import { initDiagramme, oeffneDiagramme, schliesseDiagramme, aktualisiereDiagramme } from './diagramme.js';
@@ -10,7 +10,7 @@ import { initHilfe } from './hilfe.js';
 import { initTagSeite, oeffneTag, aktualisiereTag } from './tagseite.js';
 
 // Reihenfolge der Abschnitte auf der Seite. Neue Funktionen (Radar, Warnungen, ...) hier ergänzen.
-const ABSCHNITTE = [renderRegenNah, renderAktuell, renderSchnee, renderStunden, renderTage, renderLuft];
+const ABSCHNITTE = [renderRegenNah, renderAktuell, renderSchnee, renderTage, renderLuft];
 const AUTO_AKTUALISIEREN_NACH_MS = 10 * 60 * 1000;
 
 const $ = id => document.getElementById(id);

@@ -17,71 +17,108 @@ export const wochentag = iso => new Intl.DateTimeFormat('de-DE', { weekday: 'sho
 const datum = iso => new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
   .format(new Date(iso.slice(0, 10) + 'T00:00:00Z'));
 
-// ---------- Aktuelles Wetter ----------
-export function renderAktuell(d) {
-  const c = d.current, t = d.daily;
-  const b = beschreibung(c.weather_code, c.is_day);
+// ---------- Aktuelles Wetter mit Stundenleiste (48 Stunden) ----------
+// Beim Wischen durch die Stunden zeigt der Himmel oben die Stunde, die links an der Markierung steht.
+let daten = null; // zuletzt gezeichnete Vorhersage
+
+const ersteStunde = d => Math.max(0, d.hourly.time.findIndex(z => z >= d.current.time.slice(0, 13) + ':00'));
+
+// Alles, was oben und in den vier Feldern steht, für die Stunde i (die erste Stunde = jetzt gemessene Werte)
+function ansicht(d, i) {
+  const h = d.hourly, t = d.daily, istJetzt = i === ersteStunde(d);
+  const w = istJetzt ? d.current : Object.fromEntries(Object.keys(h).map(k => [k, h[k][i]]));
+  const zeit = h.time[i];
+  const tag = Math.max(0, t.time.indexOf(zeit.slice(0, 10)));
+  const b = beschreibung(w.weather_code, w.is_day);
   const rechts = [
-    ['☔', 'Regenrisiko', `${t.precipitation_probability_max[0] ?? '–'} %`],
-    ['💧', 'Menge heute', `${(t.precipitation_sum[0] ?? 0).toFixed(1).replace('.', ',')} mm`],
-    ['💨', `Wind ${windrichtung(c.wind_direction_10m)}`, wind(c.wind_speed_10m)],
-    ['🌬️', 'Böen', wind(c.wind_gusts_10m)],
+    ['☔', 'Regenrisiko', `${h.precipitation_probability[i] ?? '–'} %`],
+    ['💧', 'Menge je Stunde', `${(h.precipitation[i] ?? 0).toFixed(1).replace('.', ',')} mm`],
+    ['💨', `Wind ${windrichtung(w.wind_direction_10m)}`, wind(w.wind_speed_10m)],
+    ['🌬️', 'Böen', wind(w.wind_gusts_10m)],
   ];
   const unten = [
-    ['💦', 'Luftfeuchte', `${r(c.relative_humidity_2m)} %`],
-    ['🧭', 'Luftdruck', `${r(c.pressure_msl)} hPa`],
-    ['🕶️', 'UV-Index', `${r(t.uv_index_max[0])}`],
-    ['🌅', 'Sonne', `${uhrzeit(t.sunrise[0])} – ${uhrzeit(t.sunset[0])}`],
+    ['💦', 'Luftfeuchte', `${r(w.relative_humidity_2m)} %`],
+    ['🧭', 'Luftdruck', `${r(w.pressure_msl)} hPa`],
+    ['🕶️', 'UV-Index (Tag)', `${r(t.uv_index_max[tag])}`],
+    ['🌅', 'Sonne', `${uhrzeit(t.sunrise[tag])} – ${uhrzeit(t.sunset[tag])}`],
   ];
-  return `
-  <section class="karte aktuell" aria-label="Aktuelles Wetter">
-    <div class="himmel ${himmelArt(c.weather_code)}${c.is_day ? '' : ' nacht'}">
-      ${himmelBild(c.weather_code, c.is_day)}
-      <div class="jetzt">
-        <div class="gross"><span class="ic">${b.icon}</span><span class="temp">${grad(c.temperature_2m)}</span></div>
+  return {
+    code: w.weather_code, istTag: w.is_day,
+    klasse: `himmel ${himmelArt(w.weather_code)}${w.is_day ? '' : ' nacht'}`,
+    jetzt: `
+        <div class="wann">${istJetzt ? 'Jetzt' : `${wochentag(zeit)}, ${zeit.slice(11, 13)} Uhr`}</div>
+        <div class="gross"><span class="ic">${b.icon}</span><span class="temp">${grad(w.temperature_2m)}</span></div>
         <div class="text">${esc(b.text)}</div>
-        <div class="klein">Gefühlt ${grad(c.apparent_temperature)}</div>
-        <div class="klein">↑ ${grad(t.temperature_2m_max[0])} · ↓ ${grad(t.temperature_2m_min[0])}</div>
-      </div>
-      <dl class="neben">
-        ${rechts.map(([ic, name, wert]) => `<div><dt>${ic}</dt><dd>${esc(wert)}<small>${name}</small></dd></div>`).join('')}
-      </dl>
-    </div>
-    <dl class="werte">
-      ${unten.map(([ic, name, wert]) => `<div><dt>${ic} ${name}</dt><dd>${esc(wert)}</dd></div>`).join('')}
-    </dl>
-  </section>`;
+        <div class="klein">Gefühlt ${grad(w.apparent_temperature)}</div>
+        <div class="klein">↑ ${grad(t.temperature_2m_max[tag])} · ↓ ${grad(t.temperature_2m_min[tag])}</div>`,
+    neben: rechts.map(([ic, name, wert]) => `<div><dt>${ic}</dt><dd>${esc(wert)}<small>${name}</small></dd></div>`).join(''),
+    werte: unten.map(([ic, name, wert]) => `<div><dt>${ic} ${name}</dt><dd>${esc(wert)}</dd></div>`).join(''),
+  };
 }
 
-// ---------- Stundenverlauf (48 Stunden) ----------
-export function renderStunden(d) {
+function stundenLeiste(d) {
   if (!einstellung('stunden')) return '';
-  const h = d.hourly;
-  const jetzt = d.current.time.slice(0, 13) + ':00';
-  const start = Math.max(0, h.time.findIndex(z => z >= jetzt));
+  const h = d.hourly, start = ersteStunde(d);
   let html = '';
   for (let i = start; i < Math.min(start + 48, h.time.length); i++) {
     const zeit = h.time[i];
     const stunde = zeit.slice(11, 13);
     const beschr = beschreibung(h.weather_code[i], h.is_day[i]);
     const regen = h.precipitation_probability[i];
-    const mm = h.precipitation[i];
     html += `
-      <div class="std${stunde === '00' ? ' tagwechsel' : ''}">
-        <span class="zeit">${i === start ? 'Jetzt' : stunde + ' Uhr'}</span>
-        <span class="tagname">${stunde === '00' ? wochentag(zeit) : ''}</span>
+      <button class="std${i === start ? ' an' : ''}${stunde === '00' ? ' tagwechsel' : ''}" data-i="${i}">
+        <span class="zeit">${i === start ? 'Jetzt' : stunde === '00' ? `<b>${wochentag(zeit)}</b>` : stunde + ' Uhr'}</span>
         <span class="ic" title="${esc(beschr.text)}">${beschr.icon}</span>
-        <span class="t">${grad(h.temperature_2m[i])}</span>
+        <span class="t">${grad(i === start ? d.current.temperature_2m : h.temperature_2m[i])}</span>
         <span class="rr">${regen >= 10 ? regen + ' %' : ''}</span>
-        <span class="mm">${mm >= 0.1 ? mm.toFixed(1) + ' mm' : ''}</span>
-      </div>`;
+      </button>`;
   }
+  return `<div class="stunden" aria-label="Stundenverlauf">${html}</div>`;
+}
+
+export function renderAktuell(d) {
+  daten = d;
+  const a = ansicht(d, ersteStunde(d));
   return `
-  <section class="karte" aria-label="Stundenverlauf">
-    <h2>Nächste 48 Stunden</h2>
-    <div class="stunden">${html}</div>
+  <section class="karte aktuell" aria-label="Aktuelles Wetter">
+    <div class="${a.klasse}" data-bild="${a.code}-${a.istTag}">
+      ${himmelBild(a.code, a.istTag)}
+      <div class="jetzt">${a.jetzt}</div>
+      <dl class="neben">${a.neben}</dl>
+    </div>
+    ${stundenLeiste(d)}
+    <dl class="werte">${a.werte}</dl>
   </section>`;
 }
+
+function zeigeStunde(leiste) {
+  const alle = [...leiste.querySelectorAll('.std')];
+  const abstand = k => Math.abs(k.offsetLeft - alle[0].offsetLeft - leiste.scrollLeft);
+  const wahl = alle.reduce((beste, k) => (abstand(k) < abstand(beste) ? k : beste));
+  if (wahl.classList.contains('an')) return;
+  alle.forEach(k => k.classList.toggle('an', k === wahl));
+  const karte = leiste.closest('.aktuell'), oben = karte.querySelector('.himmel');
+  const a = ansicht(daten, Number(wahl.dataset.i));
+  // Das Bild nur neu zeichnen, wenn sich Wetter oder Tag/Nacht ändern
+  if (oben.dataset.bild !== `${a.code}-${a.istTag}`) {
+    oben.dataset.bild = `${a.code}-${a.istTag}`;
+    oben.className = a.klasse;
+    oben.querySelector('.himmelbild').outerHTML = himmelBild(a.code, a.istTag);
+  }
+  oben.querySelector('.jetzt').innerHTML = a.jetzt;
+  oben.querySelector('.neben').innerHTML = a.neben;
+  karte.querySelector('.werte').innerHTML = a.werte;
+}
+
+document.addEventListener('scroll', e => {
+  if (e.target.classList?.contains('stunden') && e.target.closest('.aktuell')) zeigeStunde(e.target);
+}, { capture: true, passive: true });
+document.addEventListener('click', e => {
+  const k = e.target.closest('.aktuell .std');
+  if (!k) return;
+  const leiste = k.parentElement;
+  leiste.scrollTo({ left: k.offsetLeft - leiste.firstElementChild.offsetLeft, behavior: 'smooth' });
+});
 
 // ---------- Tagesvorhersage (3 / 7 / 14 Tage) ----------
 export function renderTage(d) {
