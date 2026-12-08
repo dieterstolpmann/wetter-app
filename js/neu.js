@@ -1,0 +1,18 @@
+// "Neu in der App": erscheint einmal nach einem größeren Update, später über das Menü.
+// STAND nur ändern, wenn der Text in index.html (#neu) neu geschrieben wird – bei kleinen Updates nicht.
+const STAND = '2026-12-08';
+const KEY = 'neuGesehen';
+
+const $ = id => document.getElementById(id);
+// Wird beim Laden geprüft, bevor die App selbst etwas speichert: Ist das Gerät schon bekannt?
+const warSchonDa = localStorage.length > 0;
+
+const gesehen = () => { try { localStorage.setItem(KEY, STAND); } catch { /* Speicher voll */ } };
+export const zeigeNeu = () => { $('neu').hidden = false; };
+
+export function initNeu() {
+  for (const id of ['btnNeuZu', 'btnNeuLos']) $(id).addEventListener('click', () => { $('neu').hidden = true; gesehen(); });
+  if (localStorage.getItem(KEY) === STAND) return;
+  if (warSchonDa) zeigeNeu();
+  else gesehen(); // erster Start: alles ist neu, nichts anzeigen
+}
