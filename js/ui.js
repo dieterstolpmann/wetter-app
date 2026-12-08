@@ -3,6 +3,7 @@
 import { beschreibung, windrichtung } from './codes.js';
 import { tageAnzeige, einstellung } from './store.js';
 import { grad, wind } from './einheiten.js';
+import { himmelArt, himmelBild } from './himmel.js';
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -17,14 +18,6 @@ const datum = iso => new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '
   .format(new Date(iso.slice(0, 10) + 'T00:00:00Z'));
 
 // ---------- Aktuelles Wetter ----------
-// Welcher gezeichnete Himmel passt zum Wetter-Code? (Aussehen: style.css, ".himmel")
-const himmel = code => code >= 95 ? 'gewitter'
-  : (code >= 71 && code <= 77) || code === 85 || code === 86 ? 'schnee'
-  : code >= 51 ? 'regen'
-  : code >= 45 ? 'nebel'
-  : code === 3 ? 'bedeckt'
-  : code === 2 ? 'wolkig' : 'klar';
-
 export function renderAktuell(d) {
   const c = d.current, t = d.daily;
   const b = beschreibung(c.weather_code, c.is_day);
@@ -42,7 +35,8 @@ export function renderAktuell(d) {
   ];
   return `
   <section class="karte aktuell" aria-label="Aktuelles Wetter">
-    <div class="himmel ${himmel(c.weather_code)}${c.is_day ? '' : ' nacht'}">
+    <div class="himmel ${himmelArt(c.weather_code)}${c.is_day ? '' : ' nacht'}">
+      ${himmelBild(c.weather_code, c.is_day)}
       <div class="jetzt">
         <div class="gross"><span class="ic">${b.icon}</span><span class="temp">${grad(c.temperature_2m)}</span></div>
         <div class="text">${esc(b.text)}</div>
