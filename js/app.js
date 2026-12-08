@@ -124,7 +124,7 @@ function schliesseSheet() { $('sheet').hidden = true; }
 function zeigeFavoriten() {
   const favs = store.favoriten();
   $('sheetListe').innerHTML = `
-    <button class="zeile" id="btnStandort"><span>📍</span><span><b>Mein Standort</b><small>Folgt dir automatisch, wenn du unterwegs bist</small></span></button>
+    <button class="zeile" id="btnStandort"><span>📍</span><span><b>Mein Standort</b><small>${ort && ort.folgt && ort.name !== OHNE_NAME ? `Gerade: ${esc(ort.name)}` : 'Folgt dir automatisch, wenn du unterwegs bist'}</small></span></button>
     ${favs.length ? '<h3>Favoriten</h3>' : '<p class="hinweis">Noch keine Favoriten. Ort suchen und oben auf ☆ tippen.</p>'}
     ${favs.map(f => `
       <div class="zeile">
@@ -167,6 +167,7 @@ function einstellungGeaendert() {
 const STANDORT_INTERVALL_MS = 5 * 60 * 1000;
 let positionLaeuft = false;
 let ortungFehler = false;
+const OHNE_NAME = 'Mein Standort'; // Platzhalter, solange kein Ortsname ermittelt werden konnte
 
 function holePosition() {
   return new Promise((ok, nein) => {
@@ -180,7 +181,7 @@ async function ortsnameZu(lat, lon) {
     const treffer = await ortZuKoordinaten(lat, lon);
     if (treffer) return treffer;
   } catch { /* ohne Namen weitermachen, das Wetter geht trotzdem */ }
-  return { name: 'Mein Standort', region: '' };
+  return { name: OHNE_NAME, region: '' };
 }
 
 async function standortAktualisieren(neuLaden) {
@@ -190,12 +191,15 @@ async function standortAktualisieren(neuLaden) {
     const pos = await holePosition();
     const lat = +pos.coords.latitude.toFixed(2), lon = +pos.coords.longitude.toFixed(2);
     ortungFehler = false;
-    if (store.ortKey({ lat, lon }) === store.ortKey(ort)) {
+    const gleich = store.ortKey({ lat, lon }) === store.ortKey(ort);
+    // Fehlt noch der Ortsname, wird auch ohne Ortswechsel erneut danach gefragt.
+    const treffer = gleich && ort.name !== OHNE_NAME ? null : await ortsnameZu(lat, lon);
+    if (!ort || !ort.folgt) return; // inzwischen anderer Ort gewählt
+    if (gleich && (!treffer || treffer.name === OHNE_NAME)) {
       if (neuLaden) lade(); else if (aktuell) zeichne();
       return;
     }
-    const { name, region } = await ortsnameZu(lat, lon);
-    if (!ort || !ort.folgt) return; // inzwischen anderer Ort gewählt
+    const { name, region } = treffer;
     ort = { name, region, lat, lon, folgt: true };
     store.setzeAktuellenOrt(ort);
     zeichneKopf();
