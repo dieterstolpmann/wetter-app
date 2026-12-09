@@ -114,7 +114,7 @@ function ueberblick(d, i) {
   }).join('');
 
   const sonne = tagWert('sunshine_duration');
-  const sonneText = ok(sonne) ? `${Math.floor(sonne / 3600)} h ${String(Math.round((sonne % 3600) / 60)).padStart(2, '0')} min` : '–';
+  const sonneText = ok(sonne) && sonne < 60 ? 'keine' : ok(sonne) ? `${Math.floor(sonne / 3600)} h ${String(Math.round((sonne % 3600) / 60)).padStart(2, '0')} min` : '–';
   const regenStd = tagWert('precipitation_hours');
   const wind = tagWert('wind_speed_10m_max');
   const feuchte = s >= 0 ? mittel(spalte(h, 'relative_humidity_2m', s, 0, 24)) : null;
