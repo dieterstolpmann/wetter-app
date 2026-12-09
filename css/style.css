@@ -153,6 +153,11 @@ body { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
 /* Menü */
 .einheit { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .35rem .5rem; }
 .einheit .reiter { margin: 0; flex: 0 0 15rem; }
+/* Auswahl mit Erklärtext: Text oben, Balken darunter */
+.einheit.mit-text { flex-wrap: wrap; padding: .8rem .5rem; border-bottom: 1px solid var(--linie); }
+.einheit.mit-text > span { flex: 1 1 100%; }
+.einheit.mit-text b, .einheit.mit-text small { display: block; }
+.einheit.mit-text .reiter { flex: 1 1 100%; }
 .menu-hilfe { padding-bottom: 0; }
 
 /* Fuß */

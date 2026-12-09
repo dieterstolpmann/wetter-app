@@ -1,7 +1,7 @@
 // Zusätzliche Karten: Regen in den nächsten Stunden, Schnee, Luft & Pollen, Modellvergleich.
 // Jede Karte prüft selbst, ob sie laut Einstellungen (⚙️) angezeigt werden soll, und liefert sonst ''.
 import { esc, wochentag } from './ui.js';
-import { einstellung } from './store.js';
+import { einstellung, frostPuffer } from './store.js';
 import { grad, tempSpanne } from './einheiten.js';
 
 const r = Math.round;
@@ -45,7 +45,9 @@ export function renderRegenNah(d) {
     const marke = i => (i === 0 ? 'Jetzt' : i % 4 === 0 ? `+${i / 4} Std.` : '');
     const namen = werte.map((_, i) => `<span>${marke(i)}</span>`).join('');
     const spalten = `style="grid-template-columns:repeat(${werte.length},1fr)"`;
-    balken = `<div class="rn-balken" ${spalten} aria-hidden="true">${saeulen}</div><div class="rn-namen" ${spalten} aria-hidden="true">${namen}</div>`;
+    // Bei leichtem Regen genügt ein flacher Balkenbereich, sonst entsteht viel Leerraum unter der Überschrift.
+    const hoehe = Math.min(2.6, 1.2 + (Math.max(...werte) / 1.5) * 1.4).toFixed(2);
+    balken = `<div class="rn-balken" style="grid-template-columns:repeat(${werte.length},1fr);height:${hoehe}rem" aria-hidden="true">${saeulen}</div><div class="rn-namen" ${spalten} aria-hidden="true">${namen}</div>`;
   }
   return `
   <section class="karte regennah" aria-label="Regen in den nächsten Stunden">
@@ -64,7 +66,12 @@ export function renderSchnee(d) {
   const tiefe = h.snow_depth ? h.snow_depth[i] : null;    // in Metern
   const grenze = h.freezing_level_height ? h.freezing_level_height[i] : null; // in Metern
   const hatTiefe = ok(tiefe) && tiefe >= 0.01;
-  if (!schnee.length && !hatTiefe && !(ok(grenze) && grenze < 1500)) return ''; // nichts Winterliches in Sicht
+  // Die Nullgradgrenze zählt nur, wenn sie nahe am Ort liegt (Standard: aus den Bergen ringsum berechnet, 100 bis 1000 m darüber); in Papenburg sind 1400 m ohne Belang.
+  const hoeheOrt = ok(d.elevation) ? d.elevation : 0;
+  const wahl = frostPuffer();
+  const puffer = wahl === 'auto' ? (ok(d.frostPuffer) ? d.frostPuffer : 300) : wahl; // ohne berechneten Wert: 300 m
+  const frostNah = ok(grenze) && grenze < hoeheOrt + puffer;
+  if (!schnee.length && !hatTiefe && !frostNah) return ''; // nichts Winterliches in Sicht
   const name = x => (x.i === 0 ? 'Heute' : x.i === 1 ? 'Morgen' : wochentag(t.time[x.i]));
   const cm = x => (x >= 10 ? r(x) : x.toFixed(1).replace('.', ','));
   const kacheln = [

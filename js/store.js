@@ -77,6 +77,19 @@ export function setzeEinstellung(key, wert) {
   schreibe('einst', { ...lies('einst', {}), [key]: !!wert });
 }
 
+// Schnee-Kachel: Wie viele Meter über dem Ort die Nullgradgrenze höchstens liegen darf, damit die Kachel erscheint.
+// 'auto' = aus den Bergen rund um den Ort berechnet (siehe ladeFrostPuffer), sonst ein fester Wert.
+export const FROST_PUFFER = ['auto', 100, 300, 500, 1000];
+export const frostPuffer = () => { const n = lies('frostPuffer', 'auto'); return FROST_PUFFER.includes(n) ? n : 'auto'; };
+export const setzeFrostPuffer = n => schreibe('frostPuffer', n);
+// Berechneter Wert je Ort (auf ca. 11 km gerundet, damit „Mein Standort“ nicht ständig neu fragt). Berge ändern sich nicht.
+const puffKey = o => `${o.lat.toFixed(1)},${o.lon.toFixed(1)}`;
+export const umgebungLesen = o => lies('umgebung', {})[puffKey(o)] ?? null;
+export function umgebungSchreiben(o, n) {
+  const alle = { ...lies('umgebung', {}), [puffKey(o)]: n };
+  schreibe('umgebung', Object.fromEntries(Object.entries(alle).slice(-60)));
+}
+
 export const tageAnzeige =() => { const n = lies('tage', 7); return [3, 7, 16].includes(n) ? n : 7; };
 export const setzeTageAnzeige = n => schreibe('tage', n);
 

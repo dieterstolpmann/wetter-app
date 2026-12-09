@@ -1,5 +1,5 @@
 // Steuerung: Ort wählen, Daten laden, Seite aufbauen.
-import { sucheOrte, ladeVorhersage, ladeLuft, ladeModelle, ortZuKoordinaten } from './api.js';
+import { sucheOrte, ladeVorhersage, ladeLuft, ladeModelle, ortZuKoordinaten, ladeFrostPuffer } from './api.js';
 import * as store from './store.js';
 import { renderAktuell, renderTage, esc } from './ui.js';
 import { renderRegenNah, renderSchnee, renderLuft } from './extras.js';
@@ -91,18 +91,24 @@ async function lade() {
     // bleibt der Rest trotzdem nutzbar (dann gilt der zuletzt gespeicherte Wert oder die Karte entfällt).
     const brauchtLuft = store.einstellung('luft') || store.einstellung('pollen');
     const brauchtModelle = store.einstellung('modelle');
-    const [daten, luft, modelle, warnungen, warnorte] = await Promise.all([
+    // Höhe der Berge rund um den Ort (für die Schnee-Kachel): einmal je Ort abfragen, dann aus dem Speicher.
+    const puffer = store.einstellung('schnee') && store.frostPuffer() === 'auto'
+      ? (store.umgebungLesen(ort) ?? ladeFrostPuffer(ort.lat, ort.lon).then(n => { store.umgebungSchreiben(ort, n); return n; }).catch(() => null))
+      : null;
+    const [daten, luft, modelle, warnungen, warnorte, frostPuffer] = await Promise.all([
       ladeVorhersage(ort.lat, ort.lon),
       brauchtLuft ? ladeLuft(ort.lat, ort.lon).catch(() => null) : null,
       brauchtModelle ? ladeModelle(ort.lat, ort.lon).catch(() => null) : null,
       store.einstellung('warnungen') ? ladeWarnungen(ort.lat, ort.lon).catch(() => null) : null,
       store.einstellung('warnungen') ? ladeWarnOrte(ort, cache?.daten.warnorte || []) : [],
+      puffer,
     ]);
     if (nummer !== ladeNummer) return; // inzwischen anderer Ort gewählt
     daten.luft = luft || (cache && cache.daten.luft) || null;
     daten.modelle = modelle || (cache && cache.daten.modelle) || null;
     daten.warnungen = warnungen || (cache && cache.daten.warnungen) || null;
     daten.warnorte = warnorte;
+    daten.frostPuffer = frostPuffer ?? store.umgebungLesen(ort);
     store.cacheSchreiben(ort, daten);
     aktuell = { zeit: Date.now(), daten };
     zeichne('ok');
@@ -256,7 +262,8 @@ function einstellungGeaendert() {
   const d = aktuell.daten;
   const fehlt = ((store.einstellung('luft') || store.einstellung('pollen')) && !d.luft)
     || (store.einstellung('modelle') && !d.modelle)
-    || (store.einstellung('warnungen') && !d.warnungen);
+    || (store.einstellung('warnungen') && !d.warnungen)
+    || (store.einstellung('schnee') && store.frostPuffer() === 'auto' && d.frostPuffer == null);
   if (fehlt) lade(); else zeichne();
 }
 

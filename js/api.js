@@ -20,6 +20,23 @@ export async function sucheOrte(name) {
   }));
 }
 
+// Wie viel höher als der Ort sind die Berge ringsum? Höhen von 24 Punkten in 5, 10 und 20 km Entfernung (8 Richtungen)
+// über den Höhendienst von Open-Meteo. Ergebnis: höchster Punkt minus Ortshöhe, auf 100 m gerundet, zwischen 100 und 1000 m.
+export async function ladeFrostPuffer(lat, lon) {
+  const punkte = [[lat, lon]];
+  for (const km of [5, 10, 20]) {
+    for (let k = 0; k < 8; k++) {
+      const w = (k * Math.PI) / 4;
+      punkte.push([lat + (km * Math.cos(w)) / 111.2, lon + (km * Math.sin(w)) / (111.2 * Math.cos((lat * Math.PI) / 180))]);
+    }
+  }
+  const p = new URLSearchParams({ latitude: punkte.map(x => x[0].toFixed(4)).join(','), longitude: punkte.map(x => x[1].toFixed(4)).join(',') });
+  const h = (await holeJson(`https://api.open-meteo.com/v1/elevation?${p}`)).elevation;
+  if (!Array.isArray(h) || h.length !== punkte.length || h.some(x => typeof x !== 'number')) throw new Error('Keine Höhen');
+  const unterschied = Math.max(...h.slice(1)) - h[0];
+  return Math.min(1000, Math.max(100, Math.round(unterschied / 100) * 100));
+}
+
 // Ortsname zu Koordinaten (OpenStreetMap Nominatim, © OpenStreetMap-Mitwirkende, ODbL).
 // Liefert { name, region } oder null, wenn nichts gefunden wurde.
 export async function ortZuKoordinaten(lat, lon) {
