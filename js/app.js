@@ -53,7 +53,19 @@ function zeichne(neuerModus) {
     + (ort && ort.folgt && ortungFehler ? ' · Standort nicht aktuell' : '');
   aktualisiereTag();
   aktualisiereDiagramme();
+  haftKopf();
 }
+
+// Kopf der Vorhersage bleibt beim Scrollen unter der Ortszeile stehen (CSS: .tage-kopf).
+// Hier nur: Höhe der Ortszeile merken und festhalten, ob der Kopf gerade klebt (dann bekommt er einen festen Hintergrund).
+function haftKopf() {
+  const kopf = document.querySelector('.kopf'), k = document.querySelector('.tage-kopf');
+  if (!kopf) return;
+  document.documentElement.style.setProperty('--kopfh', `${kopf.offsetHeight}px`);
+  if (k) k.classList.toggle('haftet', k.getBoundingClientRect().top <= kopf.offsetHeight + 1);
+}
+window.addEventListener('scroll', haftKopf, { passive: true });
+window.addEventListener('resize', haftKopf);
 
 function zeichneKopf() {
   $('ortName').textContent = ort ? ort.name : 'Ort wählen';

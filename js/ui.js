@@ -136,16 +136,20 @@ export function renderTage(d) {
     }
     return [lo, hi];
   };
-  const alle = Array.from({ length: Math.min(n, t.time.length) }, (_, i) => umfang(i));
-  const tiefste = Math.min(...alle.map(x => x[0]));
-  const hoechste = Math.max(...alle.map(x => x[1]));
+  // Gemeinsame Skala für alle Balken: mindestens die nächsten 7 Tage (so bleibt sie beim Umschalten zwischen
+  // 3 und 7 Tagen gleich), bei 16 Tagen alle. Auf ganze Grad gerundet, die Ränder stehen in der Überschrift.
+  const alle = Array.from({ length: Math.min(Math.max(n, 7), t.time.length) }, (_, i) => umfang(i));
+  const tiefste = Math.floor(Math.min(...alle.map(x => x[0])));
+  const hoechste = Math.ceil(Math.max(...alle.map(x => x[1])));
   const spanne = Math.max(1, hoechste - tiefste);
+  const pos = (lo, hi) => { // Balken auf der Skala: links in %, Breite in % (mindestens 6 %, nie über den Rand)
+    const breite = Math.max(6, ((hi - lo) / spanne) * 100);
+    return `left:${Math.min(((lo - tiefste) / spanne) * 100, 100 - breite).toFixed(0)}%;width:${breite.toFixed(0)}%`;
+  };
   let zeilen = '';
   for (let i = 0; i < n && i < t.time.length; i++) {
     const beschr = beschreibung(t.weather_code[i], 1);
-    const links = ((t.temperature_2m_min[i] - tiefste) / spanne) * 100;
-    const breite = Math.max(6, ((t.temperature_2m_max[i] - t.temperature_2m_min[i]) / spanne) * 100);
-    const hell = mod ? `<i class="spanne" style="left:${(((alle[i][0] - tiefste) / spanne) * 100).toFixed(0)}%;width:${Math.max(6, ((alle[i][1] - alle[i][0]) / spanne) * 100).toFixed(0)}%"></i>` : '';
+    const hell = mod ? `<i class="spanne" style="${pos(alle[i][0], alle[i][1])}"></i>` : '';
     const name = i === 0 ? 'Heute' : i === 1 ? 'Morgen' : wochentag(t.time[i]);
     const regen = t.precipitation_probability_max[i];
     zeilen += `
@@ -154,19 +158,22 @@ export function renderTage(d) {
         <span class="ic" title="${esc(beschr.text)}">${beschr.icon}</span>
         <span class="rr"><b>${regen != null && regen >= 10 ? regen + ' %' : ''}</b><small>${t.precipitation_sum[i] >= 0.1 ? t.precipitation_sum[i].toFixed(1) + ' mm' : ''}</small></span>
         <span class="tmin">${grad(t.temperature_2m_min[i])}</span>
-        <span class="bar">${hell}<i style="left:${links.toFixed(0)}%;width:${breite.toFixed(0)}%"></i></span>
+        <span class="bar">${hell}<i style="${pos(t.temperature_2m_min[i], t.temperature_2m_max[i])}"></i></span>
         <span class="tmax">${grad(t.temperature_2m_max[i])}</span>
       </div>`;
   }
   const knopf = x => `<button data-tage="${x}" class="${x === n ? 'an' : ''}">${x} Tage</button>`;
   return `
   <section class="karte" aria-label="Vorhersage">
-    <div class="kopfzeile">
-      <h2>Vorhersage</h2>
-      <div class="umschalter" role="group" aria-label="Anzahl Tage">${knopf(3)}${knopf(7)}${knopf(16)}</div>
+    <div class="tage-kopf">
+      <div class="kopfzeile">
+        <h2>Vorhersage</h2>
+        <div class="umschalter" role="group" aria-label="Anzahl Tage">${knopf(3)}${knopf(7)}${knopf(16)}</div>
+      </div>
+      <div class="tage-spalten" aria-hidden="true"><span>Tag</span><span>Wetter</span><span><b>Regen</b><small>% · mm</small></span><span class="r">Tief</span><span class="skala"><em>${grad(tiefste)}</em>Temperatur<em>${grad(hoechste)}</em></span><span>Hoch</span></div>
     </div>
     <div class="tage">${zeilen}</div>
-    <p class="hinweis">Tippe auf einen Tag für Details.${mod ? ' Der hellere Balken dahinter zeigt, wie weit die Wettermodelle auseinanderliegen.' : ''}</p>
+    <p class="hinweis">Tippe auf einen Tag für Details. Regen: oben die Wahrscheinlichkeit, unten die Menge. Die Balken liegen auf einer gemeinsamen Skala (Rand links und rechts in der Überschrift): weiter rechts ist wärmer.${mod ? ' Der hellere Balken dahinter zeigt, wie weit die Wettermodelle auseinanderliegen.' : ''}</p>
     ${n > 7 ? '<p class="hinweis">Ab dem 8. Tag sind Vorhersagen deutlich unsicherer (blasser dargestellt), die letzten beiden Tage sind besonders vage.</p>' : ''}
   </section>`;
 }

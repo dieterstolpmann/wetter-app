@@ -112,7 +112,25 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 .umschalter { display: flex; background: rgba(0, 0, 0, .18); border-radius: .7rem; padding: .15rem; }
 .umschalter button { padding: .3rem .6rem; border-radius: .55rem; font-size: .85rem; white-space: nowrap; }
 .umschalter button.an { background: #fff; color: #123d73; font-weight: 650; }
-.tag { display: grid; grid-template-columns: 3.3rem 1.9rem 2.9rem 1.9rem minmax(1.5rem, 1fr) 1.9rem; align-items: center; gap: .25rem; padding: .5rem 0; border-top: 1px solid var(--linie); }
+/* Kopf der Vorhersage (Titel, Tage-Auswahl, Spaltenüberschriften) bleibt unter der Ortszeile stehen.
+   --kopfh (Höhe der Ortszeile) setzt app.js; .haftet bekommt einen festen Hintergrund, solange er klebt. */
+.tage-kopf { position: sticky; top: var(--kopfh, 4rem); z-index: 4; margin: -1rem -1rem 0; padding: .8rem 1rem .1rem; border-radius: 1.1rem 1.1rem 0 0; }
+.tage-kopf.haftet { background: color-mix(in srgb, #fff 13%, var(--bg1)); border-bottom: 1px solid var(--linie); border-radius: 0; }
+.tage-kopf .kopfzeile { margin-bottom: .3rem; }
+.tage-spalten, .tag { display: grid; grid-template-columns: 3.3rem 1.9rem 2.9rem 1.9rem minmax(1.5rem, 1fr) 1.9rem; align-items: center; gap: .25rem; }
+.tage-spalten { font-size: .7rem; color: var(--text2); padding: 0 0 .3rem; white-space: nowrap; }
+.tage-spalten span { min-width: 0; }
+.tage-spalten > :nth-child(2), .tage-spalten > :nth-child(5) { text-align: center; }
+.tage-spalten > :nth-child(2) { margin: 0 -.35rem; } /* „Wetter“ ist breiter als die Symbolspalte */
+.tage-spalten .r { text-align: right; }
+.tage-spalten .skala { display: flex; justify-content: space-between; align-items: baseline; gap: .3rem; margin: 0 .2rem; }
+.tage-spalten .skala em { font-style: normal; opacity: .85; font-size: .66rem; }
+.tage-spalten .skala em:first-child { border-left: 2px solid var(--text2); padding-left: .25rem; }
+.tage-spalten .skala em:last-child { border-right: 2px solid var(--text2); padding-right: .25rem; }
+.tage-spalten b, .tage-spalten small { display: block; font-weight: 600; line-height: 1.15; }
+.tage-spalten small { font-weight: 400; color: var(--regen); }
+.tage-spalten b { color: var(--regen); }
+.tag { padding: .5rem 0; border-top: 1px solid var(--linie); }
 .tag:first-child { border-top: 0; }
 .tag.unsicher { opacity: .75; }
 .tag.sehrunsicher { opacity: .5; }
