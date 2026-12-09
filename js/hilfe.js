@@ -66,9 +66,10 @@ function inhalt() {
     </ul>
     <h3>Bedienung</h3>
     <ul>
-      <li><b>Ortsname oben</b>: Ort suchen oder Favoriten wählen (☆/★ merkt einen Ort). In der Liste lassen sich Favoriten am ≡ verschieben und die Anzahl in der Zeile wählen.</li>
+      <li><b>Ortsname mit roter Nadel</b>: Ort suchen oder Favoriten wählen (☆/★ merkt einen Ort). In der Liste lassen sich Favoriten am ≡ verschieben und die Anzahl in der Zeile wählen.</li>
+      <li><b>Orte unter dem Namen</b>: antippen wählt den Ort, seitlich wischen verschiebt die Zeile. Einen Ort 1 Sekunde festhalten (er hebt sich ab, das Handy vibriert kurz), dann ziehen: ändert die Reihenfolge.</li>
       <li><b>☆</b>: den gezeigten Ort als Favorit merken.</li>
-      <li><b>📍</b>: „Mein Standort“ folgt dir, wohin du auch gehst.</li>
+      <li><b>Fadenkreuz</b>: „Mein Standort“ folgt dir, wohin du auch gehst.</li>
       <li><b>⟳</b>: Daten neu laden.</li>
       <li><b>⚠️ Farbiger Streifen oben</b>: amtliche Unwetterwarnung (nur Deutschland), antippen zeigt den ganzen Text. Mit ⚠️ in der Ortsliste markierst du Favoriten, für die immer mit gewarnt wird. Die App warnt nur, solange sie offen ist.</li>
       <li><b>Leiste unten</b>: Wetter, Diagramme, Radar und Menü.</li>

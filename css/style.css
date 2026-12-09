@@ -27,7 +27,9 @@ a { color: var(--text2); }
   background: color-mix(in srgb, var(--bg1) 90%, transparent); backdrop-filter: blur(8px); }
 .titel { flex: 1; text-align: left; padding: .25rem .5rem; border-radius: .6rem; min-width: 0; }
 .titel #ortName { display: block; font-size: 1.5rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.titel #ortName::after { content: " ▾"; font-size: .9rem; opacity: .8; }
+.titel .z1 { display: flex; align-items: center; gap: .35rem; min-width: 0; }
+.titel .pin { flex: none; width: 1.6rem; height: 1.6rem; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45)); }
+.symbol svg { display: block; margin: auto; }
 .titel small { display: block; min-height: 1.1em; }
 .symbol { width: 2.75rem; height: 2.75rem; font-size: 1.5rem; border-radius: 50%; }
 .symbol:active, .titel:active { background: var(--karte); }
@@ -44,6 +46,9 @@ a { color: var(--text2); }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; padding: .4rem .85rem; border-radius: 2rem; background: var(--karte); border: 1px solid var(--linie); }
 .chip.an { background: #fff; color: #123d73; font-weight: 600; }
+/* Orte in der Zeile oben lassen sich direkt anfassen und verschieben */
+#chips .chip[data-key] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#chips .chip.zieht { transform: scale(1.08); box-shadow: 0 4px 12px rgba(0, 0, 0, .45); position: relative; z-index: 1; }
 
 /* Karten */
 main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
@@ -55,25 +60,25 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 
 /* Aktuell: oben der Himmel passend zum Wetter, links Temperatur, rechts die wichtigsten Werte */
 .aktuell { padding: 0; overflow: hidden; }
-.oben { display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; padding: 1.1rem .8rem; text-shadow: 0 1px 2px rgba(0, 0, 0, .75), 0 0 8px rgba(0, 0, 0, .5); }
+.oben { display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; padding: 1.1rem .8rem; font-weight: 500; text-shadow: 0 1px 2px rgba(0, 0, 0, .85), 0 0 6px rgba(0, 0, 0, .6), 0 0 14px rgba(0, 0, 0, .4); }
 .himmel { position: relative; isolation: isolate; background: linear-gradient(var(--h1), var(--h2)); --h1: #1560ae; --h2: #3f86c4; }
 .himmelbild { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 .himmel.klar { --h1: #0b57ab; --h2: #55a3dd; }
 .himmel.wolkig { --h1: #135fae; --h2: #5a9bd0; }
-.himmel.bedeckt { --h1: #4b5a6b; --h2: #728191; }
-.himmel.nebel { --h1: #5d6873; --h2: #808a93; }
-.himmel.regen { --h1: #2e4258; --h2: #4d6781; }
+.himmel.bedeckt { --h1: #3f4d5d; --h2: #5f6e7e; }
+.himmel.nebel { --h1: #4f5a65; --h2: #6e7882; }
+.himmel.regen { --h1: #263849; --h2: #415a73; }
 .himmel.gewitter { --h1: #1f2338; --h2: #4a4566; }
-.himmel.schnee { --h1: #4d6280; --h2: #7a8da8; }
+.himmel.schnee { --h1: #425672; --h2: #6a7e9a; }
 .himmel.nacht { --h1: #0a1330; --h2: #233559; }
 .himmel.nacht:is(.bedeckt, .nebel, .regen, .schnee, .gewitter) { --h1: #1a2231; --h2: #3a465a; }
 .jetzt { text-align: center; min-width: 0; }
 .wann { font-size: .85rem; font-weight: 600; margin-bottom: .2rem; }
 .aktuell .gross { display: flex; align-items: center; justify-content: center; gap: .5rem; }
 .aktuell .ic { font-size: 3.4rem; line-height: 1; }
-.aktuell .temp { font-size: 4.4rem; font-weight: 300; line-height: 1; }
-.aktuell .text { font-size: 1.1rem; margin-top: .3rem; }
-.aktuell .klein { font-size: .85rem; margin-top: .15rem; }
+.aktuell .temp { font-size: 4.4rem; font-weight: 500; line-height: 1; }
+.aktuell .text { font-size: 1.1rem; font-weight: 650; margin-top: .3rem; }
+.aktuell .klein { font-size: .85rem; font-weight: 600; margin-top: .15rem; }
 .neben { margin: 0; padding-left: .8rem; border-left: 1px solid rgba(255, 255, 255, .45); display: grid; gap: .45rem; }
 .neben div { display: flex; align-items: center; gap: .5rem; }
 .neben dd { margin: 0; line-height: 1.15; white-space: nowrap; }

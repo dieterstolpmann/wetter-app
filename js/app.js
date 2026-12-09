@@ -140,7 +140,7 @@ function zeigeFavoriten() {
   const favs = store.favoriten();
   const warn = new Set(store.warnOrte().map(store.ortKey));
   $('sheetListe').innerHTML = `
-    <button class="zeile" id="btnStandort"><span>📍</span><span><b>Mein Standort</b><small>${ort && ort.folgt && ort.name !== OHNE_NAME ? `Gerade: ${esc(ort.name)}` : 'Folgt dir automatisch, wenn du unterwegs bist'}</small></span></button>
+    <button class="zeile" id="btnStandort"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5" fill="currentColor"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><span><b>Mein Standort</b><small>${ort && ort.folgt && ort.name !== OHNE_NAME ? `Gerade: ${esc(ort.name)}` : 'Folgt dir automatisch, wenn du unterwegs bist'}</small></span></button>
     ${favs.length ? `<h3>Favoriten</h3>
       <div class="anzahl"><span>Orte in der Zeile oben</span>
         <div class="reiter">${store.CHIP_ZAHLEN.map(n => `<button data-anzahl="${n}"${n === store.chipAnzahl() ? ' class="an"' : ''}>${n}</button>`).join('')}</div>
@@ -175,6 +175,55 @@ function ziehenStarten(e) {
     window.removeEventListener('pointercancel', ende);
     zeile.classList.remove('zieht');
     store.favoritenOrdnen([...$('favListe').children].map(z => z.dataset.fav));
+    zeichneKopf();
+  };
+  window.addEventListener('pointermove', bewegen);
+  window.addEventListener('pointerup', ende);
+  window.addEventListener('pointercancel', ende);
+}
+
+// Orte in der Zeile oben direkt anfassen und seitlich ziehen. Ein einfaches Tippen wählt weiter den Ort.
+const CHIP_HALTEN_MS = 1000;
+let ziehenGerade = false; // verschluckt den Klick, der nach dem Loslassen noch kommt
+function chipsZiehenStarten(e) {
+  const chip = e.target.closest('.chip[data-key]');
+  if (!chip || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  const startX = e.clientX, startY = e.clientY;
+  let zieht = false;
+  // Erst 1 Sekunde festhalten (ohne zu wischen) schaltet den Verschieben-Modus ein; vorher scrollt die Zeile normal.
+  const sperre = ev => ev.preventDefault(); // verhindert das Scrollen, solange verschoben wird
+  const timer = setTimeout(() => {
+    zieht = true;
+    chip.classList.add('zieht');
+    window.addEventListener('touchmove', sperre, { passive: false });
+    if (navigator.vibrate) navigator.vibrate(30);
+  }, CHIP_HALTEN_MS);
+  const bewegen = ev => {
+    if (!zieht) {
+      if (Math.abs(ev.clientX - startX) > 10 || Math.abs(ev.clientY - startY) > 10) { clearTimeout(timer); abbrechen(); }
+      return;
+    }
+    let n;
+    while ((n = chip.previousElementSibling) && n.dataset.key && ev.clientX < n.getBoundingClientRect().left + n.offsetWidth / 2) chip.after(n);
+    while ((n = chip.nextElementSibling) && n.dataset.key && ev.clientX > n.getBoundingClientRect().left + n.offsetWidth / 2) chip.before(n);
+  };
+  const abbrechen = () => {
+    window.removeEventListener('pointermove', bewegen);
+    window.removeEventListener('pointerup', ende);
+    window.removeEventListener('pointercancel', ende);
+    window.removeEventListener('touchmove', sperre);
+  };
+  const ende = () => {
+    clearTimeout(timer);
+    abbrechen();
+    if (!zieht) return;
+    chip.classList.remove('zieht');
+    ziehenGerade = true;
+    setTimeout(() => { ziehenGerade = false; }, 0);
+    // Gezeigte Orte in neuer Reihenfolge, die übrigen Favoriten behalten ihren Platz dahinter.
+    const sichtbar = [...$('chips').querySelectorAll('.chip[data-key]')].map(c => c.dataset.key);
+    const rest = store.favoriten().map(store.ortKey).filter(k => !sichtbar.includes(k));
+    store.favoritenOrdnen([...sichtbar, ...rest]);
     zeichneKopf();
   };
   window.addEventListener('pointermove', bewegen);
@@ -350,9 +399,11 @@ function verdrahten() {
     }
   });
 
+  $('chips').addEventListener('pointerdown', chipsZiehenStarten);
+  $('chips').addEventListener('contextmenu', e => e.preventDefault()); // kein Android-Menü beim langen Halten
   $('chips').addEventListener('click', e => {
     const k = e.target.closest('button');
-    if (!k) return;
+    if (!k || ziehenGerade) return;
     if (k.dataset.alle) return oeffneSheet();
     if (k.dataset.key) waehleOrt(store.favoriten().find(f => store.ortKey(f) === k.dataset.key));
   });
