@@ -13,6 +13,31 @@ const einheitenBlock = () => '<h3>Einheiten</h3>' + EINHEITEN.map(([art, name, w
   <div class="einheit"><span>${name}</span><div class="reiter">${wahl.map(([w, text]) =>
     `<button data-art="${art}" data-wert="${w}"${einheit(art) === w ? ' class="an"' : ''}>${text}</button>`).join('')}</div></div>`).join('');
 
+// Nimbus (Android-App): Zeile nur auf Android und nicht in der App selbst. Die APK liegt in den Releases von nimbus-app.
+const NIMBUS_REPO = 'dieterstolpmann/nimbus-app';
+const nimbusSichtbar = /Android/i.test(navigator.userAgent) && !window.Capacitor;
+const nimbusZeile = nimbusSichtbar
+  ? '<a id="btnNimbus" class="zeile" href="https://dieterstolpmann.github.io/nimbus-app/" target="_blank" rel="noopener"><span>📲</span><span><b>Nimbus installieren</b><small id="nimbusInfo">Die Android-App zum Herunterladen. Android fragt einmal nach „unbekannten Apps“.</small></span></a>'
+  : '';
+
+// Neueste APK suchen; Link zeigt direkt auf die Datei, bei Fehler bleibt die Download-Seite.
+async function ladeNimbus() {
+  if (!nimbusSichtbar) return;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${NIMBUS_REPO}/releases?per_page=10`);
+    if (!r.ok) return;
+    for (const rel of await r.json()) {
+      const apk = !rel.draft && (rel.assets || []).find(a => /\.apk$/i.test(a.name));
+      if (!apk) continue;
+      const link = $('btnNimbus'), info = $('nimbusInfo');
+      if (!link || !info) return;
+      link.href = apk.browser_download_url;
+      info.textContent = `Version ${(rel.name || rel.tag_name || '').replace(/^v/i, '')}${rel.prerelease ? ' (Vorabversion)' : ''} · ${(apk.size / 1048576).toFixed(1).replace('.', ',')} MB. Android fragt einmal nach „unbekannten Apps“.`;
+      return;
+    }
+  } catch { /* offline: Link zur Download-Seite bleibt */ }
+}
+
 function oeffne() {
   $('einstListe').innerHTML = einheitenBlock() + '<h3>Anzeigen</h3>' + EINSTELLUNGEN.map(e => `
     <label class="einst-zeile">
@@ -24,8 +49,10 @@ function oeffne() {
     + `<p class="hinweis">Die Einstellungen gelten nur auf diesem Gerät.</p><p class="hinweis">Version ${esc(self.APP_VERSION || '?')}</p>`
     + '<button id="btnNeu" class="zeile"><span>✨</span><span><b>Neu in der App</b></span></button>'
     + '<button id="btnQuellen" class="zeile"><span>📚</span><span><b>Verwendete Quellen</b></span></button>'
-    + '<button id="btnUeber" class="zeile"><span>ℹ️</span><span><b>Über diese App</b></span></button>';
+    + '<button id="btnUeber" class="zeile"><span>ℹ️</span><span><b>Über diese App</b></span></button>'
+    + nimbusZeile;
   $('einst').hidden = false;
+  ladeNimbus();
 }
 
 export function initEinstellungen(beiAenderung) {
