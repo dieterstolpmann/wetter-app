@@ -226,11 +226,17 @@ body { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
 .tag { cursor: pointer; }
 .tag:active, .tag:focus-visible { background: rgba(255, 255, 255, .1); outline: none; }
 
-.tagkopf-karte { display: flex; align-items: center; gap: 1rem; }
-.tagkopf-karte .ic { font-size: 3.4rem; line-height: 1; }
-.tagwetter { font-size: 1.15rem; }
-.tagtemp b { font-size: 2.2rem; font-weight: 400; }
-.tagtemp span { font-size: 1.5rem; color: var(--text2); margin-left: .4rem; }
+/* Kachel oben in der Tagesansicht: gleicher gezeichneter Himmel wie vorn, links Tageswerte, rechts kurze Einzeiler */
+.tagkopf-karte { padding: 0; overflow: hidden; }
+.tagkopf-karte .oben { grid-template-columns: 1.15fr 1fr; padding: .8rem .8rem; font-weight: 500; }
+.tagkopf-karte .gross { display: flex; align-items: center; justify-content: center; gap: .6rem; }
+.tagkopf-karte .ic { font-size: 2.8rem; line-height: 1; }
+.tagwetter { font-size: 1.1rem; font-weight: 650; margin-top: .25rem; }
+.tagtemp b { font-size: 2.2rem; font-weight: 500; }
+.tagtemp span { font-size: 1.4rem; margin-left: .4rem; opacity: .9; }
+.tagkopf-karte .neben { gap: .2rem; padding-left: .7rem; }
+.tagkopf-karte .neben dd { font-size: .95rem; font-weight: 600; }
+.tagkopf-karte .neben small { display: inline; margin-left: .3rem; font-size: .7rem; font-weight: 500; }
 .diagramm { width: 100%; height: auto; display: block; }
 .dg-wert { fill: #fff; font-size: 11px; font-weight: 700; }
 .dg-achse { fill: #dbe8f7; font-size: 9.5px; }

@@ -2,6 +2,7 @@
 // Alle Daten werden vorsichtig gelesen: Fehlt etwas (z. B. in älteren gespeicherten Daten), erscheint "–".
 import { beschreibung, windrichtung } from './codes.js';
 import { esc } from './ui.js';
+import { himmelArt, himmelBild } from './himmel.js';
 import { renderModelle } from './extras.js';
 import { grad, wind as tempo, windZahl } from './einheiten.js';
 
@@ -134,11 +135,24 @@ function ueberblick(d, i) {
     ['🧭', 'Luftdruck (Ø)', ok(druck) ? `${r(druck)} hPa` : '–'],
     ['🌡️', 'Gefühlt (Höchst/Tief)', `${grad(tagWert('apparent_temperature_max'))} / ${grad(tagWert('apparent_temperature_min'))}`],
   ];
+  // Kurze Einzeiler rechts in der Kachel oben (mehr steht unter „Werte des Tages“)
+  const rechts = [
+    ['☔', prozent(tagWert('precipitation_probability_max')), 'Regenrisiko'],
+    ['💧', mm(tagWert('precipitation_sum')), 'Menge'],
+    ['💨', `${tempo(wind)}${ok(richtung) ? ' ' + windrichtung(richtung) : ''}`, 'Wind'],
+    ['☀️', sonneText, 'Sonne'],
+  ];
   return `
-    <section class="karte tagkopf-karte">
-      <span class="ic">${b.icon}</span>
-      <div><div class="tagwetter">${esc(b.text)}</div>
-      <div class="tagtemp"><b>${grad(t.temperature_2m_max[i])}</b> <span>${grad(t.temperature_2m_min[i])}</span></div></div>
+    <section class="karte tagkopf-karte himmel ${himmelArt(t.weather_code[i])}">
+      ${himmelBild(t.weather_code[i], 1)}
+      <div class="oben">
+        <div class="jetzt">
+          <div class="gross"><span class="ic">${b.icon}</span>
+            <div class="tagtemp"><b>${grad(t.temperature_2m_max[i])}</b> <span>${grad(t.temperature_2m_min[i])}</span></div></div>
+          <div class="tagwetter">${esc(b.text)}</div>
+        </div>
+        <dl class="neben">${rechts.map(([ic, wert, name]) => `<div><dt>${ic}</dt><dd>${esc(wert)}<small>${name}</small></dd></div>`).join('')}</dl>
+      </div>
     </section>
     ${s >= 0 ? `<section class="karte"><h2>Verlauf</h2>${diagramm(d, i, s)}<p class="hinweis legende">Linie: Temperatur · Balken: Niederschlag${i === 0 ? ' · gestrichelt: jetzt' : ''}</p></section>
     <section class="karte"><h2>Tagesabschnitte</h2><div class="abschnitte">${abschnitte}</div></section>` : ''}

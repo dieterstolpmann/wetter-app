@@ -76,6 +76,7 @@ function inhalt() {
       <li><b>Diagramme</b>: Wert und Zeitschritt wählen, seitlich wischen, antippen zeigt die genauen Zahlen.</li>
       <li><b>Menü</b>: Einheiten wählen und Anzeigen ein- und ausschalten (gilt nur auf diesem Gerät).</li>
       <li><b>Tag antippen</b>: Details stündlich und 3-stündlich, nach links/rechts wischen für den nächsten Tag.</li>
+      <li><b>Kachel oben in der Tagesansicht</b>: zeigt den ganzen Tag von 0 bis 24 Uhr, nicht einen Zeitpunkt. Die große Zahl ist die höchste Temperatur des Tages, die kleine die tiefste desselben Kalendertags (meist Nacht oder früher Morgen, nicht die kommende Nacht). Symbol, Text und Hintergrund zeigen den bedeutsamsten Wetterzustand des Tages laut Wetterdienst: Gab es zwischendurch Regen oder ein Gewitter, steht das dort, auch wenn sonst die Sonne schien. Rechts: höchste Regenwahrscheinlichkeit, Niederschlagsmenge, stärkster Wind und Sonnenscheindauer. Wann genau es regnet, zeigen „Verlauf“ und „Tagesabschnitte“ darunter.</li>
     </ul>
     <h3>Updates</h3>
     <p>Die App aktualisiert sich selbst, sobald du Internet hast. Die Versionsnummer steht ganz unten und im Menü. Ohne Netz zeigt die App die zuletzt geladenen Daten mit einem Hinweis.</p>
