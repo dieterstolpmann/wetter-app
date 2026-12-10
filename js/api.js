@@ -15,6 +15,7 @@ export async function sucheOrte(name) {
   return (daten.results || []).map(r => ({
     name: r.name,
     region: [r.admin1, r.country].filter(Boolean).join(', '),
+    land: r.country_code || '',
     lat: r.latitude,
     lon: r.longitude,
   }));
@@ -46,7 +47,7 @@ export async function ortZuKoordinaten(lat, lon) {
   // kleinste Ortsebene zuerst (Dorf vor Stadt), damit z. B. der Ortsteil statt der Nachbarstadt erscheint
   const name = a.village || a.town || a.city || a.municipality || a.suburb || a.hamlet;
   if (!name) return null;
-  return { name, region: [a.state, a.country].filter(Boolean).join(', ') };
+  return { name, region: [a.state, a.country].filter(Boolean).join(', '), land: a.country_code || '' };
 }
 
 export function ladeVorhersage(lat, lon) {

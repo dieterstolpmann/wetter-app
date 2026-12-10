@@ -53,6 +53,23 @@ function installBlock() {
     </ol>`;
 }
 
+// Unterschiede Cirrus (Web-App) und Nimbus (Android-App). Nur was es wirklich gibt; neue Nimbus-Funktionen hier nachtragen.
+function vergleichBlock() {
+  const zeilen = [
+    ['Läuft auf', 'Android, iPhone und PC, im Browser', 'nur Android (ab Version 8)'],
+    ['Installieren', 'im Browser „App installieren“ bzw. „Zum Home-Bildschirm“', 'App-Datei von der Download-Seite'],
+    ['Updates', 'automatisch', 'Hinweis in der App, Installation mit einem Tipp bestätigen'],
+    ['Standort', 'Erlaubnis über den Browser', 'Erlaubnis direkt für Nimbus'],
+  ];
+  return `
+    <h3>Cirrus und Nimbus</h3>
+    <p>Beide zeigen dasselbe Wetter mit denselben Funktionen. Einstellungen lassen sich zwischen ihnen übertragen (Menü). Die Unterschiede:</p>
+    <table class="vergleich">
+      <thead><tr><th></th><th>Cirrus<small>Web-App</small></th><th>Nimbus<small>Android-App</small></th></tr></thead>
+      <tbody>${zeilen.map(([was, c, n]) => `<tr><th>${was}</th><td>${c}</td><td>${n}</td></tr>`).join('')}</tbody>
+    </table>`;
+}
+
 // Sicherheit: in Cirrus (Web-App) und Nimbus (Android-App) teils verschieden
 function sicherheitBlock() {
   const nimbus = !!window.Capacitor;
@@ -90,8 +107,8 @@ function inhalt() {
     <ul>
       <li><b>Ortsname mit roter Nadel</b>: Ort suchen oder Favoriten wählen (☆/★ merkt einen Ort). In der Liste lassen sich Favoriten am ≡ verschieben und die Anzahl in der Zeile wählen.</li>
       <li><b>Orte unter dem Namen</b>: antippen wählt den Ort, seitlich wischen verschiebt die Zeile. Einen Ort 1 Sekunde festhalten (er hebt sich ab, das Handy vibriert kurz), dann ziehen: ändert die Reihenfolge.</li>
-      <li><b>☆</b>: den gezeigten Ort als Favorit merken.</li>
-      <li><b>Fadenkreuz</b>: „Mein Standort“ folgt dir, wohin du auch gehst.</li>
+      <li><b>☆ neben dem Namen</b>: den gezeigten Ort als Favorit merken (★ = schon gemerkt). Geht auch bei „Mein Standort“, der Standort bleibt dabei gewählt.</li>
+      <li><b>Fadenkreuz</b>: wählt „Mein Standort“. Solange er gewählt ist (Knopf hervorgehoben, unter dem Namen steht „Mein Standort“), wandert der Ort mit dir mit, wohin du auch gehst. Zurück zu einem festen Ort: einfach einen anderen Ort wählen. Nochmal tippen bestimmt die Position neu.</li>
       <li><b>⟳</b>: Daten neu laden.</li>
       <li><b>⚠️ Farbiger Streifen oben</b>: amtliche Unwetterwarnung (nur Deutschland), antippen zeigt den ganzen Text. Mit ⚠️ in der Ortsliste markierst du Favoriten, für die immer mit gewarnt wird. Die App warnt nur, solange sie offen ist.</li>
       <li><b>Leiste unten</b>: Wetter, Diagramme, Radar und Menü.</li>
@@ -102,12 +119,13 @@ function inhalt() {
       <li><b>Tag antippen</b>: Details stündlich und 3-stündlich, nach links/rechts wischen für den nächsten Tag.</li>
       <li><b>Kachel oben in der Tagesansicht</b>: zeigt den ganzen Tag von 0 bis 24 Uhr, nicht einen Zeitpunkt. Die große Zahl ist die höchste Temperatur des Tages, die kleine die tiefste desselben Kalendertags (meist Nacht oder früher Morgen, nicht die kommende Nacht). Symbol, Text und Hintergrund zeigen den bedeutsamsten Wetterzustand des Tages laut Wetterdienst: Gab es zwischendurch Regen oder ein Gewitter, steht das dort, auch wenn sonst die Sonne schien. Rechts: höchste Regenwahrscheinlichkeit, Niederschlagsmenge, stärkster Wind und Sonnenscheindauer. Wann genau es regnet, zeigen „Verlauf“ und „Tagesabschnitte“ darunter.</li>
     </ul>
+    ${vergleichBlock()}
     ${sicherheitBlock()}
     <h3>Updates</h3>
     <p>${window.Capacitor
-      ? 'Neue Versionen von Nimbus gibt es auf der Download-Seite (https://dieterstolpmann.github.io/nimbus-app/). Die neue Version einfach darüber installieren, Favoriten und Einstellungen bleiben erhalten.'
+      ? 'Nimbus schaut einmal am Tag beim Start nach, ob es eine neue Version gibt, und zeigt dann oben einen Hinweis. „Jetzt aktualisieren“ lädt sie im Browser herunter, danach die Installation bestätigen. Favoriten und Einstellungen bleiben erhalten. „Später“ blendet den Hinweis für 3 Tage aus. Im Menü kannst du mit „Nach Updates suchen“ auch selbst nachsehen. Alle Versionen gibt es außerdem auf der Download-Seite (https://dieterstolpmann.github.io/nimbus-app/).'
       : 'Die App aktualisiert sich selbst, sobald du Internet hast.'} Die Versionsnummer steht ganz unten und im Menü. Ohne Netz zeigt die App die zuletzt geladenen Daten mit einem Hinweis.</p>
-    <p class="hinweis">Version ${self.APP_VERSION || '?'}</p>`;
+    <p class="hinweis">Version ${self.NIMBUS_VERSION || self.APP_VERSION || '?'}</p>`;
 }
 
 export function initHilfe() {

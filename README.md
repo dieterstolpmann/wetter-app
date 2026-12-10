@@ -6,7 +6,7 @@ Seite: https://dieterstolpmann.github.io/wetter-app/
 
 ## Funktionen
 
-Ortssuche, Favoriten, „Mein Standort“ (wandert mit), Regen in den nächsten Stunden, 48-Stunden-Verlauf, Vorhersage bis 16 Tage mit Tagesdetails und Modellvergleich, Schnee und Nullgradgrenze, Luftqualität, Pollen, Regenradar. Anzeigen lassen sich im Einstellungsmenü ein- und ausschalten.
+Ortssuche, Favoriten, „Mein Standort“ (Fadenkreuz, wandert mit), Regen in den nächsten Stunden, 48-Stunden-Verlauf, Vorhersage bis 16 Tage mit Tagesdetails und Modellvergleich, Schnee und Nullgradgrenze, Luftqualität, Pollen, Regenradar. Anzeigen lassen sich im Einstellungsmenü ein- und ausschalten.
 
 ## Entwickeln
 

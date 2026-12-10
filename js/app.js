@@ -9,6 +9,7 @@ import { initDiagramme, oeffneDiagramme, schliesseDiagramme, aktualisiereDiagram
 import { initEinstellungen } from './einst.js';
 import { initHilfe } from './hilfe.js';
 import { initTagSeite, oeffneTag, aktualisiereTag } from './tagseite.js';
+import { pruefeBeimStart } from './update.js';
 
 // Reihenfolge der Abschnitte auf der Seite. Neue Funktionen (Radar, Warnungen, ...) hier ergänzen.
 const ABSCHNITTE = [renderWarnungen, renderRegenNah, renderAktuell, renderSchnee, renderTage, renderLuft];
@@ -47,7 +48,7 @@ function zeichne(neuerModus) {
        </section>`
     : '';
   $('inhalt').innerHTML = hinweis + ABSCHNITTE.map(f => f(aktuell.daten, ort)).join('');
-  $('stand').textContent = (modus === 'offline' ? `Offline · Stand ${zeitpunktText(aktuell.zeit)}`
+  $('stand').textContent = (ort && ort.folgt ? 'Mein Standort · ' : '') + (modus === 'offline' ? `Offline · Stand ${zeitpunktText(aktuell.zeit)}`
     : modus === 'laedt' ? 'Aktualisiere …'
     : `Stand ${uhrzeitText(aktuell.zeit)} Uhr`)
     + (ort && ort.folgt && ortungFehler ? ' · Standort nicht aktuell' : '');
@@ -69,19 +70,23 @@ window.addEventListener('resize', haftKopf);
 
 function zeichneKopf() {
   $('ortName').textContent = ort ? ort.name : 'Ort wählen';
+  const land = store.landKuerzel(ort); // nur außerhalb Deutschlands, z. B. „US“
+  $('ortLand').textContent = land;
+  $('ortLand').hidden = !land;
   const folgt = !!(ort && ort.folgt);
-  $('btnFolgen').setAttribute('aria-pressed', String(folgt));
-  $('btnFolgen').setAttribute('aria-label', folgt ? 'Standort folgen: an (tippen zum Ausschalten)' : 'Standort folgen: aus (tippen zum Einschalten)');
-  // Stern: den gezeigten Ort direkt als Favorit merken (nicht bei „Mein Standort“)
+  $('btnHier').setAttribute('aria-pressed', String(folgt));
+  $('btnHier').setAttribute('aria-label', folgt ? 'Mein Standort ist gewählt (tippen: Position neu bestimmen)' : 'Mein Standort wählen');
+  // Stern: den gezeigten Ort als Favorit merken. Geht auch bei „Mein Standort“: gespeichert wird nur
+  // der Ort selbst (Name, Koordinaten), der Standort bleibt gewählt. Ohne ermittelten Ortsnamen kein Stern.
   const stern = $('btnStern'), gemerkt = !!ort && store.istFavorit(ort);
-  stern.hidden = !ort || folgt;
+  stern.hidden = !ort || (folgt && ort.name === OHNE_NAME);
   stern.textContent = gemerkt ? '★' : '☆';
   stern.classList.toggle('an', gemerkt);
   stern.setAttribute('aria-label', gemerkt ? 'Aus den Favoriten entfernen' : 'Als Favorit merken');
   // Nur die ersten Favoriten als Schnellwahl, der Rest steht in der Ortsliste (Tippen auf den Ortsnamen).
   const favs = store.favoriten(), anzahl = store.chipAnzahl();
   $('chips').innerHTML = favs.slice(0, anzahl).map(f =>
-    `<button class="chip${ort && store.ortKey(f) === store.ortKey(ort) ? ' an' : ''}" data-key="${esc(store.ortKey(f))}">${esc(f.name)}</button>`
+    `<button class="chip${ort && store.ortKey(f) === store.ortKey(ort) ? ' an' : ''}" data-key="${esc(store.ortKey(f))}">${esc(f.name)}${store.landKuerzel(f) ? `<small class="land">${store.landKuerzel(f)}</small>` : ''}</button>`
   ).join('') + (favs.length > anzahl ? `<button class="chip" data-alle="1">▾ Alle (${favs.length})</button>` : '');
   $('chips').hidden = favs.length === 0;
 }
@@ -290,7 +295,8 @@ const OHNE_NAME = 'Mein Standort'; // Platzhalter, solange kein Ortsname ermitte
 function holePosition() {
   return new Promise((ok, nein) => {
     if (!navigator.geolocation) return nein(new Error('keine Ortung'));
-    navigator.geolocation.getCurrentPosition(ok, nein, { enableHighAccuracy: false, timeout: 15000, maximumAge: 2 * 60 * 1000 });
+    // VORÜBERGEHEND 15 s statt 2 Minuten (Testphase im Emulator, 10.12.2026). Nach der Testphase wieder auf 2 * 60 * 1000 stellen!
+    navigator.geolocation.getCurrentPosition(ok, nein, { enableHighAccuracy: false, timeout: 15000, maximumAge: 15 * 1000 });
   });
 }
 
@@ -317,8 +323,8 @@ async function standortAktualisieren(neuLaden) {
       if (neuLaden) lade(); else if (aktuell) zeichne();
       return;
     }
-    const { name, region } = treffer;
-    ort = { name, region, lat, lon, folgt: true };
+    const { name, region, land = '' } = treffer;
+    ort = { name, region, land, lat, lon, folgt: true };
     store.setzeAktuellenOrt(ort);
     zeichneKopf();
     lade();
@@ -330,17 +336,11 @@ async function standortAktualisieren(neuLaden) {
   }
 }
 
-// Schalter in der Kopfzeile: aus = der Ort bleibt, wo er ist; an = Ort springt auf den aktuellen Standort und wandert mit.
-function folgenUmschalten() {
-  if (ort && ort.folgt) {
-    ort = { ...ort, folgt: false };
-    store.setzeAktuellenOrt(ort);
-    ortungFehler = false;
-    zeichneKopf();
-    if (aktuell) zeichne();
-  } else {
-    standortHolen(false);
-  }
+// Knopf ◎ in der Kopfzeile: wählt „Mein Standort“ wie einen Ort aus (wandert dann immer mit).
+// Ist er schon gewählt, wird die Position neu bestimmt. Verlassen: einfach einen anderen Ort wählen.
+function meinStandort() {
+  if (ort && ort.folgt) standortAktualisieren(true);
+  else standortHolen(false);
 }
 
 async function standortHolen(imSheet = true) {
@@ -349,9 +349,9 @@ async function standortHolen(imSheet = true) {
   try {
     const pos = await holePosition();
     const lat = +pos.coords.latitude.toFixed(2), lon = +pos.coords.longitude.toFixed(2);
-    const { name, region } = await ortsnameZu(lat, lon);
+    const { name, region, land = '' } = await ortsnameZu(lat, lon);
     ortungFehler = false;
-    waehleOrt({ name, region, lat, lon, folgt: true });
+    waehleOrt({ name, region, land, lat, lon, folgt: true });
   } catch {
     if (imSheet) {
       zeigeFavoriten();
@@ -381,7 +381,7 @@ function verdrahten() {
   $('btnStern').addEventListener('click', () => { store.favoritUmschalten(ort); zeichneKopf(); });
   $('btnZu').addEventListener('click', schliesseSheet);
   $('btnReload').addEventListener('click', () => (ort && ort.folgt ? standortAktualisieren(true) : lade()));
-  $('btnFolgen').addEventListener('click', folgenUmschalten);
+  $('btnHier').addEventListener('click', meinStandort);
 
   $('suche').addEventListener('input', () => {
     clearTimeout(sucheTimer);
@@ -466,9 +466,10 @@ function start() {
   else { $('inhalt').innerHTML = '<p class="laedt">Willkommen! Tippe oben auf „Ort wählen“.</p>'; oeffneSheet(); }
 }
 start();
+pruefeBeimStart(); // nur Nimbus: neue Version da?
 
 // Version anzeigen (Fußzeile und Einstellungen), damit man sieht, welche Fassung wirklich läuft.
-const versionText = `Version ${self.APP_VERSION || '?'}`;
+const versionText = `Version ${self.NIMBUS_VERSION || self.APP_VERSION || '?'}`; // Nimbus: eigene Nummer, z. B. 49.1
 $('version').textContent = versionText;
 
 // Service Worker: Updates immer am Server prüfen (nicht aus dem Browser-Zwischenspeicher) und

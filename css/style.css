@@ -25,19 +25,26 @@ a { color: var(--text2); }
 /* Kopf */
 .kopf { display: flex; align-items: center; gap: .25rem; padding: .6rem .6rem .3rem; position: sticky; top: 0; z-index: 5;
   background: color-mix(in srgb, var(--bg1) 90%, transparent); backdrop-filter: blur(8px); }
-.titel { flex: 1; text-align: left; padding: .25rem .5rem; border-radius: .6rem; min-width: 0; }
+/* Links alles zum Ort (Name, Nadel, Stern), rechts nur Mein Standort und Neu laden */
+.ortgruppe { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, max-content) auto 1fr; align-items: center; }
+.ortgruppe #btnStern { margin-left: -.3rem; height: 2.4rem; }
+.ortgruppe #stand { grid-column: 1 / -1; padding: 0 .5rem; min-height: 1.1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.titel { flex: 0 1 auto; text-align: left; padding: .25rem .5rem; border-radius: .6rem; min-width: 0; }
 .titel #ortName { display: block; font-size: 1.5rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .titel .z1 { display: flex; align-items: center; gap: .35rem; min-width: 0; }
+/* Länderkürzel bei Orten außerhalb Deutschlands (Kopfzeile und Orts-Leiste) */
+.land { display: inline-block; margin-left: .35em; padding: 0 .3em; border: 1px solid currentColor; border-radius: .3em;
+  font-size: .68em; font-weight: 600; line-height: 1.35; vertical-align: .2em; opacity: .8; color: inherit; }
+.titel .land { flex: none; margin-left: 0; font-size: .8rem; vertical-align: 0; }
+.land[hidden] { display: none; }
 .titel .pin { flex: none; width: 1.6rem; height: 1.6rem; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45)); }
 .symbol svg { display: block; margin: auto; }
 .titel small { display: block; min-height: 1.1em; }
-.symbol { width: 2.75rem; height: 2.75rem; font-size: 1.5rem; border-radius: 50%; }
+.symbol { width: 2.5rem; height: 2.75rem; font-size: 1.5rem; border-radius: 1.3rem; flex: none; }
 .symbol:active, .titel:active { background: var(--karte); }
-#btnFolgen { font-size: 1.35rem; }
 #btnStern.an { color: var(--akzent); }
 .symbol[hidden] { display: none; }
-#btnFolgen[aria-pressed="false"] { opacity: .4; filter: grayscale(1); } /* Folgen aus: ausgegraut */
-#btnFolgen[aria-pressed="true"] { background: var(--karte); }
+#btnHier[aria-pressed="true"] { background: var(--karte); box-shadow: inset 0 0 0 1px var(--linie); } /* Mein Standort gewählt, wie ein gewählter Ort */
 @keyframes dreh { to { transform: rotate(360deg); } }
 .dreht { animation: dreh 1s linear infinite; }
 
@@ -57,6 +64,12 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 .fehler { text-align: center; }
 .knopf { background: #fff; color: #123d73; border-radius: .7rem; padding: .6rem 1rem; font-weight: 600; }
 .hinweis { color: var(--text2); font-size: .85rem; margin: .6rem .2rem 0; }
+/* Update-Hinweis (nur Nimbus): dezent unter der Orts-Zeile */
+.update-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: 0 .9rem .5rem; padding: .5rem .7rem;
+  background: var(--karte); border: 1px solid var(--linie); border-radius: .8rem; font-size: .88rem; }
+.update-zeile[hidden] { display: none; }
+.update-zeile > span { flex: 1 1 100%; }
+.update-zeile .knopf { padding: .35rem .8rem; font-size: .85rem; text-decoration: none; }
 
 /* Aktuell: oben der Himmel passend zum Wetter, links Temperatur, rechts die wichtigsten Werte */
 .aktuell { padding: 0; overflow: hidden; }
@@ -399,6 +412,11 @@ a.zeile { color: inherit; text-decoration: none; }
 .hilfetext p, .hilfetext li { line-height: 1.45; }
 .hilfetext ol, .hilfetext ul { padding-left: 1.3rem; margin: .3rem 0; }
 .hilfetext li { margin: .35rem 0; }
+.vergleich { width: 100%; border-collapse: collapse; font-size: .85rem; line-height: 1.35; margin: .5rem 0; }
+.vergleich th, .vergleich td { text-align: left; vertical-align: top; padding: .4rem .35rem; border-bottom: 1px solid var(--linie); }
+.vergleich thead th { font-size: .95rem; }
+.vergleich thead small { display: block; font-weight: 400; font-size: .72rem; color: var(--text2); }
+.vergleich tbody th { width: 26%; font-weight: 600; color: var(--text2); }
 .hilfetext .knopf { margin: .4rem 0; }
 .hilfetext .ok { background: rgba(80, 200, 120, .2); border: 1px solid rgba(120, 230, 150, .5); border-radius: .8rem; padding: .6rem .8rem; }
 

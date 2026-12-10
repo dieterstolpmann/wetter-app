@@ -3,6 +3,7 @@ import { EINSTELLUNGEN, einstellung, setzeEinstellung, einheit, setzeEinheit, FR
   uebertragCode, leseUebertragCode, uebernimm, zuruecksetzen, sicherungArt, stelleSicherungWiederHer } from './store.js';
 import { esc } from './ui.js';
 import { initNeu, zeigeNeu } from './neu.js';
+import { istNimbus, eigeneVersion, pruefeJetzt } from './update.js';
 
 const $ = id => document.getElementById(id);
 
@@ -38,6 +39,11 @@ async function ladeNimbus() {
     }
   } catch { /* offline: Link zur Download-Seite bleibt */ }
 }
+
+// Nur in Nimbus: von Hand nach einer neuen Version suchen (der Hinweis erscheint dann oben).
+const updateZeile = istNimbus
+  ? '<button id="btnUpdate" class="zeile"><span>⬆️</span><span><b>Nach Updates suchen</b><small id="updateInfo">Nimbus prüft das sonst einmal am Tag beim Start</small></span></button>'
+  : '';
 
 // ---------- Einstellungen übertragen ----------
 const APPNAME = window.Capacitor ? 'Nimbus' : 'Cirrus';
@@ -141,7 +147,8 @@ function oeffne() {
       <div class="reiter">${FROST_PUFFER.map(n => `<button data-puffer="${n}"${frostPuffer() === n ? ' class="an"' : ''}>${n === 'auto' ? 'Auto' : n + ' m'}</button>`).join('')}</div></div>`
     + `<p class="hinweis">Die Einstellungen gelten nur auf diesem Gerät. Mitnehmen kannst du sie mit „Einstellungen übertragen“.</p>`
     + uebertragBlock()
-    + `<p class="hinweis">Version ${esc(self.APP_VERSION || '?')}</p>`
+    + `<p class="hinweis">Version ${esc(eigeneVersion())}</p>`
+    + updateZeile
     + '<button id="btnNeu" class="zeile"><span>✨</span><span><b>Neu in der App</b></span></button>'
     + '<button id="btnQuellen" class="zeile"><span>📚</span><span><b>Verwendete Quellen</b></span></button>'
     + '<button id="btnUeber" class="zeile"><span>ℹ️</span><span><b>Über diese App</b></span></button>'
@@ -159,6 +166,11 @@ export function initEinstellungen(beiAenderung) {
   $('btnUeberZu').addEventListener('click', () => { $('ueber').hidden = true; });
   $('einstListe').addEventListener('click', async e => {
     if (await uebertragKlick(e)) return;
+    if (e.target.closest('#btnUpdate')) {
+      $('updateInfo').textContent = 'Prüfe …';
+      $('updateInfo').textContent = await pruefeJetzt();
+      return;
+    }
     if (e.target.closest('#btnNeu')) { zeigeNeu(); return; }
     if (e.target.closest('#btnQuellen')) { $('quellen').hidden = false; return; }
     if (e.target.closest('#btnUeber')) { $('ueber').hidden = false; return; }

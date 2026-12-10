@@ -19,8 +19,33 @@ export function favoritUmschalten(o) {
   const liste = favoriten();
   const i = liste.findIndex(f => ortKey(f) === ortKey(o));
   if (i >= 0) liste.splice(i, 1);
-  else liste.push({ name: o.name, region: o.region || '', lat: o.lat, lon: o.lon });
+  else liste.push({ name: o.name, region: o.region || '', land: o.land || '', lat: o.lat, lon: o.lon });
   schreibe('favoriten', liste);
+}
+
+// Länderkürzel für Orte außerhalb Deutschlands (z. B. „US“), sonst ''. Ältere Orte ohne Feld „land“:
+// Kürzel aus dem Ländernamen am Ende der Region ableiten („…, Vereinigte Staaten“ → US).
+let landNamen = null;
+export function landKuerzel(o) {
+  if (!o) return '';
+  let code = (o.land || '').toUpperCase();
+  if (!code) {
+    const name = (o.region || '').split(',').pop().trim();
+    if (!name || name === 'Deutschland') return '';
+    if (!landNamen) {
+      landNamen = new Map();
+      try {
+        const dn = new Intl.DisplayNames(['de'], { type: 'region' });
+        const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        for (const x of A) for (const y of A) {
+          const n = dn.of(x + y);
+          if (n && n !== x + y && !landNamen.has(n)) landNamen.set(n, x + y);
+        }
+      } catch { /* sehr alter Browser: kein Kürzel */ }
+    }
+    code = landNamen.get(name) || '';
+  }
+  return code === 'DE' ? '' : code;
 }
 
 // Neue Reihenfolge nach dem Verschieben: keys = ortKey in der gewünschten Folge.
