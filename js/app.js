@@ -320,6 +320,7 @@ async function standortAktualisieren(neuLaden) {
     const treffer = gleich && ort.name !== OHNE_NAME ? null : await ortsnameZu(lat, lon);
     if (!ort || !ort.folgt) return; // inzwischen anderer Ort gewählt
     if (gleich && (!treffer || treffer.name === OHNE_NAME)) {
+      store.anWidget(ort); // Position bestätigt: Widget ggf. auffrischen
       if (neuLaden) lade(); else if (aktuell) zeichne();
       return;
     }

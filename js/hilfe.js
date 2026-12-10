@@ -60,6 +60,7 @@ function vergleichBlock() {
     ['Installieren', 'im Browser „App installieren“ bzw. „Zum Home-Bildschirm“', 'App-Datei von der Download-Seite'],
     ['Updates', 'automatisch', 'Hinweis in der App, Installation mit einem Tipp bestätigen'],
     ['Standort', 'Erlaubnis über den Browser', 'Erlaubnis direkt für Nimbus'],
+    ['Widgets', '–', 'fünf Größen für den Startbildschirm, je Widget Ort, Farbe und Transparenz einstellbar (lange auf den Startbildschirm drücken → Widgets → Nimbus)'],
   ];
   return `
     <h3>Cirrus und Nimbus</h3>
@@ -76,7 +77,7 @@ function sicherheitBlock() {
   const eigen = nimbus
     ? `<li><b>Herkunft:</b> Nimbus kommt nicht aus dem Play Store, sondern von der Download-Seite der App bei GitHub. Android fragt deshalb einmal, ob der Browser „unbekannte Apps“ installieren darf. Diese Erlaubnis kannst du nach der Installation in den Handy-Einstellungen wieder ausschalten.</li>
       <li><b>Echtheit:</b> Jede Version ist mit dem Schlüssel des Entwicklers signiert. Android nimmt ein Update nur an, wenn es mit demselben Schlüssel signiert ist. Eine fremde oder veränderte Fassung lässt sich also nicht über Nimbus installieren.</li>
-      <li><b>Berechtigungen:</b> Nimbus darf nur ins Internet und, wenn du „Mein Standort“ nutzt und es erlaubst, deinen Standort sehen. Auf Fotos, Kontakte, Nachrichten, Anrufe oder Dateien hat die App keinen Zugriff.</li>`
+      <li><b>Berechtigungen:</b> Nimbus darf nur ins Internet und, wenn du „Mein Standort“ nutzt und es erlaubst, deinen Standort sehen. Damit ein Widget dir auch bei geschlossener App folgt, kannst du in den Android-Einstellungen bei Nimbus den Standort auf „Immer zulassen“ stellen – das ist freiwillig, ohne zeigt das Widget den Ort, an dem du Nimbus zuletzt geöffnet hast. Auf Fotos, Kontakte, Nachrichten, Anrufe oder Dateien hat die App keinen Zugriff.</li>`
     : `<li><b>Geschützt im Browser:</b> Die App läuft im abgeschirmten Bereich deines Browsers. Sie kann nicht auf Fotos, Kontakte, Nachrichten oder andere Apps zugreifen und installiert nichts im Hintergrund.</li>
       <li><b>Herkunft:</b> Die App liegt bei GitHub und wird verschlüsselt (https) geladen. Updates kommen nur von dort. Wie bei jeder Webseite sieht GitHub, dass sie aufgerufen wurde.</li>`;
   return `

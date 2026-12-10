@@ -8,6 +8,7 @@ function lies(schluessel, standard) {
 }
 function schreibe(schluessel, wert) {
   try { localStorage.setItem(schluessel, JSON.stringify(wert)); } catch { /* Speicher voll: ignorieren */ }
+  if (schluessel === 'favoriten' || schluessel === 'einheiten') listenAnWidget();
 }
 
 export const ortKey = o => `${o.lat.toFixed(2)},${o.lon.toFixed(2)}`;
@@ -73,7 +74,23 @@ export const radarAnbieter = () => (lies('radarAnbieter', '') === 'rainviewer' ?
 export const setzeRadarAnbieter = a => schreibe('radarAnbieter', a);
 
 export const aktuellerOrt = () => lies('ort', null);
-export const setzeAktuellenOrt = o => schreibe('ort', o);
+export const setzeAktuellenOrt = o => { schreibe('ort', o); anWidget(o); };
+
+// Nur Nimbus: „Mein Standort“ an das Startbildschirm-Widget weitergeben (es zeigt immer den Standort).
+export function anWidget(o) {
+  const cap = window.Capacitor;
+  if (!o || !o.folgt || !cap || !cap.nativePromise) return;
+  cap.nativePromise('NimbusWidget', 'standort', { lat: o.lat, lon: o.lon, name: o.name }).catch(() => {});
+}
+
+// Nur Nimbus: Favoriten (für die Ortswahl im Widget) und Einheiten an die Widgets weitergeben.
+function listenAnWidget() {
+  const cap = window.Capacitor;
+  if (!cap || !cap.nativePromise) return;
+  const favs = favoriten().map(f => { const k = landKuerzel(f); return { name: k ? `${f.name} ${k}` : f.name, lat: f.lat, lon: f.lon }; });
+  cap.nativePromise('NimbusWidget', 'listen', { favoriten: favs, temp: einheit('temp'), wind: einheit('wind') }).catch(() => {});
+}
+setTimeout(listenAnWidget, 0); // einmal beim Start (nach dem Laden aller Funktionen)
 
 // Favoriten, für die auch dann gewarnt wird, wenn ein anderer Ort gezeigt wird (⚠️ in der Ortsliste)
 export const warnOrte = () => { const keys = lies('warnorte', []); return favoriten().filter(f => keys.includes(ortKey(f))); };
