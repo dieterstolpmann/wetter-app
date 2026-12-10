@@ -1,6 +1,6 @@
 // Zusätzliche Karten: Regen in den nächsten Stunden, Schnee, Luft & Pollen, Modellvergleich.
 // Jede Karte prüft selbst, ob sie laut Einstellungen (⚙️) angezeigt werden soll, und liefert sonst ''.
-import { esc, wochentag } from './ui.js';
+import { esc, wochentag, infoKnopf } from './ui.js';
 import { einstellung, frostPuffer } from './store.js';
 import { grad, tempSpanne } from './einheiten.js';
 
@@ -11,6 +11,7 @@ const zahl = x => r(x).toLocaleString('de-DE');
 // ---------- Regen in den nächsten Stunden (15-Minuten-Werte) ----------
 const nass = mm => ok(mm) && mm >= 0.05;
 const staerke = mm => (mm >= 1.5 ? 'stark' : mm >= 0.5 ? 'mäßig' : 'leicht'); // mm je 15 Minuten
+const istSchnee = c => (c >= 71 && c <= 77) || c === 85 || c === 86; // WMO-Codes für Schneefall und Schneeschauer
 
 export function renderRegenNah(d) {
   const m = d.minutely_15;
@@ -22,8 +23,18 @@ export function renderRegenNah(d) {
   const werte = m.precipitation.slice(start).map(x => (ok(x) ? x : 0));
   if (werte.length < 3) return '';
 
-  const wort = ok(d.current.temperature_2m) && d.current.temperature_2m <= 1 ? 'Schnee' : 'Regen';
   const erster = werte.findIndex(nass);
+  // Regen oder Schnee: wie der Wetterdienst es meldet (jetzt: wie die Kachel darunter, später: Code der jeweiligen Stunde).
+  // Nur wenn dort kein Niederschlag gemeldet ist, entscheidet die Temperatur.
+  const codeBei = i => {
+    if (i === 0 && ok(d.current.weather_code) && d.current.weather_code >= 51) return d.current.weather_code;
+    const k = d.hourly?.time ? d.hourly.time.indexOf(m.time[start + i].slice(0, 13) + ':00') : -1;
+    const c = k >= 0 && d.hourly.weather_code ? d.hourly.weather_code[k] : null;
+    return ok(c) && c >= 51 ? c : null;
+  };
+  const code = erster >= 0 ? codeBei(erster) : null;
+  const wort = code !== null ? (istSchnee(code) ? 'Schnee' : 'Regen')
+    : ok(d.current.temperature_2m) && d.current.temperature_2m <= 1 ? 'Schnee' : 'Regen';
   let text, ic;
   if (erster === 0) {
     const ende = werte.findIndex((x, i) => i > 0 && !nass(x));
@@ -50,7 +61,12 @@ export function renderRegenNah(d) {
     balken = `<div class="rn-balken" style="grid-template-columns:repeat(${werte.length},1fr);height:${hoehe}rem" aria-hidden="true">${saeulen}</div><div class="rn-namen" ${spalten} aria-hidden="true">${namen}</div>`;
   }
   return `
-  <section class="karte regennah" aria-label="Regen in den nächsten Stunden">
+  <section class="karte regennah mit-info" aria-label="Regen in den nächsten Stunden">
+    ${infoKnopf('infoRegenNah', 'Regen in den nächsten Stunden', `
+      <p>Vorhersage für die nächsten Stunden in 15-Minuten-Schritten. Jeder Balken steht für eine Viertelstunde: je höher, desto stärker.</p>
+      <p><b>Leicht</b> heißt weniger als 0,5 mm in 15 Minuten, <b>mäßig</b> bis 1,5 mm, <b>stark</b> mehr. Ob „Regen“ oder „Schnee“ dasteht, richtet sich nach der Meldung des Wetterdienstes, wie in der Kachel darunter.</p>
+      <p>Einzelne Schauer lassen sich kaum auf die Minute genau vorhersagen. Was gerade wirklich fällt, zeigt das Radar in der Leiste unten.</p>
+      <p>Ist es trocken, steht hier nur eine schmale Zeile. Ein- und ausschalten im Menü unter „Regen in den nächsten Stunden“.</p>`)}
     <div class="rn-text"><span class="ic">${ic}</span><b>${esc(text)}</b></div>
     ${balken}
   </section>`;
@@ -84,8 +100,12 @@ export function renderSchnee(d) {
   return `
   <section class="karte mit-info" aria-label="Schnee">
     <h2>Schnee und Frost</h2>
-    ${ok(grenze) ? `<button class="info-knopf" popovertarget="infoSchnee" aria-label="Erklärung zur Nullgradgrenze">i</button>
-    <div id="infoSchnee" class="info-popup" popover>Nullgradgrenze: Oberhalb dieser Höhe liegt die Lufttemperatur unter 0 °C. In klaren Nächten kann es am Boden trotzdem frieren.</div>` : ''}
+    ${infoKnopf('infoSchnee', 'Schnee und Frost', `
+      <p>Diese Kachel erscheint nur, wenn Schnee fällt oder liegt oder der Frost nahe am Ort ist.</p>
+      <p><b>Neuschnee:</b> erwartete Schneemenge der nächsten 7 Tage, Tag für Tag.</p>
+      <p><b>Schneehöhe:</b> wie viel Schnee jetzt liegt. Das ist ein berechneter Wert, kein gemessener. Vor Ort kann es anders aussehen.</p>
+      <p><b>Nullgradgrenze:</b> Oberhalb dieser Höhe liegt die Lufttemperatur unter 0 °C. In klaren Nächten kann es am Boden trotzdem frieren.</p>
+      <p>Wie nah die Nullgradgrenze am Ort sein muss, damit die Kachel erscheint, stellst du im Menü ein. „Auto“ richtet sich nach den Bergen ringsum.</p>`)}
     <dl class="werte">${kacheln.map(([ic, n, w, breit]) => `<div${breit ? ' class="breit"' : ''}><dt>${ic} ${n}</dt><dd>${esc(w)}</dd></div>`).join('')}</dl>
   </section>`;
 }
@@ -132,7 +152,13 @@ export function renderLuft(d) {
   }
   if (!teile) return '';
   return `
-  <section class="karte" aria-label="Luft und Pollen">
+  <section class="karte mit-info" aria-label="Luft und Pollen">
+    ${infoKnopf('infoLuft', zeigeLuft && zeigePollen ? 'Luft und Pollen' : zeigeLuft ? 'Luft' : 'Pollen', `
+      ${zeigeLuft ? `<p><b>Luftqualität</b> nach dem Europäischen Luftqualitätsindex: bis 20 sehr gut, bis 40 gut, bis 60 mäßig, bis 80 schlecht, bis 100 sehr schlecht, darüber extrem schlecht. Maßgeblich ist der schlechteste Einzelwert.</p>
+      <p><b>Feinstaub PM2,5 und PM10:</b> winzige Teilchen, kleiner als 2,5 bzw. 10 tausendstel Millimeter, etwa aus Verkehr, Heizungen und Holzöfen. <b>Ozon:</b> entsteht bei Sonne und Wärme, im Sommer nachmittags am höchsten. <b>Stickstoffdioxid:</b> vor allem aus Autoabgasen.</p>
+      <p>Die Werte sind in Mikrogramm je Kubikmeter Luft angegeben. Sie sind berechnet, nicht vor Ort gemessen.</p>` : ''}
+      ${zeigePollen ? `<p><b>Pollen:</b> höchster Wert der nächsten 24 Stunden für Birke, Gräser, Erle, Beifuß und Ambrosia. Gezeigt werden nur Pflanzen, die gerade blühen. Grobe Einstufung nach Pollenkörnern je Kubikmeter Luft: gering unter 10, mäßig bis 50, hoch bis 200, sehr hoch darüber. Pollendaten gibt es nur für Europa.</p>` : ''}
+      <p>Luft und Pollen lassen sich im Menü einzeln ein- und ausschalten.</p>`)}
     <h2>${zeigeLuft && zeigePollen ? 'Luft und Pollen' : zeigeLuft ? 'Luft' : 'Pollen'}</h2>
     ${teile}
   </section>`;
@@ -161,8 +187,12 @@ export function renderModelle(d, i) {
   }
   const mm = x => (ok(x) ? `${x >= 10 ? r(x) : x.toFixed(1).replace('.', ',')} mm` : '–');
   return `
-  <section class="karte" aria-label="Modellvergleich">
+  <section class="karte mit-info" aria-label="Modellvergleich">
     <h2>Modellvergleich</h2>
+    ${infoKnopf('infoModelle', 'Modellvergleich', `
+      <p>Drei große Wettermodelle berechnen das Wetter unabhängig voneinander: ICON vom Deutschen Wetterdienst, ECMWF vom Europäischen Zentrum für Wettervorhersage und GFS vom amerikanischen Wetterdienst.</p>
+      <p>Liegen ihre Werte nah beieinander, ist die Vorhersage recht sicher. Weichen sie stark voneinander ab, kann es auch ganz anders kommen.</p>
+      <p>Die übrigen Werte der App stammen aus einer automatischen Auswahl des besten Modells für den Ort.</p>`)}
     <div class="modelle">
       <span></span><small>Tief</small><small>Hoch</small><small>Regen</small>
       ${zeilen.map(z => `<b>${esc(z.name)}</b><span>${grad(z.tmin)}</span><span>${grad(z.tmax)}</span><span class="rr">${mm(z.rr)}</span>`).join('')}

@@ -31,7 +31,7 @@ function initInstallHinweis() {
   $('installSeite').hidden = false;
 }
 
-const schonApp = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const schonApp = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || !!window.Capacitor; // Capacitor = Android-App Nimbus
 
 function installBlock() {
   if (schonApp()) return '<p class="ok">✅ Du nutzt gerade die installierte App. Alles in Ordnung.</p>';
@@ -51,6 +51,28 @@ function installBlock() {
       <li>Unten auf das <b>Teilen-Symbol</b> tippen (Quadrat mit Pfeil nach oben).</li>
       <li><b>„Zum Home-Bildschirm“</b> wählen und mit <b>„Hinzufügen“</b> bestätigen.</li>
     </ol>`;
+}
+
+// Sicherheit: in Cirrus (Web-App) und Nimbus (Android-App) teils verschieden
+function sicherheitBlock() {
+  const nimbus = !!window.Capacitor;
+  const eigen = nimbus
+    ? `<li><b>Herkunft:</b> Nimbus kommt nicht aus dem Play Store, sondern von der Download-Seite der App bei GitHub. Android fragt deshalb einmal, ob der Browser „unbekannte Apps“ installieren darf. Diese Erlaubnis kannst du nach der Installation in den Handy-Einstellungen wieder ausschalten.</li>
+      <li><b>Echtheit:</b> Jede Version ist mit dem Schlüssel des Entwicklers signiert. Android nimmt ein Update nur an, wenn es mit demselben Schlüssel signiert ist. Eine fremde oder veränderte Fassung lässt sich also nicht über Nimbus installieren.</li>
+      <li><b>Berechtigungen:</b> Nimbus darf nur ins Internet und, wenn du „Mein Standort“ nutzt und es erlaubst, deinen Standort sehen. Auf Fotos, Kontakte, Nachrichten, Anrufe oder Dateien hat die App keinen Zugriff.</li>`
+    : `<li><b>Geschützt im Browser:</b> Die App läuft im abgeschirmten Bereich deines Browsers. Sie kann nicht auf Fotos, Kontakte, Nachrichten oder andere Apps zugreifen und installiert nichts im Hintergrund.</li>
+      <li><b>Herkunft:</b> Die App liegt bei GitHub und wird verschlüsselt (https) geladen. Updates kommen nur von dort. Wie bei jeder Webseite sieht GitHub, dass sie aufgerufen wurde.</li>`;
+  return `
+    <h3>Sicherheit und Datenschutz</h3>
+    <ul>
+      <li><b>Kein Konto:</b> keine Anmeldung, keine Werbung, keine Cookies, kein Tracking.</li>
+      <li><b>Deine Daten bleiben bei dir:</b> Favoriten und Einstellungen werden nur auf diesem Gerät gespeichert. Niemand sonst sieht sie, auch der Entwickler nicht. Beim „Einstellungen übertragen“ landen sie nur dort, wo du den Code selbst einfügst.</li>
+      <li><b>Standort:</b> Die App fragt ihn nur, wenn du „Mein Standort“ (Fadenkreuz) nutzt. Die Freigabe kannst du jederzeit in den Einstellungen des Handys zurücknehmen.</li>
+      <li><b>Wetterdaten:</b> Die App fragt direkt bei bekannten Diensten nach: Open-Meteo, Deutscher Wetterdienst (über Bright Sky), RainViewer und OpenStreetMap für Karte und Ortsnamen. Diese Dienste sehen wie bei jeder Webseite deine Internetadresse und den abgefragten Ort, aber keinen Namen.</li>
+      ${eigen}
+      <li><b>Offen einsehbar:</b> ${nimbus ? 'Der Programmcode der Wetteranzeige ist öffentlich, er ist derselbe wie in der Web-App Cirrus.' : 'Der Programmcode ist öffentlich.'} Jeder kann nachprüfen, was die App tut.</li>
+    </ul>
+    <p>Bei Unwetter zählen immer die amtlichen Warnungen, zum Beispiel des Deutschen Wetterdienstes. Die App ist nur eine Hilfe.</p>`;
 }
 
 function inhalt() {
@@ -75,11 +97,16 @@ function inhalt() {
       <li><b>Leiste unten</b>: Wetter, Diagramme, Radar und Menü.</li>
       <li><b>Diagramme</b>: Wert und Zeitschritt wählen, seitlich wischen, antippen zeigt die genauen Zahlen.</li>
       <li><b>Menü</b>: Einheiten wählen und Anzeigen ein- und ausschalten (gilt nur auf diesem Gerät).</li>
+      <li><b>Einstellungen übertragen</b> (im Menü): Favoriten und Einstellungen als Code kopieren und in der anderen App (Cirrus oder Nimbus) oder auf einem anderen Gerät einfügen. Mit „Rückgängig“ kommt der alte Stand zurück.</li>
+      <li><b>Einstellungen zurücksetzen</b> (im Menü): alle Schalter und Einheiten wie beim ersten Start. Favoriten bleiben. Auch das lässt sich rückgängig machen.</li>
       <li><b>Tag antippen</b>: Details stündlich und 3-stündlich, nach links/rechts wischen für den nächsten Tag.</li>
       <li><b>Kachel oben in der Tagesansicht</b>: zeigt den ganzen Tag von 0 bis 24 Uhr, nicht einen Zeitpunkt. Die große Zahl ist die höchste Temperatur des Tages, die kleine die tiefste desselben Kalendertags (meist Nacht oder früher Morgen, nicht die kommende Nacht). Symbol, Text und Hintergrund zeigen den bedeutsamsten Wetterzustand des Tages laut Wetterdienst: Gab es zwischendurch Regen oder ein Gewitter, steht das dort, auch wenn sonst die Sonne schien. Rechts: höchste Regenwahrscheinlichkeit, Niederschlagsmenge, stärkster Wind und Sonnenscheindauer. Wann genau es regnet, zeigen „Verlauf“ und „Tagesabschnitte“ darunter.</li>
     </ul>
+    ${sicherheitBlock()}
     <h3>Updates</h3>
-    <p>Die App aktualisiert sich selbst, sobald du Internet hast. Die Versionsnummer steht ganz unten und im Menü. Ohne Netz zeigt die App die zuletzt geladenen Daten mit einem Hinweis.</p>
+    <p>${window.Capacitor
+      ? 'Neue Versionen von Nimbus gibt es auf der Download-Seite (https://dieterstolpmann.github.io/nimbus-app/). Die neue Version einfach darüber installieren, Favoriten und Einstellungen bleiben erhalten.'
+      : 'Die App aktualisiert sich selbst, sobald du Internet hast.'} Die Versionsnummer steht ganz unten und im Menü. Ohne Netz zeigt die App die zuletzt geladenen Daten mit einem Hinweis.</p>
     <p class="hinweis">Version ${self.APP_VERSION || '?'}</p>`;
 }
 

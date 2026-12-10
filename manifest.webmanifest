@@ -1,6 +1,6 @@
 {
-  "name": "Wetter",
-  "short_name": "Wetter",
+  "name": "Cirrus",
+  "short_name": "Cirrus",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

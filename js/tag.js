@@ -1,7 +1,7 @@
 // Detailseite eines Tages: Überblick, stündlich, 3-stündlich. Reine Darstellung (liefert HTML).
 // Alle Daten werden vorsichtig gelesen: Fehlt etwas (z. B. in älteren gespeicherten Daten), erscheint "–".
 import { beschreibung, windrichtung } from './codes.js';
-import { esc } from './ui.js';
+import { esc, infoKnopf } from './ui.js';
 import { himmelArt, himmelBild } from './himmel.js';
 import { renderModelle } from './extras.js';
 import { grad, wind as tempo, windZahl } from './einheiten.js';
@@ -143,8 +143,13 @@ function ueberblick(d, i) {
     ['☀️', sonneText, 'Sonne'],
   ];
   return `
-    <section class="karte tagkopf-karte himmel ${himmelArt(t.weather_code[i])}">
+    <section class="karte tagkopf-karte mit-info himmel ${himmelArt(t.weather_code[i])}">
       ${himmelBild(t.weather_code[i], 1)}
+      ${infoKnopf('infoTagkopf', 'Der ganze Tag', `
+        <p>Diese Kachel zeigt den ganzen Tag von 0 bis 24 Uhr, nicht einen Zeitpunkt.</p>
+        <p>Die große Zahl ist die höchste Temperatur des Tages, die kleine die tiefste desselben Kalendertags (meist Nacht oder früher Morgen, nicht die kommende Nacht).</p>
+        <p>Symbol, Text und Hintergrund zeigen das bedeutsamste Wetter des Tages: Gab es zwischendurch Regen oder ein Gewitter, steht das hier, auch wenn sonst die Sonne schien.</p>
+        <p>Rechts: höchste Regenwahrscheinlichkeit, Niederschlagsmenge, stärkster Wind und Sonnenscheindauer. Wann genau es regnet, zeigen „Verlauf“ und „Tagesabschnitte“ darunter.</p>`)}
       <div class="oben">
         <div class="jetzt">
           <div class="gross"><span class="ic">${b.icon}</span>
@@ -154,9 +159,19 @@ function ueberblick(d, i) {
         <dl class="neben">${rechts.map(([ic, wert, name]) => `<div><dt>${ic}</dt><dd>${esc(wert)}<small>${name}</small></dd></div>`).join('')}</dl>
       </div>
     </section>
-    ${s >= 0 ? `<section class="karte"><h2>Verlauf</h2>${diagramm(d, i, s)}<p class="hinweis legende">Linie: Temperatur · Balken: Niederschlag${i === 0 ? ' · gestrichelt: jetzt' : ''}</p></section>
-    <section class="karte"><h2>Tagesabschnitte</h2><div class="abschnitte">${abschnitte}</div></section>` : ''}
-    <section class="karte"><h2>Werte des Tages</h2>
+    ${s >= 0 ? `<section class="karte mit-info"><h2>Verlauf</h2>${infoKnopf('infoVerlauf', 'Verlauf', `
+      <p>Temperatur (Linie) und Niederschlag (Balken) über den Tag von 0 bis 24 Uhr.${i === 0 ? ' Die gestrichelte Linie zeigt die aktuelle Uhrzeit.' : ''}</p>
+      <p>Weitere Werte und längere Zeiträume findest du unter „Diagramme“ in der Leiste unten.</p>`)}${diagramm(d, i, s)}<p class="hinweis legende">Linie: Temperatur · Balken: Niederschlag${i === 0 ? ' · gestrichelt: jetzt' : ''}</p></section>
+    <section class="karte mit-info"><h2>Tagesabschnitte</h2>${infoKnopf('infoAbschnitte', 'Tagesabschnitte', `
+      <p>Der Tag in vier Teilen: Nacht (0 bis 6 Uhr), Morgen (6 bis 12 Uhr), Nachmittag (12 bis 18 Uhr) und Abend (18 bis 24 Uhr).</p>
+      <p>Je Abschnitt: das bedeutsamste Wetter, die durchschnittliche Temperatur und die höchste Regenwahrscheinlichkeit (erst ab 10 %).</p>`)}<div class="abschnitte">${abschnitte}</div></section>` : ''}
+    <section class="karte mit-info"><h2>Werte des Tages</h2>${infoKnopf('infoWerte', 'Werte des Tages', `
+      <p>Alle Werte gelten für den ganzen Tag von 0 bis 24 Uhr.</p>
+      <p><b>Regenwahrscheinlichkeit:</b> die höchste des Tages. <b>Niederschlag:</b> die Menge für den ganzen Tag, dahinter, in wie vielen Stunden es regnet.</p>
+      <p><b>Wind und Böen:</b> die stärksten Werte des Tages, der Wind mit der Richtung, aus der er meistens kommt.</p>
+      <p><b>UV-Index:</b> der Höchstwert, meist um die Mittagszeit. Ab 3 Sonnenschutz, ab 6 hoch, ab 8 sehr hoch.</p>
+      <p><b>Ø</b> heißt Durchschnitt über den Tag: Bewölkung, Luftfeuchte und Luftdruck (über 1013 hPa eher Hochdruck und ruhiges Wetter, darunter eher Tiefdruck).</p>
+      <p><b>Gefühlt:</b> wie warm oder kalt es sich mit Wind, Luftfeuchte und Sonne anfühlt.</p>`)}
       <dl class="werte">${werte.map(([ic, name, w]) => `<div><dt>${ic} ${name}</dt><dd>${esc(w)}</dd></div>`).join('')}</dl>
     </section>
     ${renderModelle(d, i)}`;

@@ -295,6 +295,13 @@ a.zeile { color: inherit; text-decoration: none; }
 .werte .breit { grid-column: 1 / -1; }
 .mit-info { position: relative; }
 .info-knopf { position: absolute; top: .7rem; right: .8rem; width: 1.5rem; height: 1.5rem; padding: 0; border-radius: 50%; border: 1px solid var(--text2); color: var(--text2); font: italic 600 .9rem/1 Georgia, serif; }
+.mit-info > h2 { padding-right: 2rem; }
+.mit-info.regennah .rn-text { padding-right: 2rem; }
+.aktuell .info-knopf, .tagkopf-karte .info-knopf { top: .45rem; right: .45rem; z-index: 1; color: #fff; border-color: rgba(255, 255, 255, .85); background: rgba(0, 0, 0, .25); }
+.titel-mit-info { display: flex; align-items: center; gap: .5rem; }
+.titel-mit-info .info-knopf { position: static; flex: none; }
+.info-titel { display: block; margin-bottom: .3rem; font-size: 1rem; }
+.info-popup { max-height: 80vh; overflow: auto; text-align: left; font-weight: 400; }
 .info-popup { max-width: min(20rem, 85vw); padding: .9rem 1rem; border: 1px solid var(--linie); border-radius: .9rem; background: #123d73; color: #fff; font-size: .9rem; line-height: 1.4; }
 .info-popup::backdrop { background: rgba(0, 0, 0, .4); }
 .werte.klein { margin-top: .6rem; }
@@ -316,6 +323,15 @@ a.zeile { color: inherit; text-decoration: none; }
 
 /* Einstellungen */
 .einst-titel { flex: 1; align-self: center; font-size: 1.2rem; padding-left: .3rem; }
+.uebertragen summary { list-style: none; cursor: pointer; }
+.uebertragen summary::-webkit-details-marker { display: none; }
+.uebertragen[open] summary { border-bottom: 0; }
+.ue-inhalt { padding: 0 .5rem .8rem; border-bottom: 1px solid var(--linie); }
+.ue-knoepfe { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0; }
+.knopf.zweit { background: transparent; color: var(--text); border: 1px solid var(--text2); }
+.ue-feld { display: block; width: 100%; box-sizing: border-box; min-height: 4.5rem; margin: .4rem 0; padding: .5rem; border: 1px solid var(--linie); border-radius: .6rem; background: rgba(0, 0, 0, .2); color: var(--text); font-family: inherit; font-size: .8rem; line-height: 1.3; overflow-wrap: anywhere; resize: vertical; }
+.ue-feld[hidden] { display: none; }
+.ue-feld::placeholder { color: var(--text2); }
 .einst-zeile { display: flex; align-items: center; gap: .8rem; padding: .8rem .5rem; border-bottom: 1px solid var(--linie); cursor: pointer; }
 .einst-zeile > span { flex: 1; min-width: 0; }
 .einst-zeile b, .einst-zeile small { display: block; }

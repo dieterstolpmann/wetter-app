@@ -1,5 +1,6 @@
 // Menü: Einheiten wählen, Anzeigen ein- und ausschalten. Die Liste der Schalter steht in store.js (EINSTELLUNGEN).
-import { EINSTELLUNGEN, einstellung, setzeEinstellung, einheit, setzeEinheit, FROST_PUFFER, frostPuffer, setzeFrostPuffer } from './store.js';
+import { EINSTELLUNGEN, einstellung, setzeEinstellung, einheit, setzeEinheit, FROST_PUFFER, frostPuffer, setzeFrostPuffer,
+  uebertragCode, leseUebertragCode, uebernimm, zuruecksetzen, sicherungArt, stelleSicherungWiederHer } from './store.js';
 import { esc } from './ui.js';
 import { initNeu, zeigeNeu } from './neu.js';
 
@@ -38,7 +39,99 @@ async function ladeNimbus() {
   } catch { /* offline: Link zur Download-Seite bleibt */ }
 }
 
+// ---------- Einstellungen übertragen ----------
+const APPNAME = window.Capacitor ? 'Nimbus' : 'Cirrus';
+const uebertragBlock = () => `
+  <details class="uebertragen">
+    <summary class="zeile"><span>🔄</span><span><b>Einstellungen übertragen</b><small>Favoriten und Einstellungen zwischen Cirrus und Nimbus oder auf ein anderes Gerät mitnehmen</small></span></summary>
+    <div class="ue-inhalt">
+      <p class="hinweis">Übertragen werden Favoriten, Warn-Orte, Einheiten und alle Schalter. Nicht übertragen werden die Wetterdaten selbst und die Standort-Freigabe.</p>
+      <h3>1. Hier in ${APPNAME} mitnehmen</h3>
+      <div class="ue-knoepfe"><button id="btnUeKopieren" class="knopf">Code kopieren</button>${navigator.share ? '<button id="btnUeTeilen" class="knopf zweit">Teilen …</button>' : ''}</div>
+      <textarea id="ueCodeAus" class="ue-feld" readonly hidden aria-label="Code zum Mitnehmen"></textarea>
+      <p id="ueInfoAus" class="hinweis" role="status"></p>
+      <h3>2. In der anderen App übernehmen</h3>
+      <textarea id="ueCodeEin" class="ue-feld" placeholder="Code hier einfügen: lange ins Feld tippen, dann „Einfügen“" aria-label="Code einfügen"></textarea>
+      <div class="ue-knoepfe"><button id="btnUeUebernehmen" class="knopf">Übernehmen</button></div>
+      <p id="ueInfoEin" class="hinweis" role="status"></p>
+    </div>
+  </details>
+  <details class="uebertragen">
+    <summary class="zeile"><span>🧹</span><span><b>Einstellungen zurücksetzen</b><small>Alle Schalter und Einheiten wieder wie beim ersten Start</small></span></summary>
+    <div class="ue-inhalt">
+      <p class="hinweis">Setzt Einheiten, Anzeigen, Schnee-Kachel, Radar, die Zahl der Vorhersage-Tage und wie viele Orte oben in der Zeile stehen, zurück. Deine Favoriten, der gewählte Ort und die Warn-Orte bleiben erhalten. Danach kannst du es mit „Rückgängig“ wieder zurückholen.</p>
+      <div class="ue-knoepfe"><button id="btnReset" class="knopf">Zurücksetzen</button></div>
+      <p id="resetInfo" class="hinweis" role="status"></p>
+    </div>
+  </details>
+  ${sicherungArt() ? `<button id="btnUeRueck" class="zeile"><span>↩️</span><span><b>${sicherungArt() === 'zuruecksetzen' ? 'Zurücksetzen rückgängig machen' : 'Letzte Übernahme rückgängig machen'}</b><small>Holt den Stand von davor zurück</small></span></button>` : ''}`;
+
+async function kopiere(text) {
+  const feld = $('ueCodeAus');
+  feld.value = text;
+  feld.hidden = false;
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* z. B. in Nimbus nicht erlaubt */ }
+  feld.focus();
+  feld.select();
+  try { return document.execCommand('copy'); } catch { return false; }
+}
+
+let ueGeprueft = null; // Daten aus dem eingefügten Code, nach dem ersten Tippen auf „Übernehmen“
+let resetGefragt = false; // erstes Tippen auf „Zurücksetzen“ fragt nur nach
+
+async function uebertragKlick(e) {
+  if (e.target.closest('#btnUeKopieren')) {
+    const ok = await kopiere(uebertragCode());
+    $('ueInfoAus').textContent = ok
+      ? `Kopiert. Jetzt die andere App öffnen (${APPNAME === 'Cirrus' ? 'Nimbus' : 'Cirrus'} oder dieselbe App auf einem anderen Gerät), dort im Menü „Einstellungen übertragen“ wählen, den Code unter 2. einfügen und übernehmen.`
+      : 'Kopieren hat nicht geklappt. Bitte den Code oben lange antippen, „Alles auswählen“ und „Kopieren“ wählen.';
+    return true;
+  }
+  if (e.target.closest('#btnUeTeilen')) {
+    try { await navigator.share({ title: 'Wetter-Einstellungen', text: uebertragCode() }); } catch { /* abgebrochen */ }
+    return true;
+  }
+  if (e.target.closest('#btnUeUebernehmen')) {
+    const info = $('ueInfoEin'), knopf = $('btnUeUebernehmen');
+    if (ueGeprueft) {
+      uebernimm(ueGeprueft);
+      ueGeprueft = null;
+      location.reload();
+      return true;
+    }
+    const daten = leseUebertragCode($('ueCodeEin').value);
+    if (!daten) {
+      info.textContent = 'Das ist kein gültiger Code. Bitte den ganzen Code einfügen, er beginnt mit „WETTER1:“.';
+      return true;
+    }
+    const n = Array.isArray(daten.favoriten) ? daten.favoriten.length : 0;
+    ueGeprueft = daten;
+    info.textContent = `Code gefunden: ${n === 1 ? '1 Favorit' : n + ' Favoriten'} und Einstellungen. Das ersetzt die Favoriten und Einstellungen auf diesem Gerät. Zum Bestätigen auf „Ja, ersetzen“ tippen.`;
+    knopf.textContent = 'Ja, ersetzen';
+    return true;
+  }
+  if (e.target.closest('#btnReset')) {
+    if (resetGefragt) {
+      zuruecksetzen();
+      location.reload();
+      return true;
+    }
+    resetGefragt = true;
+    $('resetInfo').textContent = 'Wirklich alle Einstellungen zurücksetzen? Zum Bestätigen auf „Ja, zurücksetzen“ tippen.';
+    $('btnReset').textContent = 'Ja, zurücksetzen';
+    return true;
+  }
+  if (e.target.closest('#btnUeRueck')) {
+    stelleSicherungWiederHer();
+    location.reload();
+    return true;
+  }
+  return false;
+}
+
 function oeffne() {
+  ueGeprueft = null;
+  resetGefragt = false;
   $('einstListe').innerHTML = einheitenBlock() + '<h3>Anzeigen</h3>' + EINSTELLUNGEN.map(e => `
     <label class="einst-zeile">
       <span><b>${esc(e.label)}</b><small>${esc(e.hinweis)}</small></span>
@@ -46,7 +139,9 @@ function oeffne() {
     </label>`).join('')
     + `<div class="einheit mit-text"><span><b>Schnee-Kachel ab</b><small>Nullgradgrenze höchstens so viele Meter über dem Ort. „Auto“ rechnet es aus den Bergen rund um den Ort aus (Flachland wenig, Tal mit Bergen mehr).</small></span>
       <div class="reiter">${FROST_PUFFER.map(n => `<button data-puffer="${n}"${frostPuffer() === n ? ' class="an"' : ''}>${n === 'auto' ? 'Auto' : n + ' m'}</button>`).join('')}</div></div>`
-    + `<p class="hinweis">Die Einstellungen gelten nur auf diesem Gerät.</p><p class="hinweis">Version ${esc(self.APP_VERSION || '?')}</p>`
+    + `<p class="hinweis">Die Einstellungen gelten nur auf diesem Gerät. Mitnehmen kannst du sie mit „Einstellungen übertragen“.</p>`
+    + uebertragBlock()
+    + `<p class="hinweis">Version ${esc(self.APP_VERSION || '?')}</p>`
     + '<button id="btnNeu" class="zeile"><span>✨</span><span><b>Neu in der App</b></span></button>'
     + '<button id="btnQuellen" class="zeile"><span>📚</span><span><b>Verwendete Quellen</b></span></button>'
     + '<button id="btnUeber" class="zeile"><span>ℹ️</span><span><b>Über diese App</b></span></button>'
@@ -62,7 +157,8 @@ export function initEinstellungen(beiAenderung) {
   $('btnQuellenFuss').addEventListener('click', () => { $('quellen').hidden = false; });
   $('btnQuellenZu').addEventListener('click', () => { $('quellen').hidden = true; });
   $('btnUeberZu').addEventListener('click', () => { $('ueber').hidden = true; });
-  $('einstListe').addEventListener('click', e => {
+  $('einstListe').addEventListener('click', async e => {
+    if (await uebertragKlick(e)) return;
     if (e.target.closest('#btnNeu')) { zeigeNeu(); return; }
     if (e.target.closest('#btnQuellen')) { $('quellen').hidden = false; return; }
     if (e.target.closest('#btnUeber')) { $('ueber').hidden = false; return; }
@@ -73,6 +169,12 @@ export function initEinstellungen(beiAenderung) {
     setzeEinheit(k.dataset.art, k.dataset.wert);
     oeffne();
     beiAenderung();
+  });
+  $('einstListe').addEventListener('input', e => {
+    if (e.target.id !== 'ueCodeEin' || !ueGeprueft) return;
+    ueGeprueft = null; // neuer Code: wieder erst prüfen
+    $('btnUeUebernehmen').textContent = 'Übernehmen';
+    $('ueInfoEin').textContent = '';
   });
   $('einstListe').addEventListener('change', e => {
     const key = e.target.dataset.key;

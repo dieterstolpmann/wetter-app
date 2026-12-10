@@ -103,3 +103,60 @@ export function cacheSchreiben(o, daten) {
   const behalten = Object.entries(alle).sort((a, b) => b[1].zeit - a[1].zeit).slice(0, 10);
   schreibe('cache', Object.fromEntries(behalten));
 }
+
+// ---------- Einstellungen übertragen (zwischen Cirrus, Nimbus und anderen Geräten) ----------
+// Übertragen werden nur Orte und Einstellungen, nicht der Wetter-Zwischenspeicher und nicht die Standort-Freigabe.
+const UEBERTRAGBAR = ['favoriten', 'ort', 'warnorte', 'chips', 'einheiten', 'einst', 'frostPuffer', 'radarAnbieter', 'radarSchritt', 'tage'];
+const KENNUNG = 'WETTER1:';
+const zuB64 = text => btoa(String.fromCharCode(...new TextEncoder().encode(text)));
+const ausB64 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0)));
+
+function sammle() {
+  const daten = {};
+  for (const k of UEBERTRAGBAR) {
+    const v = localStorage.getItem(k);
+    if (v !== null) { try { daten[k] = JSON.parse(v); } catch { /* defekter Eintrag: weglassen */ } }
+  }
+  return daten;
+}
+
+export const uebertragCode = () => KENNUNG + zuB64(JSON.stringify({ v: 1, daten: sammle() }));
+
+// Liefert die Daten aus einem eingefügten Code oder null, wenn er nicht passt (Leerzeichen und Umbrüche aus Messengern werden ignoriert).
+export function leseUebertragCode(text) {
+  const roh = String(text || '').replace(/\s+/g, '');
+  const start = roh.indexOf(KENNUNG);
+  if (start < 0) return null;
+  try {
+    const paket = JSON.parse(ausB64(roh.slice(start + KENNUNG.length)));
+    if (!paket || paket.v !== 1 || typeof paket.daten !== 'object') return null;
+    return Object.fromEntries(Object.entries(paket.daten).filter(([k]) => UEBERTRAGBAR.includes(k)));
+  } catch { return null; }
+}
+
+// Vor dem Übernehmen oder Zurücksetzen wird der alte Stand gesichert, damit „Rückgängig“ ihn zurückholen kann.
+const sichere = art => schreibe('sicherung', { art, daten: sammle() });
+
+// Ersetzt Orte und Einstellungen dieses Geräts durch die aus dem Code.
+export function uebernimm(daten) {
+  sichere('uebernahme');
+  for (const k of UEBERTRAGBAR) localStorage.removeItem(k);
+  for (const [k, v] of Object.entries(daten)) schreibe(k, v);
+}
+
+// Setzt nur die Einstellungen auf Anfang zurück; Favoriten, gewählter Ort und Warn-Orte bleiben.
+const ORTE = ['favoriten', 'ort', 'warnorte'];
+export function zuruecksetzen() {
+  sichere('zuruecksetzen');
+  for (const k of UEBERTRAGBAR) if (!ORTE.includes(k)) localStorage.removeItem(k);
+}
+
+// 'uebernahme', 'zuruecksetzen' oder null
+export const sicherungArt = () => lies('sicherung', null)?.art || null;
+export function stelleSicherungWiederHer() {
+  const alt = lies('sicherung', null);
+  if (!alt || !alt.daten) return;
+  for (const k of UEBERTRAGBAR) localStorage.removeItem(k);
+  for (const [k, v] of Object.entries(alt.daten)) schreibe(k, v);
+  localStorage.removeItem('sicherung');
+}

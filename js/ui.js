@@ -17,6 +17,19 @@ export const wochentag = iso => new Intl.DateTimeFormat('de-DE', { weekday: 'sho
 const datum = iso => new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
   .format(new Date(iso.slice(0, 10) + 'T00:00:00Z'));
 
+// ---------- Info-Knopf: kleines „i“ oben rechts in einer Kachel, öffnet einen Hilfetext ----------
+export const infoKnopf = (id, titel, html) =>
+  `<button class="info-knopf" popovertarget="${id}" aria-label="Erklärung: ${titel}">i</button>
+    <div id="${id}" class="info-popup" popover><b class="info-titel">${titel}</b>${html}</div>`;
+
+const INFO_AKTUELL = `
+  <p>Das Wetter am gewählten Ort. Über der Temperatur steht, für welche Zeit die Werte gelten.</p>
+  <p><b>Stundenleiste:</b> Seitlich wischen zeigt oben das Wetter der Stunde, die links an der Markierung steht (bis 48 Stunden voraus).</p>
+  <p><b>Gefühlt:</b> wie warm oder kalt es sich mit Wind, Luftfeuchte und Sonne anfühlt. <b>↑ ↓</b>: höchste und tiefste Temperatur des Tages.</p>
+  <p><b>Rechts:</b> Regenrisiko und Regenmenge in dieser Stunde, der mittlere Wind mit der Richtung, aus der er kommt, und die stärksten Böen.</p>
+  <p><b>Unten:</b> Luftfeuchte, Luftdruck (über 1013 hPa eher Hochdruck und ruhiges Wetter, darunter eher Tiefdruck), UV-Index des Tages (ab 3 Sonnenschutz, ab 6 hoch) sowie Sonnenauf- und -untergang.</p>
+  <p>Der Hintergrund passt sich dem Wetter und der Tageszeit an.</p>`;
+
 // ---------- Aktuelles Wetter mit Stundenleiste (48 Stunden) ----------
 // Beim Wischen durch die Stunden zeigt der Himmel oben die Stunde, die links an der Markierung steht.
 let daten = null; // zuletzt gezeichnete Vorhersage
@@ -80,8 +93,9 @@ export function renderAktuell(d) {
   daten = d;
   const a = ansicht(d, ersteStunde(d));
   return `
-  <section class="karte aktuell ${a.klasse}" data-bild="${a.code}-${a.istTag}" aria-label="Aktuelles Wetter">
+  <section class="karte aktuell mit-info ${a.klasse}" data-bild="${a.code}-${a.istTag}" aria-label="Aktuelles Wetter">
     ${himmelBild(a.code, a.istTag)}
+    ${infoKnopf('infoAktuell', 'Aktuelles Wetter', INFO_AKTUELL)}
     <div class="oben">
       <div class="jetzt">${a.jetzt}</div>
       <dl class="neben">${a.neben}</dl>
@@ -167,13 +181,20 @@ export function renderTage(d) {
   <section class="karte" aria-label="Vorhersage">
     <div class="tage-kopf">
       <div class="kopfzeile">
-        <h2>Vorhersage</h2>
+        <div class="titel-mit-info"><h2>Vorhersage</h2>${infoKnopf('infoVorhersage', 'Vorhersage', infoVorhersage(mod))}</div>
         <div class="umschalter" role="group" aria-label="Anzahl Tage">${knopf(3)}${knopf(7)}${knopf(16)}</div>
       </div>
       <div class="tage-spalten" aria-hidden="true"><span>Tag</span><span>Wetter</span><span><b>Regen</b><small>% · mm</small></span><span class="r">Tief</span><span class="skala"><em>${grad(tiefste)}</em>Temperatur<em>${grad(hoechste)}</em></span><span>Hoch</span></div>
     </div>
     <div class="tage">${zeilen}</div>
-    <p class="hinweis">Tippe auf einen Tag für Details. Regen: oben die Wahrscheinlichkeit, unten die Menge. Die Balken liegen auf einer gemeinsamen Skala (Rand links und rechts in der Überschrift): weiter rechts ist wärmer.${mod ? ' Der hellere Balken dahinter zeigt, wie weit die Wettermodelle auseinanderliegen.' : ''}</p>
-    ${n > 7 ? '<p class="hinweis">Ab dem 8. Tag sind Vorhersagen deutlich unsicherer (blasser dargestellt), die letzten beiden Tage sind besonders vage.</p>' : ''}
   </section>`;
 }
+
+const infoVorhersage = mod => `
+  <p>Tippe auf einen Tag, dann siehst du ihn ausführlich: Überblick, stündlich und 3-stündlich.</p>
+  <p><b>Wetter:</b> das bedeutsamste Wetter des Tages. Gab es zwischendurch Regen oder ein Gewitter, steht das hier, auch wenn sonst die Sonne schien.</p>
+  <p><b>Regen:</b> oben die höchste Regenwahrscheinlichkeit des Tages (erst ab 10 %), unten die erwartete Menge für den ganzen Tag (ab 0,1 mm). 1 mm heißt: 1 Liter Wasser auf einem Quadratmeter.</p>
+  <p><b>Tief und Hoch:</b> tiefste und höchste Temperatur des Kalendertags (0 bis 24 Uhr). Das Tief liegt meist in der Nacht oder am frühen Morgen.</p>
+  <p><b>Balken:</b> Alle Tage liegen auf einer gemeinsamen Temperatur-Skala. Links und rechts in der Überschrift stehen der kälteste und der wärmste Wert der ganzen Liste. Weiter rechts heißt wärmer, ein langer Balken heißt: großer Unterschied zwischen Tag und Nacht.</p>
+  ${mod ? '<p><b>Heller Balken dahinter:</b> zeigt, wie weit drei große Wettermodelle auseinanderliegen. Ist er viel breiter als der Balken selbst, ist die Vorhersage für diesen Tag unsicher.</p>' : ''}
+  <p><b>3, 7 oder 16 Tage:</b> Ab dem 8. Tag werden Vorhersagen deutlich unsicherer und sind blasser dargestellt. Die letzten beiden Tage zeigen nur noch eine grobe Richtung.</p>`;
