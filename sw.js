@@ -4,7 +4,7 @@ importScripts('version.js'); // setzt self.APP_VERSION
 const CACHE = 'wetter-v' + self.APP_VERSION;
 const DATEIEN = [
   './', 'index.html', 'version.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
-  'css/style.css', 'js/app.js', 'js/api.js', 'js/store.js', 'js/ui.js', 'js/himmel.js', 'js/neu.js', 'js/codes.js', 'js/tag.js', 'js/tagseite.js', 'js/extras.js', 'js/einst.js', 'js/hilfe.js', 'js/radar.js', 'js/brightsky.js', 'js/einheiten.js', 'js/diagramme.js', 'js/warnungen.js', 'js/update.js', 'lib/leaflet.js', 'lib/leaflet.css',
+  'css/style.css', 'js/app.js', 'js/api.js', 'js/store.js', 'js/ui.js', 'js/himmel.js', 'js/mond.js', 'js/neu.js', 'js/codes.js', 'js/tag.js', 'js/tagseite.js', 'js/extras.js', 'js/einst.js', 'js/hilfe.js', 'js/radar.js', 'js/brightsky.js', 'js/einheiten.js', 'js/diagramme.js', 'js/warnungen.js', 'js/update.js', 'lib/leaflet.js', 'lib/leaflet.css',
 ];
 
 self.addEventListener('install', e => {
