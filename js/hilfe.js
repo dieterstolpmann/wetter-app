@@ -61,6 +61,7 @@ function vergleichBlock() {
     ['Updates', 'automatisch', 'Hinweis in der App, Installation mit einem Tipp bestätigen'],
     ['Standort', 'Erlaubnis über den Browser', 'Erlaubnis direkt für Nimbus'],
     ['Widgets', '–', 'fünf Größen für den Startbildschirm, je Widget Ort, Farbe und Transparenz einstellbar (lange auf den Startbildschirm drücken → Widgets → Nimbus)'],
+    ['App-Symbol', 'fest', 'vier Motive zur Wahl (Menü → App-Symbol)'],
   ];
   return `
     <h3>Cirrus und Nimbus</h3>

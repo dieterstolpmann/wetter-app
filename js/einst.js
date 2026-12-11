@@ -45,6 +45,29 @@ const updateZeile = istNimbus
   ? '<button id="btnUpdate" class="zeile"><span>⬆️</span><span><b>Nach Updates suchen</b><small id="updateInfo">Nimbus prüft das sonst einmal am Tag beim Start</small></span></button>'
   : '';
 
+// ---------- Nur in Nimbus: App-Symbol wählen ----------
+// Android kann das Symbol nicht direkt tauschen: Nimbus hat je Symbol einen eigenen Eingang (activity-alias),
+// von denen immer nur einer eingeschaltet ist (NimbusWidgetPlugin.symbol). Bilder: img/symbole (Scripts/nimbus_symbole.py).
+const SYMBOLE = [
+  ['MainActivity', 'orange_holz', 'Orange Holzschnitt'],
+  ['SymbolOrangePinsel', 'orange_pinsel', 'Orange Pinsel'],
+  ['SymbolBlauHolz', 'blau_holz', 'Blau Holzschnitt'],
+  ['SymbolBlauPinsel', 'blau_pinsel', 'Blau Pinsel'],
+];
+const symbolBlock = () => istNimbus ? `<h3>App-Symbol</h3>
+  <div class="symbole">${SYMBOLE.map(([n, bild, titel]) => `
+    <button data-symbol="${n}" aria-pressed="false"><img src="img/symbole/${bild}.png" alt=""><small>${titel}</small></button>`).join('')}</div>
+  <p class="hinweis" id="symbolInfo">Die Form (rund oder eckig) bestimmt dein Startbildschirm. Verschwindet das Symbol nach dem Wechsel vom Startbildschirm, zieh es einfach aus der App-Übersicht wieder hin. Widgets bleiben erhalten.</p>` : '';
+async function symbol(name) {
+  const cap = window.Capacitor;
+  if (!cap || !cap.nativePromise) return;
+  try {
+    const r = await cap.nativePromise('NimbusWidget', 'symbol', name ? { name } : {});
+    document.querySelectorAll('.symbole button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.symbol === r.name)));
+    if (name) $('symbolInfo').textContent = 'Symbol geändert. Bis es auf dem Startbildschirm erscheint, kann es ein paar Sekunden dauern. Verschwindet es dort, zieh es aus der App-Übersicht wieder hin.';
+  } catch { if (name) $('symbolInfo').textContent = 'Das hat nicht geklappt. Bitte Nimbus einmal neu starten und es nochmal versuchen.'; }
+}
+
 // ---------- Einstellungen übertragen ----------
 const APPNAME = window.Capacitor ? 'Nimbus' : 'Cirrus';
 const uebertragBlock = () => `
@@ -145,6 +168,7 @@ function oeffne() {
     </label>`).join('')
     + `<div class="einheit mit-text"><span><b>Schnee-Kachel ab</b><small>Nullgradgrenze höchstens so viele Meter über dem Ort. „Auto“ rechnet es aus den Bergen rund um den Ort aus (Flachland wenig, Tal mit Bergen mehr).</small></span>
       <div class="reiter">${FROST_PUFFER.map(n => `<button data-puffer="${n}"${frostPuffer() === n ? ' class="an"' : ''}>${n === 'auto' ? 'Auto' : n + ' m'}</button>`).join('')}</div></div>`
+    + symbolBlock()
     + `<p class="hinweis">Die Einstellungen gelten nur auf diesem Gerät. Mitnehmen kannst du sie mit „Einstellungen übertragen“.</p>`
     + uebertragBlock()
     + `<p class="hinweis">Version ${esc(eigeneVersion())}</p>`
@@ -155,6 +179,7 @@ function oeffne() {
     + nimbusZeile;
   $('einst').hidden = false;
   ladeNimbus();
+  symbol(); // aktuelles Symbol markieren
 }
 
 export function initEinstellungen(beiAenderung) {
@@ -171,6 +196,8 @@ export function initEinstellungen(beiAenderung) {
       $('updateInfo').textContent = await pruefeJetzt();
       return;
     }
+    const sy = e.target.closest('button[data-symbol]');
+    if (sy) { if (sy.getAttribute('aria-pressed') !== 'true') symbol(sy.dataset.symbol); return; }
     if (e.target.closest('#btnNeu')) { zeigeNeu(); return; }
     if (e.target.closest('#btnQuellen')) { $('quellen').hidden = false; return; }
     if (e.target.closest('#btnUeber')) { $('ueber').hidden = false; return; }

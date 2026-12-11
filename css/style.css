@@ -201,6 +201,13 @@ body { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
 .einheit.mit-text > span { flex: 1 1 100%; }
 .einheit.mit-text b, .einheit.mit-text small { display: block; }
 .einheit.mit-text .reiter { flex: 1 1 100%; }
+/* Nimbus: App-Symbol wählen (vier Vorschaubilder, das aktive umrandet) */
+.symbole { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; padding: .3rem .5rem 0; }
+.symbole button { display: grid; justify-items: center; gap: .25rem; padding: .35rem .1rem; border-radius: .8rem; border: 2px solid transparent; }
+.symbole img { width: 100%; max-width: 3.6rem; aspect-ratio: 1; border-radius: .8rem; }
+.symbole small { font-size: .68rem; line-height: 1.15; text-align: center; color: var(--text2); }
+.symbole button[aria-pressed="true"] { border-color: var(--akzent); }
+.symbole button[aria-pressed="true"] small { color: #fff; font-weight: 650; }
 .menu-hilfe { padding-bottom: 0; }
 
 /* Fuß */

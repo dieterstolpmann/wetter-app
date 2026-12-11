@@ -1,6 +1,6 @@
 // "Neu in der App": erscheint einmal nach einem größeren Update, später über das Menü.
 // STAND nur ändern, wenn der Text in index.html (#neu) neu geschrieben wird – bei kleinen Updates nicht.
-const STAND = '2026-12-08';
+const STAND = '2026-12-11';
 const KEY = 'neuGesehen';
 
 const $ = id => document.getElementById(id);
@@ -11,6 +11,9 @@ const gesehen = () => { try { localStorage.setItem(KEY, STAND); } catch { /* Spe
 export const zeigeNeu = () => { $('neu').hidden = false; };
 
 export function initNeu() {
+  // Einträge nur für eine der beiden Apps (Klassen nur-nimbus / nur-cirrus im Text in index.html)
+  const nimbus = !!window.Capacitor;
+  document.querySelectorAll(nimbus ? '#neu .nur-cirrus' : '#neu .nur-nimbus').forEach(p => p.remove());
   for (const id of ['btnNeuZu', 'btnNeuLos']) $(id).addEventListener('click', () => { $('neu').hidden = true; gesehen(); });
   if (localStorage.getItem(KEY) === STAND) return;
   if (warSchonDa) zeigeNeu();
