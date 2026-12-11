@@ -16,7 +16,7 @@ Kein Build nötig, nur statische Dateien:
 python -m http.server 8080
 ```
 
-Dann http://localhost:8080/ öffnen. Zum Ausprobieren ohne Standort: `?lat=48.69&lon=8.73&name=Bad%20Teinach`.
+Dann http://localhost:8080/ öffnen. Zum Ausprobieren ohne Standort: `?lat=48.78&lon=9.18&name=Stuttgart`.
 
 - `js/api.js`: alle Abfragen (Open-Meteo, Nominatim)
 - `js/diagramme.js`: Diagramm-Seite
