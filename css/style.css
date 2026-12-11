@@ -113,6 +113,9 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 /* Wetterkachel: Wert steht unter dem Stichwort, nicht unter dem Symbol */
 .aktuell .werte dt span { display: inline-block; width: 1.5rem; }
 .aktuell .werte dd { padding-left: 1.5rem; }
+.tageswerte dt { display: flex; }
+.tageswerte dt span { flex: none; width: 1.5rem; }
+.tageswerte dd { padding-left: 1.5rem; }
 
 /* Stunden */
 .stunden { display: flex; margin: 0 .6rem; border-radius: .8rem; background: color-mix(in srgb, var(--bg2) 88%, transparent); overflow-x: auto; padding: 0 .3rem; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: .3rem; }
@@ -138,7 +141,7 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 .tage-kopf { position: sticky; top: var(--kopfh, 4rem); z-index: 4; margin: -1rem -1rem 0; padding: .8rem 1rem .1rem; border-radius: 1.1rem 1.1rem 0 0; }
 .tage-kopf.haftet { background: color-mix(in srgb, #fff 13%, var(--bg1)); border-bottom: 1px solid var(--linie); border-radius: 0; }
 .tage-kopf .kopfzeile { margin-bottom: .3rem; }
-.tage-spalten, .tag { display: grid; grid-template-columns: 3.3rem 1.9rem 2.9rem 1.9rem minmax(1.5rem, 1fr) 1.9rem; align-items: center; gap: .25rem; }
+.tage-spalten, .tag { display: grid; grid-template-columns: 3.3rem 2.4rem 2.9rem 1.9rem minmax(1.5rem, 1fr) 1.9rem; align-items: center; gap: .25rem; }
 .tage-spalten { font-size: .7rem; color: var(--text2); padding: 0 0 .3rem; white-space: nowrap; }
 .tage-spalten span { min-width: 0; }
 .tage-spalten > :nth-child(2), .tage-spalten > :nth-child(5) { text-align: center; }
@@ -159,10 +162,12 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 .tag .wt small, .tag .rr small { display: block; font-size: .72rem; }
 .tag .rr b { color: var(--regen); font-size: .9rem; }
 .tag .rr small { color: var(--regen); }
-.tag .ic { font-size: 1.5rem; text-align: center; }
+.tag .ic { font-size: 1.95rem; line-height: 1; text-align: center; }
 .tag .tmin { text-align: right; color: var(--text2); }
 .tag .tmax { font-weight: 650; }
 .bar { position: relative; height: .4rem; border-radius: .4rem; background: rgba(0, 0, 0, .22); margin: 0 .2rem; }
+.bar s { position: absolute; top: -.25rem; bottom: -.25rem; width: 1px; background: rgba(255, 255, 255, .28); pointer-events: none; }
+.bar s.null { background: rgba(255, 255, 255, .6); }
 .bar i { position: absolute; top: 0; bottom: 0; border-radius: .4rem; background: linear-gradient(90deg, #7ec8ff, #ffd54a); }
 
 /* Leiste unten */
@@ -299,12 +304,12 @@ a.zeile { color: inherit; text-decoration: none; }
 .abschnitt .regen { font-size: .78rem; color: var(--regen); }
 
 .tabelle { padding: .5rem .6rem; }
-.spalten, .zeile-std { display: grid; grid-template-columns: 2.9rem 2rem 3.3rem 3.4rem minmax(0, 1fr); align-items: center; gap: .3rem; }
+.spalten, .zeile-std { display: grid; grid-template-columns: 2.9rem 2.4rem 3.3rem 3.4rem minmax(0, 1fr); align-items: center; gap: .3rem; }
 .spalten { font-size: .72rem; color: var(--text2); text-transform: uppercase; letter-spacing: .05em; padding: .2rem 0 .35rem; }
 .zeile-std { padding: .45rem 0; border-top: 1px solid var(--linie); }
 .zeile-std.vorbei { opacity: .5; }
 .zeile-std .uhr { font-size: .88rem; font-weight: 600; }
-.zeile-std .ic { font-size: 1.6rem; text-align: center; line-height: 1; }
+.zeile-std .ic { font-size: 2rem; text-align: center; line-height: 1; }
 .zeile-std b, .zeile-std small { display: block; }
 .zeile-std b { font-weight: 650; font-size: .95rem; }
 .zeile-std small { font-size: .72rem; min-height: .9rem; }

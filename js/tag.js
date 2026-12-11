@@ -122,7 +122,7 @@ function ueberblick(d, i) {
   const wolken = s >= 0 ? mittel(spalte(h, 'cloud_cover', s, 0, 24)) : null;
   const richtung = tagWert('wind_direction_10m_dominant');
   const werte = [
-    ['☔', 'Regenwahrscheinlichkeit', prozent(tagWert('precipitation_probability_max'))],
+    ['☔', 'Regenwahrsch.', prozent(tagWert('precipitation_probability_max'))],
     ['💧', 'Niederschlag', `${mm(tagWert('precipitation_sum'))}${ok(regenStd) && regenStd > 0 ? ` · ${r(regenStd)} Std.` : ''}`],
     ['💨', 'Wind (max.)', `${tempo(wind)}${ok(richtung) ? ' ' + windrichtung(richtung) : ''}`],
     ['🌬️', 'Böen (max.)', tempo(tagWert('wind_gusts_10m_max'))],
@@ -172,7 +172,7 @@ function ueberblick(d, i) {
       <p><b>UV-Index:</b> der Höchstwert, meist um die Mittagszeit. Ab 3 Sonnenschutz, ab 6 hoch, ab 8 sehr hoch.</p>
       <p><b>Ø</b> heißt Durchschnitt über den Tag: Bewölkung, Luftfeuchte und Luftdruck (über 1013 hPa eher Hochdruck und ruhiges Wetter, darunter eher Tiefdruck).</p>
       <p><b>Gefühlt:</b> wie warm oder kalt es sich mit Wind, Luftfeuchte und Sonne anfühlt.</p>`)}
-      <dl class="werte">${werte.map(([ic, name, w]) => `<div><dt>${ic} ${name}</dt><dd>${esc(w)}</dd></div>`).join('')}</dl>
+      <dl class="werte tageswerte">${werte.map(([ic, name, w]) => `<div><dt><span>${ic}</span>${name}</dt><dd>${esc(w)}</dd></div>`).join('')}</dl>
     </section>
     ${renderModelle(d, i)}`;
 }

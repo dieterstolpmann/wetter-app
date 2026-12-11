@@ -186,6 +186,11 @@ export function renderTage(d) {
     const breite = Math.max(6, ((hi - lo) / spanne) * 100);
     return `left:${Math.min(((lo - tiefste) / spanne) * 100, 100 - breite).toFixed(0)}%;width:${breite.toFixed(0)}%`;
   };
+  // Dünne Skalenstriche im Balkenfeld: 0 °C etwas deutlicher, dazu alle 10-Grad-Stufen (immer in °C gerechnet)
+  let striche = '';
+  for (let g = Math.ceil(tiefste / 10) * 10; g <= hoechste; g += 10) {
+    striche += `<s class="${g === 0 ? 'null' : ''}" style="left:${(((g - tiefste) / spanne) * 100).toFixed(1)}%"></s>`;
+  }
   let zeilen = '';
   for (let i = 0; i < n && i < t.time.length; i++) {
     const beschr = beschreibung(t.weather_code[i], 1);
@@ -198,7 +203,7 @@ export function renderTage(d) {
         <span class="ic" title="${esc(beschr.text)}">${beschr.icon}</span>
         <span class="rr"><b>${regen != null && regen >= 10 ? regen + ' %' : ''}</b><small>${t.precipitation_sum[i] >= 0.1 ? t.precipitation_sum[i].toFixed(1) + ' mm' : ''}</small></span>
         <span class="tmin">${grad(t.temperature_2m_min[i])}</span>
-        <span class="bar">${hell}<i style="${pos(t.temperature_2m_min[i], t.temperature_2m_max[i])}"></i></span>
+        <span class="bar">${striche}${hell}<i style="${pos(t.temperature_2m_min[i], t.temperature_2m_max[i])}"></i></span>
         <span class="tmax">${grad(t.temperature_2m_max[i])}</span>
       </div>`;
   }
