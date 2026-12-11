@@ -275,6 +275,7 @@ async function suche(text) {
 
 // Schalter im ⚙️-Menü: Seite neu aufbauen; fehlen dafür noch Daten (z. B. Pollen eben erst eingeschaltet), neu laden.
 function einstellungGeaendert() {
+  leisteFest();
   if (!aktuell) return;
   const d = aktuell.daten;
   const fehlt = ((store.einstellung('luft') || store.einstellung('pollen')) && !d.luft)
@@ -367,6 +368,14 @@ async function standortHolen(imSheet = true) {
 function markiere(id) {
   for (const k of ['navStart', 'navDia']) $(k).classList.toggle('an', k === id);
 }
+// Einstellung „Leiste unten immer zeigen“: Radar und Tagesansicht enden dann über der Leiste (CSS .leiste-fest)
+const leisteFest = () => document.documentElement.classList.toggle('leiste-fest', store.einstellung('leisteFest'));
+// Ist Radar oder Tagesansicht offen, erst diese schließen (über den Verlauf, wie die Zurück-Taste), dann weiter
+function erstZurueck(dann) {
+  if ($('radar').hidden && $('tagSeite').hidden) return dann();
+  window.addEventListener('popstate', () => setTimeout(dann, 0), { once: true });
+  history.back();
+}
 
 // ---------- Ereignisse ----------
 function verdrahten() {
@@ -375,9 +384,13 @@ function verdrahten() {
   initHilfe();
   initRadar();
   initDiagramme(() => (aktuell ? aktuell.daten : null), () => ort, () => markiere('navStart'));
-  $('navStart').addEventListener('click', () => { schliesseDiagramme(); markiere('navStart'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-  $('navDia').addEventListener('click', () => { oeffneDiagramme(); markiere('navDia'); });
-  $('navRadar').addEventListener('click', () => (ort ? oeffneRadar(ort) : oeffneSheet()));
+  leisteFest();
+  $('navStart').addEventListener('click', () => erstZurueck(() => { schliesseDiagramme(); markiere('navStart'); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+  $('navDia').addEventListener('click', () => erstZurueck(() => { oeffneDiagramme(); markiere('navDia'); }));
+  $('navRadar').addEventListener('click', () => {
+    if (!$('radar').hidden) return;
+    erstZurueck(() => (ort ? oeffneRadar(ort) : oeffneSheet()));
+  });
   $('btnOrte').addEventListener('click', oeffneSheet);
   $('btnStern').addEventListener('click', () => { store.favoritUmschalten(ort); zeichneKopf(); });
   $('btnZu').addEventListener('click', schliesseSheet);

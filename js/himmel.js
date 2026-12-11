@@ -74,15 +74,25 @@ const sterne = () => {
 const BLITZ = `<g fill="none" stroke-linejoin="round"><path d="M232 -4L214 44L228 47L204 96L215 99L196 150" stroke="#b9a8ff" stroke-width="7" opacity=".28"/>
   <path d="M232 -4L214 44L228 47L204 96L215 99L196 150M214 44L190 70L194 82" stroke="#f4efff" stroke-width="1.6" opacity=".85"/></g>`;
 
-export function himmelBild(code, istTag) {
+// Stand der Sonne am Himmel: f = 0 bei Sonnenaufgang (links unten), 0,5 mittags (oben), 1 bei Untergang (rechts unten)
+export function sonnenStand(f) {
+  const k = Math.min(1, Math.max(0, f));
+  return { x: 40 + k * 320, y: 62 - Math.sin(k * Math.PI) * 44 };
+}
+// Die Sonne steckt in einer eigenen Gruppe, damit sie beim Wischen durch die Stunden nur verschoben wird (weich, per CSS)
+const sonneBei = (defs, p, r) =>
+  `<g class="sonne" style="transform:translate(${z(p.x)}px,${z(p.y)}px)">${sonne(defs, 0, 0, r)}</g>`;
+
+// stand: Sonnenstand aus sonnenStand(); ohne Angabe steht die Sonne an ihrem festen Platz (Tagesansicht)
+export function himmelBild(code, istTag, stand) {
   const art = himmelArt(code), nacht = !istTag, defs = [];
   const hell = nacht ? [.5, .57, .72] : [.93, .95, .98];
   let bild = '';
   if (art === 'klar') {
-    bild = nacht ? sterne() + leuchten(defs, 360, 20, 90, '#c9d6ff', .4) : sonne(defs, 366, 18, 19);
+    bild = nacht ? sterne() + leuchten(defs, 360, 20, 90, '#c9d6ff', .4) : sonneBei(defs, stand ?? { x: 366, y: 18 }, 19);
     if (code === 1) bild += wolken(defs, { seed: 8, menge: .22, farbe: hell, deckung: .7, freq: '.007 .022' });
   } else if (art === 'wolkig') {
-    bild = (nacht ? sterne() + leuchten(defs, 222, 28, 80, '#c9d6ff', .5) : sonne(defs, 222, 30, 20))
+    bild = (nacht ? sterne() + leuchten(defs, 222, 28, 80, '#c9d6ff', .5) : sonneBei(defs, stand ?? { x: 222, y: 30 }, 20))
       + wolken(defs, { seed: 31, menge: .46, farbe: nacht ? [.22, .27, .4] : [.52, .64, .8], dy: 9 })
       + wolken(defs, { seed: 31, menge: .42, farbe: hell, deckung: .96 });
   } else if (art === 'nebel') {

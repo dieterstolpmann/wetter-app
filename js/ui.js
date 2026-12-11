@@ -3,7 +3,7 @@
 import { beschreibung, windrichtung } from './codes.js';
 import { tageAnzeige, einstellung } from './store.js';
 import { grad, wind } from './einheiten.js';
-import { himmelArt, himmelBild } from './himmel.js';
+import { himmelArt, himmelBild, sonnenStand } from './himmel.js';
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -55,8 +55,12 @@ function ansicht(d, i) {
     ['🕶️', 'UV-Index (Tag)', `${r(t.uv_index_max[tag])}`],
     ['🌅', 'Sonne', `${uhrzeit(t.sunrise[tag])} – ${uhrzeit(t.sunset[tag])}`],
   ];
+  // Sonnenstand zur gewählten Zeit (Zeiten ohne Zeitzone, darum alle gleich als UTC gelesen)
+  const ms = iso => Date.parse(iso + 'Z');
+  const auf = ms(t.sunrise[tag]), unter = ms(t.sunset[tag]);
+  const sonne = w.is_day && unter > auf ? sonnenStand((ms(istJetzt ? d.current.time : zeit) - auf) / (unter - auf)) : null;
   return {
-    code: w.weather_code, istTag: w.is_day,
+    code: w.weather_code, istTag: w.is_day, sonne,
     klasse: `himmel ${himmelArt(w.weather_code)}${w.is_day ? '' : ' nacht'}`,
     jetzt: `
         <div class="wann">${istJetzt ? 'Jetzt' : `${wochentag(zeit)}, ${zeit.slice(11, 13)} Uhr`}</div>
@@ -94,7 +98,7 @@ export function renderAktuell(d) {
   const a = ansicht(d, ersteStunde(d));
   return `
   <section class="karte aktuell mit-info ${a.klasse}" data-bild="${a.code}-${a.istTag}" aria-label="Aktuelles Wetter">
-    ${himmelBild(a.code, a.istTag)}
+    ${himmelBild(a.code, a.istTag, a.sonne)}
     ${infoKnopf('infoAktuell', 'Aktuelles Wetter', INFO_AKTUELL)}
     <div class="oben">
       <div class="jetzt">${a.jetzt}</div>
@@ -105,6 +109,19 @@ export function renderAktuell(d) {
   </section>`;
 }
 
+// Neuer Himmel blendet über den alten (CSS-Animation „himmel-ein“), danach fliegt der alte raus.
+// Beim schnellen Wischen bleiben höchstens zwei Bilder übereinander.
+function wechsleBild(oben, html) {
+  const alt = [...oben.querySelectorAll('.himmelbild')];
+  alt.slice(0, -1).forEach(b => b.remove());
+  alt.at(-1).insertAdjacentHTML('afterend', html);
+  const neu = alt.at(-1).nextElementSibling;
+  neu.classList.add('ein');
+  const fertig = () => { neu.classList.remove('ein'); if (alt.at(-1).isConnected) alt.at(-1).remove(); };
+  neu.addEventListener('animationend', fertig, { once: true });
+  setTimeout(fertig, 1200); // falls keine Animation läuft (z. B. „Bewegung reduzieren“)
+}
+
 function zeigeStunde(leiste) {
   const alle = [...leiste.querySelectorAll('.std')];
   const abstand = k => Math.abs(k.offsetLeft - alle[0].offsetLeft - leiste.scrollLeft);
@@ -113,11 +130,14 @@ function zeigeStunde(leiste) {
   alle.forEach(k => k.classList.toggle('an', k === wahl));
   const oben = leiste.closest('.aktuell');
   const a = ansicht(daten, Number(wahl.dataset.i));
-  // Das Bild nur neu zeichnen, wenn sich Wetter oder Tag/Nacht ändern
+  // Das Bild nur neu zeichnen, wenn sich Wetter oder Tag/Nacht ändern; sonst wandert nur die Sonne
   if (oben.dataset.bild !== `${a.code}-${a.istTag}`) {
     oben.dataset.bild = `${a.code}-${a.istTag}`;
-    oben.className = `karte aktuell ${a.klasse}`;
-    oben.querySelector('.himmelbild').outerHTML = himmelBild(a.code, a.istTag);
+    oben.className = `karte aktuell mit-info ${a.klasse}`;
+    wechsleBild(oben, himmelBild(a.code, a.istTag, a.sonne));
+  } else if (a.sonne) {
+    const s = [...oben.querySelectorAll('.himmelbild .sonne')].at(-1);
+    if (s) s.style.transform = `translate(${a.sonne.x.toFixed(1)}px,${a.sonne.y.toFixed(1)}px)`;
   }
   oben.querySelector('.jetzt').innerHTML = a.jetzt;
   oben.querySelector('.neben').innerHTML = a.neben;

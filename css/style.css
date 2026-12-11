@@ -76,6 +76,14 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 .oben { display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; padding: 1.1rem .8rem; font-weight: 500; text-shadow: 0 1px 2px rgba(0, 0, 0, .85), 0 0 6px rgba(0, 0, 0, .6), 0 0 14px rgba(0, 0, 0, .4); }
 .himmel { position: relative; isolation: isolate; background: linear-gradient(var(--h1), var(--h2)); --h1: #1560ae; --h2: #3f86c4; }
 .himmelbild { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+/* Wischen durch die Stunden: Sonne gleitet, neuer Himmel blendet über, Hintergrundfarbe geht weich über */
+@property --h1 { syntax: '<color>'; inherits: true; initial-value: #1560ae; }
+@property --h2 { syntax: '<color>'; inherits: true; initial-value: #3f86c4; }
+.aktuell.himmel { transition: --h1 .9s ease, --h2 .9s ease; }
+.himmelbild .sonne { transition: transform .6s ease-out; }
+.himmelbild.ein { animation: himmel-ein .9s ease both; }
+@keyframes himmel-ein { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .aktuell.himmel, .himmelbild .sonne { transition: none; } .himmelbild.ein { animation: none; } }
 .himmel.klar { --h1: #0b57ab; --h2: #55a3dd; }
 .himmel.wolkig { --h1: #135fae; --h2: #5a9bd0; }
 .himmel.bedeckt { --h1: #3f4d5d; --h2: #5f6e7e; }
@@ -163,6 +171,10 @@ body { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
 .leiste button { flex: 1; display: grid; justify-items: center; gap: .1rem; padding: .45rem 0 .4rem; font-size: .72rem; color: var(--text2); }
 .leiste svg { width: 1.6rem; height: 1.6rem; }
 .leiste button.an { color: var(--akzent); }
+/* „Leiste unten immer zeigen“: Radar und Tagesansicht hören über der Leiste auf; offenes Radar ist in der Leiste markiert */
+.leiste-fest :is(.radarseite, .tagseite) { bottom: calc(4.2rem + env(safe-area-inset-bottom)); padding-bottom: 0; }
+.leiste-fest body:has(.radarseite:not([hidden])) .leiste button.an { color: var(--text2); }
+.leiste-fest body:has(.radarseite:not([hidden])) #navRadar { color: var(--akzent); }
 
 /* Diagramme */
 .diaseite { position: fixed; top: 0; left: 0; right: 0; bottom: calc(4.2rem + env(safe-area-inset-bottom)); z-index: 12; display: flex; flex-direction: column; background: linear-gradient(var(--bg1), var(--bg2)); padding-top: env(safe-area-inset-top); }
