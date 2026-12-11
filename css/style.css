@@ -127,6 +127,11 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 .std .zeit { font-size: .8rem; color: var(--text2); white-space: nowrap; }
 .std .zeit b { color: var(--akzent); }
 .std .ic { font-size: 1.7rem; line-height: 1.1; }
+/* Sonnen-/Mondzeiten zwischen zwei Stunden: höchstens halb so breit wie ein Stunden-Block, einfarbig, nicht antippbar */
+.sonnenmarke { flex: none; width: 2rem; display: grid; align-content: start; justify-items: center; gap: .3rem; padding: .45rem 0 .4rem; border-top: 4px solid transparent; color: var(--text2); opacity: .85; pointer-events: none; }
+.sonnenmarke .ev { display: grid; justify-items: center; gap: .15rem; }
+.sonnenmarke .zeit { font-size: .66rem; white-space: nowrap; letter-spacing: -.02em; }
+.sonnenmarke svg { width: 1.65rem; height: 1.65rem; margin-top: .35rem; }
 .std .t { font-weight: 650; }
 .std .rr { font-size: .78rem; color: var(--regen); min-height: 1rem; }
 

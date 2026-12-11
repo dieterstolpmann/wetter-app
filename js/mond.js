@@ -42,3 +42,16 @@ export function mondAmHimmel(msUtc, lat, lon) {
   const y = 62 - Math.min(1, Math.max(0, s.hoehe / (60 * rad))) * 44;
   return { x, y, sichtbar: s.hoehe > -rad, phase: mondPhase(msUtc), sued: lat < 0 };
 }
+
+// Mondauf- und -untergänge zwischen zwei Zeitpunkten (Weltzeit in ms), auf etwa 10 Minuten genau (Höhe alle 15 Minuten,
+// Zeitpunkt des Nulldurchgangs linear dazwischen). Der Horizont gilt als Mondmitte etwas über 0° (Brechung und Mondparallaxe).
+export function mondEreignisse(vonMs, bisMs, lat, lon) {
+  const SCHRITT = 15 * 60 * 1000, H0 = 0.133 * rad, aus = [];
+  let t0 = vonMs, h0 = mondStand(t0, lat, lon).hoehe - H0;
+  for (let t1 = vonMs + SCHRITT; t1 <= bisMs + SCHRITT; t1 += SCHRITT) {
+    const h1 = mondStand(t1, lat, lon).hoehe - H0;
+    if ((h0 < 0) !== (h1 < 0)) aus.push({ ms: t0 + (SCHRITT * h0) / (h0 - h1), auf: h1 > h0 });
+    t0 = t1; h0 = h1;
+  }
+  return aus;
+}

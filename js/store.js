@@ -108,6 +108,7 @@ export const EINSTELLUNGEN = [
   { key: 'pollen', label: 'Pollen', hinweis: 'Birke, Gräser, Erle, Beifuß, Ambrosia (nur Europa, nur in der Saison)', standard: false },
   { key: 'modelle', label: 'Modellvergleich', hinweis: 'Wie einig sich die Wettermodelle sind, vor allem bei 8–16 Tagen', standard: true },
   { key: 'stunden', label: 'Stundenverlauf', hinweis: 'Die nächsten 48 Stunden auf der Startseite', standard: true },
+  { key: 'sonnenMarken', label: 'Sonne und Mond im Stundenverlauf', hinweis: 'Auf- und Untergang als kleines Symbol mit Uhrzeit zwischen den Stunden (nur mit Stundenverlauf)', standard: true },
   { key: 'leisteFest', label: 'Leiste unten immer zeigen', hinweis: 'Auch im Radar und in der Tagesansicht', standard: true },
 ];
 export function einstellung(key) {

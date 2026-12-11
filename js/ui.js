@@ -4,7 +4,7 @@ import { beschreibung, windrichtung } from './codes.js';
 import { tageAnzeige, einstellung } from './store.js';
 import { grad, wind } from './einheiten.js';
 import { himmelArt, himmelBild, sonnenStand, mondStil } from './himmel.js';
-import { mondAmHimmel } from './mond.js';
+import { mondAmHimmel, mondEreignisse } from './mond.js';
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -77,9 +77,37 @@ function ansicht(d, i) {
   };
 }
 
+// Feine einfarbige Symbole (Linien in Textfarbe): Sonne/Mond über dem Horizont mit Pfeil nach oben (auf) oder unten (unter)
+const SYM = inhalt => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inhalt}</svg>`;
+const PFEIL_AUF = '<path d="M12 11V3M9.5 5.5L12 3l2.5 2.5"/>', PFEIL_AB = '<path d="M12 3v8M9.5 8.5L12 11l2.5-2.5"/>';
+const SONNE = '<path d="M7 21a5 5 0 0 1 10 0M3 21h18M17 16l1.8-1.8M7 16l-1.8-1.8M18.9 19.6l2.4-.6M5.1 19.6L2.7 19"/>', MOND = '<path d="M3 21h18M12.5 14a3.2 3.2 0 0 0 4.8 4.8 5 5 0 1 1-4.8-4.8z"/>';
+const SYMBOL = { sonneAuf: SYM(SONNE + PFEIL_AUF), sonneUnter: SYM(SONNE + PFEIL_AB), mondAuf: SYM(MOND + PFEIL_AUF), mondUnter: SYM(MOND + PFEIL_AB) };
+const SYMBOL_TEXT = { sonneAuf: 'Sonnenaufgang', sonneUnter: 'Sonnenuntergang', mondAuf: 'Mondaufgang', mondUnter: 'Monduntergang' };
+
 function stundenLeiste(d) {
   if (!einstellung('stunden')) return '';
   const h = d.hourly, start = ersteStunde(d);
+  // Sonnen- und Mondzeiten als schmale Marke hinter der Stunde, in der sie liegen (nicht antippbar, kein „.std“)
+  const marken = {};
+  if (einstellung('sonnenMarken')) {
+    const ereig = []; // { iso: Ortszeit 'JJJJ-MM-TTTHH:MM', art }
+    d.daily.time.forEach((_, k) => {
+      if (d.daily.sunrise[k]) ereig.push({ iso: d.daily.sunrise[k], art: 'sonneAuf' });
+      if (d.daily.sunset[k]) ereig.push({ iso: d.daily.sunset[k], art: 'sonneUnter' });
+    });
+    if (d.latitude != null) {
+      const versatz = (d.utc_offset_seconds || 0) * 1000, von = Date.parse(h.time[start] + 'Z') - versatz;
+      for (const e of mondEreignisse(von, von + 50 * 36e5, d.latitude, d.longitude)) {
+        ereig.push({ iso: new Date(e.ms + versatz).toISOString().slice(0, 16), art: e.auf ? 'mondAuf' : 'mondUnter' });
+      }
+    }
+    ereig.sort((a, b) => (a.iso < b.iso ? -1 : 1)).forEach(e => {
+      const k = e.iso.slice(0, 13);
+      const text = SYMBOL_TEXT[e.art];
+      marken[k] = (marken[k] || '') + `<span class="ev" title="${text} ${uhrzeit(e.iso)}" aria-label="${text} ${uhrzeit(e.iso)}"><span class="zeit">${uhrzeit(e.iso)}</span>${SYMBOL[e.art]}</span>`;
+    });
+    for (const k in marken) marken[k] = `<span class="sonnenmarke">${marken[k]}</span>`;
+  }
   let html = '';
   for (let i = start; i < Math.min(start + 48, h.time.length); i++) {
     const zeit = h.time[i];
@@ -92,7 +120,7 @@ function stundenLeiste(d) {
         <span class="ic" title="${esc(beschr.text)}">${beschr.icon}</span>
         <span class="t">${grad(i === start ? d.current.temperature_2m : h.temperature_2m[i])}</span>
         <span class="rr">${regen >= 10 ? regen + ' %' : ''}</span>
-      </button>`;
+      </button>${marken[zeit.slice(0, 13)] || ''}`;
   }
   return `<div class="stunden" aria-label="Stundenverlauf">${html}</div>`;
 }
