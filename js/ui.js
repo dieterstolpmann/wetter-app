@@ -197,11 +197,13 @@ export function renderTage(d) {
     const hell = mod ? `<i class="spanne" style="${pos(alle[i][0], alle[i][1])}"></i>` : '';
     const name = i === 0 ? 'Heute' : i === 1 ? 'Morgen' : wochentag(t.time[i]);
     const regen = t.precipitation_probability_max[i];
+    // Zeigt das Symbol Regen/Schnee/Gewitter, stehen die Werte auch unter den Schwellen (10 % / 0,1 mm), damit Symbol und Zahlen zusammenpassen
+    const nass = (c => (c >= 51 && c <= 67) || (c >= 71 && c <= 77) || (c >= 80 && c <= 86) || c >= 95)(t.weather_code[i]);
     zeilen += `
       <div class="tag${i >= 14 ? ' sehrunsicher' : i >= 7 ? ' unsicher' : ''}" data-tag="${i}" role="button" tabindex="0" aria-label="Details für ${name}">
         <span class="wt"><b>${name}</b><small>${datum(t.time[i])}</small></span>
         <span class="ic" title="${esc(beschr.text)}">${beschr.icon}</span>
-        <span class="rr"><b>${regen != null && regen >= 10 ? regen + ' %' : ''}</b><small>${t.precipitation_sum[i] >= 0.1 ? t.precipitation_sum[i].toFixed(1) + ' mm' : ''}</small></span>
+        <span class="rr"><b>${regen != null && (regen >= 10 || nass) ? regen + ' %' : ''}</b><small>${t.precipitation_sum[i] != null && (t.precipitation_sum[i] >= 0.1 || nass) ? t.precipitation_sum[i].toFixed(1) + ' mm' : ''}</small></span>
         <span class="tmin">${grad(t.temperature_2m_min[i])}</span>
         <span class="bar">${striche}${hell}<i style="${pos(t.temperature_2m_min[i], t.temperature_2m_max[i])}"></i></span>
         <span class="tmax">${grad(t.temperature_2m_max[i])}</span>
@@ -224,7 +226,7 @@ export function renderTage(d) {
 const infoVorhersage = mod => `
   <p>Tippe auf einen Tag, dann siehst du ihn ausführlich: Überblick, stündlich und 3-stündlich.</p>
   <p><b>Wetter:</b> das bedeutsamste Wetter des Tages. Gab es zwischendurch Regen oder ein Gewitter, steht das hier, auch wenn sonst die Sonne schien.</p>
-  <p><b>Regen:</b> oben die höchste Regenwahrscheinlichkeit des Tages (erst ab 10 %), unten die erwartete Menge für den ganzen Tag (ab 0,1 mm). 1 mm heißt: 1 Liter Wasser auf einem Quadratmeter.</p>
+  <p><b>Regen:</b> oben die höchste Regenwahrscheinlichkeit des Tages (erst ab 10 %), unten die erwartete Menge für den ganzen Tag (ab 0,1 mm; zeigt das Symbol Regen oder Schnee, stehen die Werte auch darunter). 1 mm heißt: 1 Liter Wasser auf einem Quadratmeter.</p>
   <p><b>Tief und Hoch:</b> tiefste und höchste Temperatur des Kalendertags (0 bis 24 Uhr). Das Tief liegt meist in der Nacht oder am frühen Morgen.</p>
   <p><b>Balken:</b> Alle Tage liegen auf einer gemeinsamen Temperatur-Skala. Links und rechts in der Überschrift stehen der kälteste und der wärmste Wert der ganzen Liste. Weiter rechts heißt wärmer, ein langer Balken heißt: großer Unterschied zwischen Tag und Nacht.</p>
   ${mod ? '<p><b>Heller Balken dahinter:</b> zeigt, wie weit drei große Wettermodelle auseinanderliegen. Ist er viel breiter als der Balken selbst, ist die Vorhersage für diesen Tag unsicher.</p>' : ''}
