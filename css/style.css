@@ -80,10 +80,10 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 @property --h1 { syntax: '<color>'; inherits: true; initial-value: #1560ae; }
 @property --h2 { syntax: '<color>'; inherits: true; initial-value: #3f86c4; }
 .aktuell.himmel { transition: --h1 .9s ease, --h2 .9s ease; }
-.himmelbild .sonne { transition: transform .6s ease-out; }
+.himmelbild :is(.sonne, .mond) { transition: transform .6s ease-out, opacity .6s ease-out; }
 .himmelbild.ein { animation: himmel-ein .9s ease both; }
 @keyframes himmel-ein { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .aktuell.himmel, .himmelbild .sonne { transition: none; } .himmelbild.ein { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .aktuell.himmel, .himmelbild :is(.sonne, .mond) { transition: none; } .himmelbild.ein { animation: none; } }
 .himmel.klar { --h1: #0b57ab; --h2: #55a3dd; }
 .himmel.wolkig { --h1: #135fae; --h2: #5a9bd0; }
 .himmel.bedeckt { --h1: #3f4d5d; --h2: #5f6e7e; }
@@ -428,6 +428,14 @@ a.zeile { color: inherit; text-decoration: none; }
 /* Hilfeseite */
 .hilfe-knopf { font-weight: 700; font-size: 1.4rem; }
 .hilfetext h3 { margin: 1.3rem 0 .4rem; font-size: 1.1rem; }
+/* „Neu in der App“: eine aufklappbare Gruppe je Versionsbereich */
+.neu-gruppe { border-bottom: 1px solid var(--linie); padding: .3rem 0 .5rem; }
+.neu-gruppe summary { display: flex; align-items: baseline; gap: .6rem; padding: .5rem 0; cursor: pointer; font-size: 1.05rem; }
+.neu-gruppe summary small { color: var(--text2); font-size: .8rem; }
+.neu-gruppe summary::after { content: '▾'; margin-left: auto; color: var(--text2); transition: transform .2s; }
+.neu-gruppe:not([open]) summary::after { transform: rotate(-90deg); }
+.neu-gruppe summary::-webkit-details-marker { display: none; }
+.neu-gruppe summary { list-style: none; }
 .hilfetext p, .hilfetext li { line-height: 1.45; }
 .hilfetext ol, .hilfetext ul { padding-left: 1.3rem; margin: .3rem 0; }
 .hilfetext li { margin: .35rem 0; }

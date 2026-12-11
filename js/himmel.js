@@ -83,16 +83,32 @@ export function sonnenStand(f) {
 const sonneBei = (defs, p, r) =>
   `<g class="sonne" style="transform:translate(${z(p.x)}px,${z(p.y)}px)">${sonne(defs, 0, 0, r)}</g>`;
 
-// stand: Sonnenstand aus sonnenStand(); ohne Angabe steht die Sonne an ihrem festen Platz (Tagesansicht)
-export function himmelBild(code, istTag, stand) {
+// Mond mit Phase (m aus mondAmHimmel in mond.js): dunkle Scheibe, darauf der beleuchtete Teil.
+// Der helle Teil besteht aus einem Halbkreis (Außenrand) und einer halben Ellipse (Licht-Schatten-Grenze).
+function mond(defs, m) {
+  const r = 15, w = 2 * Math.PI * m.phase;
+  const voll = (1 - Math.cos(w)) / 2; // beleuchteter Anteil 0 bis 1
+  const rx = z(r * Math.abs(Math.cos(w)));
+  const zunehmend = m.phase < .5, sichel = m.phase < .25 || m.phase > .75;
+  const aussen = zunehmend ? 1 : 0, innen = zunehmend ? (sichel ? 0 : 1) : (sichel ? 1 : 0);
+  return leuchten(defs, 0, 0, r * 6, '#c9d6ff', z(.12 + .4 * voll))
+    + `<g transform="scale(${m.sued ? -1 : 1} 1)"><circle r="${r}" fill="#26324d" opacity=".6"/>`
+    + `<path d="M0 ${-r}A${r} ${r} 0 0 ${aussen} 0 ${r}A${rx} ${r} 0 0 ${innen} 0 ${-r}z" fill="#f2efdf"/></g>`;
+}
+export const mondStil = m => `transform:translate(${z(m.x)}px,${z(m.y)}px);opacity:${m.sichtbar ? 1 : 0}`;
+const mondBei = (defs, m) => (m ? `<g class="mond" style="${mondStil(m)}">${mond(defs, m)}</g>` : '');
+
+// stand: Sonnenstand aus sonnenStand(); ohne Angabe steht die Sonne an ihrem festen Platz (Tagesansicht).
+// mondInfo: Mond aus mondAmHimmel() (nur nachts); ohne Angabe gibt es nachts nur Sterne.
+export function himmelBild(code, istTag, stand, mondInfo) {
   const art = himmelArt(code), nacht = !istTag, defs = [];
   const hell = nacht ? [.5, .57, .72] : [.93, .95, .98];
   let bild = '';
   if (art === 'klar') {
-    bild = nacht ? sterne() + leuchten(defs, 360, 20, 90, '#c9d6ff', .4) : sonneBei(defs, stand ?? { x: 366, y: 18 }, 19);
+    bild = nacht ? sterne() + mondBei(defs, mondInfo) : sonneBei(defs, stand ?? { x: 366, y: 18 }, 19);
     if (code === 1) bild += wolken(defs, { seed: 8, menge: .22, farbe: hell, deckung: .7, freq: '.007 .022' });
   } else if (art === 'wolkig') {
-    bild = (nacht ? sterne() + leuchten(defs, 222, 28, 80, '#c9d6ff', .5) : sonneBei(defs, stand ?? { x: 222, y: 30 }, 20))
+    bild = (nacht ? sterne() + mondBei(defs, mondInfo) : sonneBei(defs, stand ?? { x: 222, y: 30 }, 20))
       + wolken(defs, { seed: 31, menge: .46, farbe: nacht ? [.22, .27, .4] : [.52, .64, .8], dy: 9 })
       + wolken(defs, { seed: 31, menge: .42, farbe: hell, deckung: .96 });
   } else if (art === 'nebel') {

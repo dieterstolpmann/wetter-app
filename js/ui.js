@@ -3,7 +3,8 @@
 import { beschreibung, windrichtung } from './codes.js';
 import { tageAnzeige, einstellung } from './store.js';
 import { grad, wind } from './einheiten.js';
-import { himmelArt, himmelBild, sonnenStand } from './himmel.js';
+import { himmelArt, himmelBild, sonnenStand, mondStil } from './himmel.js';
+import { mondAmHimmel } from './mond.js';
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,7 +29,7 @@ const INFO_AKTUELL = `
   <p><b>Gefühlt:</b> wie warm oder kalt es sich mit Wind, Luftfeuchte und Sonne anfühlt. <b>↑ ↓</b>: höchste und tiefste Temperatur des Tages.</p>
   <p><b>Rechts:</b> Regenrisiko und Regenmenge in dieser Stunde, der mittlere Wind mit der Richtung, aus der er kommt, und die stärksten Böen.</p>
   <p><b>Unten:</b> Luftfeuchte, Luftdruck (über 1013 hPa eher Hochdruck und ruhiges Wetter, darunter eher Tiefdruck), UV-Index des Tages (ab 3 Sonnenschutz, ab 6 hoch) sowie Sonnenauf- und -untergang.</p>
-  <p>Der Hintergrund passt sich dem Wetter und der Tageszeit an.</p>`;
+  <p>Der Hintergrund passt sich dem Wetter und der Tageszeit an. Sonne und Mond stehen ungefähr dort, wo sie zur gewählten Stunde am Himmel sind (links Osten, rechts Westen, oben hoch am Himmel). Der Mond zeigt seine Phase, von der schmalen Sichel bis zum Vollmond; steht er unter dem Horizont, ist er nicht zu sehen.</p>`;
 
 // ---------- Aktuelles Wetter mit Stundenleiste (48 Stunden) ----------
 // Beim Wischen durch die Stunden zeigt der Himmel oben die Stunde, die links an der Markierung steht.
@@ -58,9 +59,12 @@ function ansicht(d, i) {
   // Sonnenstand zur gewählten Zeit (Zeiten ohne Zeitzone, darum alle gleich als UTC gelesen)
   const ms = iso => Date.parse(iso + 'Z');
   const auf = ms(t.sunrise[tag]), unter = ms(t.sunset[tag]);
-  const sonne = w.is_day && unter > auf ? sonnenStand((ms(istJetzt ? d.current.time : zeit) - auf) / (unter - auf)) : null;
+  const wann = ms(istJetzt ? d.current.time : zeit);
+  const sonne = w.is_day && unter > auf ? sonnenStand((wann - auf) / (unter - auf)) : null;
+  // Mond nachts: echter Stand und Phase für Ort und Zeit (Ortszeit minus Zeitzonen-Versatz = Weltzeit)
+  const mond = !w.is_day && d.latitude != null ? mondAmHimmel(wann - (d.utc_offset_seconds || 0) * 1000, d.latitude, d.longitude) : null;
   return {
-    code: w.weather_code, istTag: w.is_day, sonne,
+    code: w.weather_code, istTag: w.is_day, sonne, mond,
     klasse: `himmel ${himmelArt(w.weather_code)}${w.is_day ? '' : ' nacht'}`,
     jetzt: `
         <div class="wann">${istJetzt ? 'Jetzt' : `${wochentag(zeit)}, ${zeit.slice(11, 13)} Uhr`}</div>
@@ -98,7 +102,7 @@ export function renderAktuell(d) {
   const a = ansicht(d, ersteStunde(d));
   return `
   <section class="karte aktuell mit-info ${a.klasse}" data-bild="${a.code}-${a.istTag}" aria-label="Aktuelles Wetter">
-    ${himmelBild(a.code, a.istTag, a.sonne)}
+    ${himmelBild(a.code, a.istTag, a.sonne, a.mond)}
     ${infoKnopf('infoAktuell', 'Aktuelles Wetter', INFO_AKTUELL)}
     <div class="oben">
       <div class="jetzt">${a.jetzt}</div>
@@ -134,10 +138,12 @@ function zeigeStunde(leiste) {
   if (oben.dataset.bild !== `${a.code}-${a.istTag}`) {
     oben.dataset.bild = `${a.code}-${a.istTag}`;
     oben.className = `karte aktuell mit-info ${a.klasse}`;
-    wechsleBild(oben, himmelBild(a.code, a.istTag, a.sonne));
-  } else if (a.sonne) {
-    const s = [...oben.querySelectorAll('.himmelbild .sonne')].at(-1);
-    if (s) s.style.transform = `translate(${a.sonne.x.toFixed(1)}px,${a.sonne.y.toFixed(1)}px)`;
+    wechsleBild(oben, himmelBild(a.code, a.istTag, a.sonne, a.mond));
+  } else {
+    const letztes = sel => [...oben.querySelectorAll(`.himmelbild ${sel}`)].at(-1);
+    const s = letztes('.sonne'), m = letztes('.mond');
+    if (s && a.sonne) s.style.transform = `translate(${a.sonne.x.toFixed(1)}px,${a.sonne.y.toFixed(1)}px)`;
+    if (m && a.mond) m.style.cssText = mondStil(a.mond);
   }
   oben.querySelector('.jetzt').innerHTML = a.jetzt;
   oben.querySelector('.neben').innerHTML = a.neben;
