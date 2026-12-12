@@ -94,7 +94,19 @@ function skala(a, punkte, n, zweite = false) {
   return { min, max, marken, stellen: s % 1 ? 1 : 0 };
 }
 
-const breiteSchritt = () => SCHRITTE.find(x => x[0] === schritt)[2];
+const ZOOM_MIN = 0.35, ZOOM_MAX = 4;
+let zoom = 1; // Streckung der Zeitachse (gilt für beide Diagramme)
+const breiteSchritt = () => SCHRITTE.find(x => x[0] === schritt)[2] * zoom;
+
+// Zeitachse stauchen oder strecken. mitte = Stelle im sichtbaren Ausschnitt (in Pixeln), die an ihrem Platz bleiben soll;
+// pos = dort liegender Zeitpunkt in Spalten (Standard: wie es gerade ist).
+function setzeZoom(neu, mitte, pos) {
+  const rollen = felder[0].el.querySelector('.dia-rollen');
+  if (mitte === undefined) mitte = rollen.clientWidth / 2;
+  if (pos === undefined) pos = (rollen.scrollLeft + mitte) / breiteSchritt();
+  zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, neu));
+  zeichne(false, true, Math.max(0, pos * breiteSchritt() - mitte));
+}
 
 function zeichneFeld(f, d, k) {
   const a = ARTEN[wahl[k]];
@@ -117,13 +129,15 @@ function zeichneFeld(f, d, k) {
 
   let gitter = sk.marken.map(v => `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#fff" opacity=".14"/>`).join('');
   let zeitachse = '';
+  // Stundenzahlen an der Zeitachse: so oft, wie sie nebeneinander noch Platz haben (Tage stehen ohnehin dabei).
+  const stundenAbstand = [1, 2, 3, 6, 12].find(s => s % schritt === 0 && s / schritt * breite >= 40) || 0;
   f.punkte.forEach((p, i) => {
     const std = +p.zeit.slice(11, 13);
     if (std === 0) {
       gitter += `<line x1="${i * breite}" x2="${i * breite}" y1="${oben}" y2="${H - 4}" stroke="#fff" opacity=".4"/>`;
       zeitachse += `<text x="${i * breite + 4}" y="${H - 5}" class="dg-wert">${wochentag(p.zeit)} ${p.zeit.slice(8, 10)}.</text>`;
     }
-    if (schritt < 12 && std % (schritt === 1 ? 3 : 6) === 0) zeitachse += `<text x="${x(i)}" y="${H - 20}" text-anchor="middle" class="dg-achse">${std}</text>`;
+    if (stundenAbstand && std % stundenAbstand === 0) zeitachse += `<text x="${x(i)}" y="${H - 20}" text-anchor="middle" class="dg-achse">${std}</text>`;
   });
 
   // Balken zuerst zeichnen, damit Linien darüber liegen.
@@ -150,7 +164,7 @@ function zeichneFeld(f, d, k) {
         if (!ok(w) || w <= 0) return '';
         const wahr = r.deckung !== undefined ? p.werte[r.deckung] : null; // Stärke nach Wahrscheinlichkeit
         const deck = ok(wahr) ? 0.35 + 0.6 * wahr / 100 : 0.75;
-        return `<rect x="${i * breite + 2}" y="${yy(w)}" width="${breite - 4}" height="${Math.max(1, grund - yy(w))}" rx="2" fill="${r.farbe}" opacity="${deck.toFixed(2)}"/>`;
+        return `<rect x="${i * breite + 2}" y="${yy(w)}" width="${Math.max(1, breite - 4)}" height="${Math.max(1, grund - yy(w))}" rx="2" fill="${r.farbe}" opacity="${deck.toFixed(2)}"/>`;
       }).join('');
     }
     let pfad = '', neu = true;
@@ -174,11 +188,11 @@ function zeichneFeld(f, d, k) {
   achse2.hidden = !mitProzent && !sk2;
 }
 
-function zeichne(zuJetzt, nochmal = true) {
+function zeichne(zuJetzt, nochmal = true, linksNeu = null) {
   const d = holeDaten();
   $('diaOrt').textContent = holeOrt()?.name || 'Ort wählen';
   $('diaSchritt').innerHTML = SCHRITTE.map(([s, n]) => `<button data-schritt="${s}"${s === schritt ? ' class="an"' : ''}>${n}</button>`).join('');
-  $('infoDia').innerHTML = `<p>Zwei Diagramme übereinander mit gemeinsamer Zeitachse. Oben und unten wählst du selbst, was angezeigt wird. Die Auswahl wird gemerkt.</p>`
+  $('infoDia').innerHTML = `<p>Zwei Diagramme übereinander mit gemeinsamer Zeitachse. Oben und unten wählst du selbst, was angezeigt wird. Die Auswahl wird gemerkt.</p><p>Die Zeitachse lässt sich mit + und − (oder mit zwei Fingern, am PC mit Strg und Mausrad) stauchen und strecken.</p>`
     + wahl.map(k => `<p><b>${ARTEN[k].name}:</b> ${ARTEN[k].info}</p>`).join('');
   const vorher = felder[0].el.querySelector('.dia-rollen').scrollLeft;
   felder.forEach((f, k) => zeichneFeld(f, d, k));
@@ -187,12 +201,12 @@ function zeichne(zuJetzt, nochmal = true) {
   // Start: der Zeitraum, in dem "jetzt" liegt
   let jetzt = 0;
   felder[0].punkte.forEach((p, i) => { if (p.zeit <= d.current.time) jetzt = i; });
-  const links = zuJetzt ? Math.max(0, (jetzt - 1) * breiteSchritt()) : vorher;
+  const links = zuJetzt ? Math.max(0, (jetzt - 1) * breiteSchritt()) : linksNeu ?? vorher;
   felder.forEach(f => { f.el.querySelector('.dia-rollen').scrollLeft = links; });
   zeigeWerte(jetzt);
   // Die Kopfzeile wird erst jetzt mit Werten gefüllt und kann dadurch höher werden: dann einmal neu zeichnen.
   if (nochmal && felder.some(f => Math.max(110, f.el.querySelector('.dia-rollen').clientHeight - 4) !== f.H)) {
-    zeichne(zuJetzt, false);
+    zeichne(zuJetzt, false, linksNeu);
   }
 }
 
@@ -253,7 +267,7 @@ export function initDiagramme(datenQuelle, ortQuelle, beiWechsel) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') menueZu(); });
   felder.forEach((f, k) => {
     const knopf = f.el.querySelector('.dia-wahl'), menue = f.el.querySelector('.dia-menue');
-    menue.classList.toggle('oben', k > 0); // unteres Feld: Liste nach oben aufklappen
+    menue.classList.toggle('nach-oben', k > 0); // unteres Feld: Liste nach oben aufklappen
     menue.innerHTML = Object.entries(ARTEN).map(([key, x]) => `<button role="option" data-art="${key}"${x.einzug ? ' class="unter"' : ''}>${x.kurz || x.name}</button>`).join('');
     knopf.addEventListener('click', () => {
       const war = menue.hidden;
@@ -289,8 +303,31 @@ export function initDiagramme(datenQuelle, ortQuelle, beiWechsel) {
     rollen.addEventListener('pointerup', zugEnde);
     rollen.addEventListener('pointercancel', zugEnde);
     rollen.addEventListener('wheel', e => {
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { rollen.scrollLeft += e.deltaY; e.preventDefault(); }
+      if (e.ctrlKey) { // Strg + Mausrad (und Pinch auf dem Touchpad): Zeitachse stauchen/strecken, Mauszeiger bleibt an seiner Stelle
+        const mitte = e.clientX - rollen.getBoundingClientRect().left;
+        setzeZoom(zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), mitte, (rollen.scrollLeft + mitte) / breiteSchritt());
+        e.preventDefault();
+      } else if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { rollen.scrollLeft += e.deltaY; e.preventDefault(); }
     }, { passive: false });
+    // Am Handy: mit zwei Fingern zusammen- oder auseinanderziehen. Mit einem Finger scrollt das Handy weiter von selbst.
+    let kneif = null;
+    const abstand = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    rollen.addEventListener('touchstart', e => {
+      if (e.touches.length !== 2) return;
+      const mitte = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rollen.getBoundingClientRect().left;
+      kneif = { d: abstand(e.touches), z: zoom, mitte, pos: (rollen.scrollLeft + mitte) / breiteSchritt(), warten: false };
+    }, { passive: true });
+    rollen.addEventListener('touchmove', e => {
+      if (!kneif || e.touches.length !== 2) return;
+      if (e.cancelable) e.preventDefault();
+      kneif.neu = kneif.z * abstand(e.touches) / kneif.d;
+      if (kneif.warten) return;
+      kneif.warten = true; // höchstens einmal pro Bild neu zeichnen
+      requestAnimationFrame(() => { kneif.warten = false; setzeZoom(kneif.neu, kneif.mitte, kneif.pos); });
+    }, { passive: false });
+    const kneifEnde = e => { if (kneif && e.touches.length < 2) { kneif = null; ziehEnde = Date.now(); } };
+    rollen.addEventListener('touchend', kneifEnde);
+    rollen.addEventListener('touchcancel', kneifEnde);
     rollen.addEventListener('click', e => {
       if (Date.now() - ziehEnde < 300) return; // Ziehen ist kein Antippen
       const svg = rollen.querySelector('svg');
@@ -301,6 +338,8 @@ export function initDiagramme(datenQuelle, ortQuelle, beiWechsel) {
   // Beim Zurück aus dem Radar steht wieder {dia:true} im Verlauf, dann bleibt die Seite offen.
   window.addEventListener('popstate', () => { if (offen && !history.state?.dia) { schliesse(); beiWechsel(); } });
   $('diaOrtKnopf').addEventListener('click', () => $('btnOrte').click());
+  $('diaPlus').addEventListener('click', () => setzeZoom(zoom * 1.3));
+  $('diaMinus').addEventListener('click', () => setzeZoom(zoom / 1.3));
   $('diaSchritt').addEventListener('click', e => { const s = +e.target.dataset.schritt; if (s) { schritt = s; zeichne(true); } });
   window.addEventListener('resize', () => aktualisiereDiagramme());
 }

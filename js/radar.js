@@ -140,15 +140,30 @@ function zeigeBild(i) {
   $('radarSlider').value = String(i);
 }
 
-function stoppe() {
+// Das Radar läuft von allein, sobald es offen ist, und läuft nach einem Wechsel (Anbieter, Zeitschritt, Ort) weiter.
+// Nur ein Tipp auf Pause oder der Zeitregler halten es an (stoppe); Neuaufbau und Wechsel pausieren nur kurz (pausiere).
+let spielWunsch = true;
+
+function pausiere() {
   clearTimeout(timer);
   timer = null;
   $('btnRadarPlay').textContent = '▶';
   $('btnRadarPlay').setAttribute('aria-label', 'Abspielen');
 }
 
-function abspielen() {
-  if (timer) { stoppe(); return; }
+function stoppe() {
+  spielWunsch = false;
+  pausiere();
+}
+
+// Nach dem Neuaufbau: weiterlaufen, wenn es laufen soll.
+function setzeFort() {
+  if (spielWunsch) starteAbspielen();
+}
+
+function starteAbspielen() {
+  if (timer || !daten) return;
+  spielWunsch = true;
   $('btnRadarPlay').textContent = '⏸';
   $('btnRadarPlay').setAttribute('aria-label', 'Anhalten');
   const schritt = () => {
@@ -162,7 +177,7 @@ function abspielen() {
 }
 
 function raeumeAuf() {
-  stoppe();
+  pausiere();
   ladeLauf++;
   if (karte) ebenen.forEach(e => e && karte.removeLayer(e));
   ebenen = [];
@@ -205,11 +220,13 @@ function wechsleSchritt(s) {
   const naechstes = d.frames.reduce((best, f, i) => (Math.abs(f.zeit - zeit) < Math.abs(d.frames[best].zeit - zeit) ? i : best), 0);
   zeigeBild(naechstes);
   ladeNach();
+  setzeFort();
 }
 
 export async function oeffneRadar(ort) {
   if (!ort || offen) return;
   offen = true;
+  spielWunsch = true; // beim Hineingehen läuft das Radar von selbst
   const nummer = ++auftrag;
   $('radar').hidden = false;
   history.pushState({ radar: true }, '');
@@ -293,6 +310,7 @@ function baueKarte(ort) {
   $('radarInfo').textContent = 'Lade Bilder …';
   zeigeBild(start);
   ladeNach();
+  setzeFort();
 }
 
 function schliesse() {
@@ -327,8 +345,8 @@ export function initRadar() {
   $('btnRadarZu').addEventListener('click', () => {
     if (history.state && history.state.radar) history.back(); else schliesse();
   });
-  $('btnRadarPlay').addEventListener('click', () => { if (daten && ebenen.length) abspielen(); });
-  $('radarSchritte').addEventListener('click', e => { const s = +e.target.dataset.schritt; if (s) { stoppe(); wechsleSchritt(s); } });
+  $('btnRadarPlay').addEventListener('click', () => { if (daten && ebenen.length) { if (timer) stoppe(); else starteAbspielen(); } });
+  $('radarSchritte').addEventListener('click', e => { const s = +e.target.dataset.schritt; if (s) wechsleSchritt(s); });
   $('radarSlider').addEventListener('input', e => { stoppe(); zeigeBild(+e.target.value); });
   window.addEventListener('popstate', () => { if (offen) schliesse(); });
   document.addEventListener('keydown', e => { if (offen && e.key === 'Escape') { if (history.state && history.state.radar) history.back(); else schliesse(); } });

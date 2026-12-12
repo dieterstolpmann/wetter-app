@@ -197,12 +197,14 @@ body { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
 .dia-gross { flex: 3 1 0; }
 .dia-klein { flex: 2 1 0; }
 .dia-feldkopf { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .8rem; padding: 0 1rem .1rem; }
-.dia-wahl { flex: none; font: inherit; font-weight: 600; font-size: .8rem; color: inherit; background: rgba(0, 0, 0, .25); border: 1px solid rgba(255, 255, 255, .25); border-radius: .5rem; padding: .15rem .1rem .15rem .3rem; }
+.dia-wahl { flex: none; display: flex; align-items: center; justify-content: space-between; gap: .4rem; min-width: 12rem; min-height: 2.4rem; font: inherit; font-weight: 600; font-size: .85rem; color: inherit; background: rgba(0, 0, 0, .25); border: 1px solid rgba(255, 255, 255, .25); border-radius: .5rem; padding: .2rem .6rem; }
+.dia-zoom { margin-left: auto; display: flex; gap: .35rem; }
+.dia-zoom button { width: 1.5rem; height: 1.5rem; padding: 0; border-radius: 50%; border: 1px solid var(--text2); color: var(--text2); font-size: 1rem; line-height: 1; }
 .dia-wahlbox { position: relative; flex: none; }
 .dia-wahl { cursor: pointer; }
 .dia-menue { position: absolute; left: 0; top: calc(100% + .2rem); z-index: 20; min-width: 12.5rem; padding: .25rem; background: var(--bg2); border: 1px solid rgba(255, 255, 255, .3); border-radius: .7rem; box-shadow: 0 .4rem 1.2rem rgba(0, 0, 0, .5); }
 .dia-menue[hidden] { display: none; }
-.dia-menue.oben { top: auto; bottom: calc(100% + .2rem); }
+.dia-menue.nach-oben { top: auto; bottom: calc(100% + .2rem); }
 .dia-menue button { display: block; width: 100%; text-align: left; padding: .4rem .6rem; font-size: .85rem; border-radius: .45rem; }
 .dia-menue button.unter { padding-left: 1.6rem; }
 .dia-menue button.an { background: rgba(255, 255, 255, .2); font-weight: 700; }
@@ -214,7 +216,7 @@ body { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
 .dia-werte i { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .3rem; }
 .dia-flaeche { flex: 1; min-height: 0; display: flex; }
 .dia-flaeche > div { flex: none; }
-.dia-flaeche .dia-rollen { flex: 1; min-width: 0; overflow: auto; scrollbar-width: none; cursor: grab; user-select: none; }
+.dia-flaeche .dia-rollen { flex: 1; min-width: 0; overflow: auto; scrollbar-width: none; cursor: grab; user-select: none; touch-action: pan-x; }
 .dia-flaeche svg { display: block; }
 .dia-flaeche .dg-achse { fill: var(--text2); font-size: 11px; }
 .dia-flaeche .dg-wert { fill: #fff; font-size: 11px; font-weight: 600; }
