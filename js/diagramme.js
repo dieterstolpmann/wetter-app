@@ -1,6 +1,6 @@
 // Diagramm-Seite: zwei frei wählbare Verläufe übereinander (gemeinsame Zeitachse), wählbar nach Zeitschritt.
 import { tempZahl, windZahl, windEinheit } from './einheiten.js';
-import { einheit, diaWahl, setzeDiaWahl } from './store.js';
+import { einheit, diaWahl, setzeDiaWahl, diaZoom, setzeDiaZoom } from './store.js';
 
 const $ = id => document.getElementById(id);
 const ok = x => x !== null && x !== undefined && !Number.isNaN(x);
@@ -91,8 +91,11 @@ function skala(a, punkte, n, zweite = false) {
 }
 
 const ZOOM_MIN = 0.2, ZOOM_MAX = 4;
-let zoom = 1; // Streckung der Zeitachse (gilt für beide Diagramme)
+let zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, diaZoom())); // Streckung der Zeitachse (gilt für beide Diagramme), wird gemerkt
 const breiteSchritt = () => SCHRITTE.find(x => x[0] === schritt)[2] * zoom;
+
+// Zurücksetzen nur dann „aktiv“, wenn gezoomt ist
+const zoomKnopfAnzeigen = () => $('diaReset').classList.toggle('blass', Math.abs(zoom - 1) < 0.01);
 
 // Zeitachse stauchen oder strecken. mitte = Stelle im sichtbaren Ausschnitt (in Pixeln), die an ihrem Platz bleiben soll;
 // pos = dort liegender Zeitpunkt in Spalten (Standard: wie es gerade ist).
@@ -101,7 +104,8 @@ function setzeZoom(neu, mitte, pos) {
   if (mitte === undefined) mitte = rollen.clientWidth / 2;
   if (pos === undefined) pos = (rollen.scrollLeft + mitte) / breiteSchritt();
   zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, neu));
-  $('diaReset').classList.toggle('blass', Math.abs(zoom - 1) < 0.01); // Zurücksetzen nur dann „aktiv“, wenn gezoomt ist
+  setzeDiaZoom(zoom);
+  zoomKnopfAnzeigen();
   zeichne(false, true, Math.max(0, pos * breiteSchritt() - mitte));
 }
 
@@ -336,6 +340,7 @@ export function initDiagramme(datenQuelle, ortQuelle, beiWechsel) {
   // Beim Zurück aus dem Radar steht wieder {dia:true} im Verlauf, dann bleibt die Seite offen.
   window.addEventListener('popstate', () => { if (offen && !history.state?.dia) { schliesse(); beiWechsel(); } });
   $('diaOrtKnopf').addEventListener('click', () => $('btnOrte').click());
+  zoomKnopfAnzeigen();
   $('diaReset').addEventListener('click', () => setzeZoom(1));
   $('diaPlus').addEventListener('click', () => setzeZoom(zoom * 1.3));
   $('diaMinus').addEventListener('click', () => setzeZoom(zoom / 1.3));
