@@ -106,7 +106,7 @@ export function renderSchnee(d) {
       <p><b>Schneehöhe:</b> wie viel Schnee jetzt liegt. Das ist ein berechneter Wert, kein gemessener. Vor Ort kann es anders aussehen.</p>
       <p><b>Nullgradgrenze:</b> Oberhalb dieser Höhe liegt die Lufttemperatur unter 0 °C. In klaren Nächten kann es am Boden trotzdem frieren.</p>
       <p>Wie nah die Nullgradgrenze am Ort sein muss, damit die Kachel erscheint, stellst du im Menü ein. „Auto“ richtet sich nach den Bergen ringsum.</p>`)}
-    <dl class="werte">${kacheln.map(([ic, n, w, breit]) => `<div${breit ? ' class="breit"' : ''}><dt>${ic} ${n}</dt><dd>${esc(w)}</dd></div>`).join('')}</dl>
+    <dl class="werte versetzt">${kacheln.map(([ic, n, w, breit]) => `<div${breit ? ' class="breit"' : ''}><dt><span>${ic}</span>${n}</dt><dd>${esc(w)}</dd></div>`).join('')}</dl>
   </section>`;
 }
 

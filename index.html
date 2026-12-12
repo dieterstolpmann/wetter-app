@@ -203,12 +203,19 @@
   </div>
 
   <div id="diaSeite" class="diaseite" hidden>
-    <button id="diaOrtKnopf" class="dia-ort"><b id="diaOrt"></b> ▾</button>
-    <nav id="diaArten" class="chips" aria-label="Wert"></nav>
-    <div class="dia-kopf"><div id="diaWerte" class="dia-werte" aria-live="polite"></div>
-      <button class="info-knopf" popovertarget="infoDia" aria-label="Erklärung zum Diagramm">i</button></div>
+    <div class="dia-kopf">
+      <button id="diaOrtKnopf" class="dia-ort"><b id="diaOrt"></b> ▾</button>
+      <small id="diaZeit" aria-live="polite"></small>
+      <button class="info-knopf" popovertarget="infoDia" aria-label="Erklärung zu den Diagrammen">i</button></div>
     <div id="infoDia" class="info-popup" popover></div>
-    <div class="dia-flaeche"><div id="diaAchse"></div><div id="diaRollen"></div><div id="diaAchse2"></div></div>
+    <section class="dia-feld dia-gross" aria-label="Oberes Diagramm">
+      <div class="dia-feldkopf"><div class="dia-wahlbox"><button class="dia-wahl" aria-haspopup="listbox" aria-label="Oberes Diagramm wählen"><span></span> ▾</button><div class="dia-menue" role="listbox" hidden></div></div><div class="dia-werte"></div></div>
+      <div class="dia-flaeche"><div class="dia-achse"></div><div class="dia-rollen"></div><div class="dia-achse2"></div></div>
+    </section>
+    <section class="dia-feld dia-klein" aria-label="Unteres Diagramm">
+      <div class="dia-feldkopf"><div class="dia-wahlbox"><button class="dia-wahl" aria-haspopup="listbox" aria-label="Unteres Diagramm wählen"><span></span> ▾</button><div class="dia-menue" role="listbox" hidden></div></div><div class="dia-werte"></div></div>
+      <div class="dia-flaeche"><div class="dia-achse"></div><div class="dia-rollen"></div><div class="dia-achse2"></div></div>
+    </section>
     <div id="diaSchritt" class="reiter"></div>
   </div>
 

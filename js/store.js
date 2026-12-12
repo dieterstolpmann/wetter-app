@@ -134,6 +134,10 @@ export function umgebungSchreiben(o, n) {
   schreibe('umgebung', Object.fromEntries(Object.entries(alle).slice(-60)));
 }
 
+// Diagramm-Seite: welche zwei Diagramme (oben, unten) gewählt sind. Gültigkeit prüft die Diagramm-Seite selbst.
+export const diaWahl = () => { const w = lies('diaWahl', ['tempregen', 'sonne']); return Array.isArray(w) && w.length === 2 ? w : ['tempregen', 'sonne']; };
+export const setzeDiaWahl = w => schreibe('diaWahl', w);
+
 export const tageAnzeige =() => { const n = lies('tage', 7); return [3, 7, 16].includes(n) ? n : 7; };
 export const setzeTageAnzeige = n => schreibe('tage', n);
 
@@ -150,7 +154,7 @@ export function cacheSchreiben(o, daten) {
 
 // ---------- Einstellungen übertragen (zwischen Cirrus, Nimbus und anderen Geräten) ----------
 // Übertragen werden nur Orte und Einstellungen, nicht der Wetter-Zwischenspeicher und nicht die Standort-Freigabe.
-const UEBERTRAGBAR = ['favoriten', 'ort', 'warnorte', 'chips', 'einheiten', 'einst', 'frostPuffer', 'radarAnbieter', 'radarSchritt', 'tage'];
+const UEBERTRAGBAR = ['favoriten', 'ort', 'warnorte', 'chips', 'einheiten', 'einst', 'frostPuffer', 'radarAnbieter', 'radarSchritt', 'tage', 'diaWahl'];
 const KENNUNG = 'WETTER1:';
 const zuB64 = text => btoa(String.fromCharCode(...new TextEncoder().encode(text)));
 const ausB64 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0)));
