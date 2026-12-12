@@ -15,7 +15,7 @@ const GELB = '#ffd54a', BLAU = '#6ec1ff', WEISS = '#ffffff';
 // Reihen mit „zweite: true“ haben eine eigene Skala rechts (in mm), „prozent: true“ nutzt rechts 0–100 %.
 // Optional je Reihe: um (Umrechnung), einheit, stellen – sonst gelten die Werte des Diagramms.
 const ARTEN = {
-  tempregen: { name: 'Temperatur & Niederschlag', kurz: 'Temp. & Niederschlag', gruppen: [{ n: 2 }, { n: 2, unter: true }], einheit: () => (einheit('temp') === 'f' ? '°F' : '°C'), um: tempZahl, reihen: [
+  tempregen: { name: 'Temperatur & Niederschlag', kurz: 'Temp. & Niederschlag', gruppen: [{ n: 2, stapel: true }, { n: 2, unter: true }], einheit: () => (einheit('temp') === 'f' ? '°F' : '°C'), um: tempZahl, reihen: [
     { feld: 'temperature_2m', fasse: mittel, form: 'linie', farbe: GELB, name: 'Temp.' },
     { feld: 'apparent_temperature', fasse: mittel, form: 'band', farbe: WEISS, name: 'Gefühlt', bandZu: 0 },
     { feld: 'precipitation', fasse: summe, form: 'balken', farbe: BLAU, name: 'Menge', zweite: true, um: x => x, einheit: () => 'mm', stellen: 1, deckung: 3 },
@@ -41,20 +41,16 @@ const ARTEN = {
     { feld: 'pressure_msl', fasse: mittel, form: 'linie', farbe: GELB, name: 'Luftdruck' },
     { feld: 'relative_humidity_2m', fasse: mittel, form: 'linie', farbe: BLAU, name: 'Feuchte', prozent: true }],
     info: 'Gelbe Linie: Luftdruck auf Meereshöhe (Skala links, in hPa). Fallender Druck kündigt oft schlechteres Wetter an. Blaue Linie: relative Luftfeuchte in 2 m Höhe (Skala rechts, in Prozent).' },
-  druck: { name: 'Luftdruck', einzug: true, einheit: () => 'hPa', um: x => x, reihen: [
-    { feld: 'pressure_msl', fasse: mittel, form: 'linie', farbe: GELB, name: 'Luftdruck' }],
-    info: 'Luftdruck auf Meereshöhe. Fallender Druck kündigt oft schlechteres Wetter an.' },
-  feuchte: { name: 'Luftfeuchte', einzug: true, einheit: () => '%', um: x => x, vonNull: true, fest: 100, reihen: [
-    { feld: 'relative_humidity_2m', fasse: mittel, form: 'linie', farbe: BLAU, name: 'Luftfeuchte' }],
-    info: 'Relative Luftfeuchte in 2 m Höhe.' },
 };
+// Früher gespeicherte Namen von Diagrammen, die es nicht mehr einzeln gibt, gehen im Kombi-Diagramm auf.
+const FRUEHER = { wolken: 'sonne', druck: 'druckfeuchte', feuchte: 'druckfeuchte' };
 const SCHRITTE = [[1, 'stündlich', 18], [3, '3-stündlich', 22], [12, '12-stündlich', 30]]; // Stunden, Name, Spaltenbreite
 const STANDARD = ['tempregen', 'sonne'];
 
 let holeDaten = () => null, holeOrt = () => null;
 let schritt = 3, offen = false;
 // Gewählte Diagramme (oben, unten). Gespeicherte Namen, die es nicht mehr gibt (z. B. das frühere „wolken“), werden ersetzt.
-let wahl = diaWahl().map((k, i) => (ARTEN[k] ? k : STANDARD[i]));
+let wahl = diaWahl().map((k, i) => (ARTEN[k] ? k : ARTEN[FRUEHER[k]] ? FRUEHER[k] : STANDARD[i]));
 let ziehEnde = 0; // Zeitpunkt, an dem zuletzt mit der Maus gezogen wurde
 let felder = []; // je Feld: { el, punkte: [{ zeit, werte[] }] }
 
@@ -94,7 +90,7 @@ function skala(a, punkte, n, zweite = false) {
   return { min, max, marken, stellen: s % 1 ? 1 : 0 };
 }
 
-const ZOOM_MIN = 0.35, ZOOM_MAX = 4;
+const ZOOM_MIN = 0.2, ZOOM_MAX = 4;
 let zoom = 1; // Streckung der Zeitachse (gilt für beide Diagramme)
 const breiteSchritt = () => SCHRITTE.find(x => x[0] === schritt)[2] * zoom;
 
@@ -105,6 +101,7 @@ function setzeZoom(neu, mitte, pos) {
   if (mitte === undefined) mitte = rollen.clientWidth / 2;
   if (pos === undefined) pos = (rollen.scrollLeft + mitte) / breiteSchritt();
   zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, neu));
+  $('diaReset').classList.toggle('blass', Math.abs(zoom - 1) < 0.01); // Zurücksetzen nur dann „aktiv“, wenn gezoomt ist
   zeichne(false, true, Math.max(0, pos * breiteSchritt() - mitte));
 }
 
@@ -214,7 +211,8 @@ function zeigeWerte(i) {
   const p0 = felder[0].punkte[i];
   if (!p0) return;
   const von = +p0.zeit.slice(11, 13);
-  $('diaZeit').textContent = `${wochentag(p0.zeit)} ${p0.zeit.slice(8, 10)}.${p0.zeit.slice(5, 7)}. · ${von}${schritt > 1 ? '–' + (von + schritt) : ''} Uhr`;
+  // Zwei Teile, die nie in sich umbrechen: Wenn die Zeile zu eng wird, steht „12–15 Uhr“ komplett in der zweiten Zeile.
+  $('diaZeit').innerHTML = `<span>${wochentag(p0.zeit)} ${p0.zeit.slice(8, 10)}.${p0.zeit.slice(5, 7)}. ·</span> <span>${von}${schritt > 1 ? '–' + (von + schritt) : ''} Uhr</span>`;
   const mitte = i * breiteSchritt() + breiteSchritt() / 2;
   felder.forEach((f, k) => {
     const p = f.punkte[i], a = ARTEN[wahl[k]];
@@ -226,7 +224,7 @@ function zeigeWerte(i) {
     });
     // Anordnung der Werte: ohne „gruppen“ der Reihe nach, sonst in Gruppen (stapel = untereinander, unter = eigene Zeile darunter).
     let html = '', ab = 0;
-    for (const g of a.gruppen || [{ n: teile.length, fliess: true }]) {
+    for (const g of a.gruppen || [{ n: teile.length, stapel: true }]) {
       const inhalt = teile.slice(ab, ab += g.n).join('');
       html += g.fliess ? inhalt : `<div class="dia-gr${g.stapel ? ' stapel' : ''}${g.unter ? ' unter' : ''}">${inhalt}</div>`;
     }
@@ -338,6 +336,7 @@ export function initDiagramme(datenQuelle, ortQuelle, beiWechsel) {
   // Beim Zurück aus dem Radar steht wieder {dia:true} im Verlauf, dann bleibt die Seite offen.
   window.addEventListener('popstate', () => { if (offen && !history.state?.dia) { schliesse(); beiWechsel(); } });
   $('diaOrtKnopf').addEventListener('click', () => $('btnOrte').click());
+  $('diaReset').addEventListener('click', () => setzeZoom(1));
   $('diaPlus').addEventListener('click', () => setzeZoom(zoom * 1.3));
   $('diaMinus').addEventListener('click', () => setzeZoom(zoom / 1.3));
   $('diaSchritt').addEventListener('click', e => { const s = +e.target.dataset.schritt; if (s) { schritt = s; zeichne(true); } });

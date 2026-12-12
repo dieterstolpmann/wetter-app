@@ -192,7 +192,9 @@ body { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
 .dia-kopf { position: relative; display: flex; align-items: baseline; gap: .8rem; padding: .5rem 3rem .2rem 1rem; }
 .dia-kopf .info-knopf { top: .5rem; }
 .dia-ort { font-size: 1.2rem; padding: 0; text-align: left; }
-#diaZeit { color: var(--text2); font-size: .85rem; }
+#diaZeit { color: var(--text2); font-size: .85rem; min-width: 0; }
+#diaZeit span { white-space: nowrap; }
+.dia-zoom .blass { opacity: .4; }
 .dia-feld { min-height: 0; display: flex; flex-direction: column; margin-top: .2rem; }
 .dia-gross { flex: 3 1 0; }
 .dia-klein { flex: 2 1 0; }
@@ -218,6 +220,8 @@ body { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
 .dia-flaeche > div { flex: none; }
 .dia-flaeche .dia-rollen { flex: 1; min-width: 0; overflow: auto; scrollbar-width: none; cursor: grab; user-select: none; touch-action: pan-x; }
 .dia-flaeche svg { display: block; }
+/* Finger und Maus treffen den festen Rahmen, nicht das Bild: Beim Zoomen wird das Bild ersetzt, die Touch-Ereignisse würden sonst abreißen. */
+.dia-flaeche .dia-rollen svg { pointer-events: none; }
 .dia-flaeche .dg-achse { fill: var(--text2); font-size: 11px; }
 .dia-flaeche .dg-wert { fill: #fff; font-size: 11px; font-weight: 600; }
 #diaSchritt { margin: .4rem .8rem .5rem; }
