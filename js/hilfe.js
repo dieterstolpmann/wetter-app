@@ -114,7 +114,9 @@ function inhalt() {
       <li><b>⟳</b>: Daten neu laden.</li>
       <li><b>⚠️ Farbiger Streifen oben</b>: amtliche Unwetterwarnung (nur Deutschland), antippen zeigt den ganzen Text. Mit ⚠️ in der Ortsliste markierst du Favoriten, für die immer mit gewarnt wird. Die App warnt nur, solange sie offen ist.</li>
       <li><b>Leiste unten</b>: Wetter, Diagramme, Radar und Menü.</li>
-      <li><b>Diagramme</b>: Zwei Diagramme übereinander, oben und unten frei wählbar (die Auswahl wird gemerkt). Zeitschritt wählen, seitlich wischen, antippen zeigt die genauen Zahlen.</li>
+      <li><b>Diagramme</b>: Zwei Diagramme übereinander mit gemeinsamer Zeitachse. Oben und unten wählst du über den Namen links, was angezeigt wird: Temperatur &amp; Niederschlag, Wind &amp; Böen, Sonne &amp; Wolken oder Luftdruck &amp; -feuchte (Temperatur und Niederschlag auch einzeln). Die Auswahl wird gemerkt. Zeitschritt wählen, seitlich wischen, antippen zeigt die genauen Zahlen.</li>
+      <li><b>Zeitachse zoomen</b>: Mit + und − (oben rechts) oder mit zwei Fingern stauchen und strecken, ↺ setzt zurück. Am PC geht es mit Strg und Mausrad, Verschieben mit gedrückter Maustaste. Die Zoomstufe wird gemerkt.</li>
+      <li><b>Radar</b>: Die Wiedergabe startet beim Öffnen von selbst und läuft nach einem Wechsel von Anbieter oder Zeitschritt weiter. Mit ⏸ oder dem Zeitregler hältst du sie an, mit ▶ startest du sie wieder.</li>
       <li><b>Menü</b>: Einheiten wählen und Anzeigen ein- und ausschalten (gilt nur auf diesem Gerät).</li>
       <li><b>Einstellungen übertragen</b> (im Menü): Favoriten und Einstellungen als Code kopieren und in der anderen App (Cirrus oder Nimbus) oder auf einem anderen Gerät einfügen. Mit „Rückgängig“ kommt der alte Stand zurück.</li>
       <li><b>Einstellungen zurücksetzen</b> (im Menü): alle Schalter und Einheiten wie beim ersten Start. Favoriten bleiben. Auch das lässt sich rückgängig machen.</li>

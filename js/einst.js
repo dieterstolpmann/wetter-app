@@ -88,7 +88,7 @@ const uebertragBlock = () => `
   <details class="uebertragen">
     <summary class="zeile"><span>🧹</span><span><b>Einstellungen zurücksetzen</b><small>Alle Schalter und Einheiten wieder wie beim ersten Start</small></span></summary>
     <div class="ue-inhalt">
-      <p class="hinweis">Setzt Einheiten, Anzeigen, Schnee-Kachel, Radar, die Zahl der Vorhersage-Tage und wie viele Orte oben in der Zeile stehen, zurück. Deine Favoriten, der gewählte Ort und die Warn-Orte bleiben erhalten. Danach kannst du es mit „Rückgängig“ wieder zurückholen.</p>
+      <p class="hinweis">Setzt Einheiten, Anzeigen, Schnee-Kachel, Radar, die Auswahl und den Zoom der Diagramme, die Zahl der Vorhersage-Tage und wie viele Orte oben in der Zeile stehen, zurück. Deine Favoriten, der gewählte Ort und die Warn-Orte bleiben erhalten. Danach kannst du es mit „Rückgängig“ wieder zurückholen.</p>
       <div class="ue-knoepfe"><button id="btnReset" class="knopf">Zurücksetzen</button></div>
       <p id="resetInfo" class="hinweis" role="status"></p>
     </div>
