@@ -4,14 +4,20 @@ import { EINSTELLUNGEN, einstellung, setzeEinstellung, einheit, setzeEinheit, FR
 import { esc } from './ui.js';
 import { initNeu, zeigeNeu } from './neu.js';
 import { istNimbus, eigeneVersion, pruefeJetzt } from './update.js';
+import { t, SPRACHEN, sprache, setzeSprache, dezimal } from './i18n.js';
 
 const $ = id => document.getElementById(id);
 
+// Sprache der App. Der Wechsel lädt die App neu (siehe i18n.js). Die Namen der Sprachen stehen in ihrer eigenen Sprache.
+const spracheBlock = () => `<h3>${t('einst.sprache.titel')}</h3>
+  <div class="einheit"><span>${t('einst.sprache.zeile')}</span><div class="reiter">${SPRACHEN.map(s =>
+    `<button data-sprache="${s.code}"${sprache() === s.code ? ' class="an"' : ''}>${s.name}</button>`).join('')}</div></div>`;
+
 const EINHEITEN = [
-  ['temp', 'Temperatur', [['c', '°C'], ['f', '°F']]],
-  ['wind', 'Wind', [['kmh', 'km/h'], ['ms', 'm/s'], ['kn', 'kn'], ['bft', 'Bft']]],
+  ['temp', t('einst.einheit.temp'), [['c', '°C'], ['f', '°F']]],
+  ['wind', t('einst.einheit.wind'), [['kmh', 'km/h'], ['ms', 'm/s'], ['kn', 'kn'], ['bft', 'Bft']]],
 ];
-const einheitenBlock = () => '<h3>Einheiten</h3>' + EINHEITEN.map(([art, name, wahl]) => `
+const einheitenBlock = () => `<h3>${t('einst.einheiten.titel')}</h3>` + EINHEITEN.map(([art, name, wahl]) => `
   <div class="einheit"><span>${name}</span><div class="reiter">${wahl.map(([w, text]) =>
     `<button data-art="${art}" data-wert="${w}"${einheit(art) === w ? ' class="an"' : ''}>${text}</button>`).join('')}</div></div>`).join('');
 
@@ -19,7 +25,7 @@ const einheitenBlock = () => '<h3>Einheiten</h3>' + EINHEITEN.map(([art, name, w
 const NIMBUS_REPO = 'dieterstolpmann/nimbus-app';
 const nimbusSichtbar = /Android/i.test(navigator.userAgent) && !window.Capacitor;
 const nimbusZeile = nimbusSichtbar
-  ? '<a id="btnNimbus" class="zeile" href="https://dieterstolpmann.github.io/nimbus-app/" target="_blank" rel="noopener"><span>📲</span><span><b>Nimbus installieren</b><small id="nimbusInfo">Die Android-App zum Herunterladen. Android fragt einmal nach „unbekannten Apps“.</small></span></a>'
+  ? '<a id="btnNimbus" class="zeile" href="https://dieterstolpmann.github.io/nimbus-app/" target="_blank" rel="noopener"><span>📲</span><span><b>' + t('einst.nimbus.titel') + '</b><small id="nimbusInfo">' + t('einst.nimbus.info') + '</small></span></a>'
   : '';
 
 // Neueste APK suchen; Link zeigt direkt auf die Datei, bei Fehler bleibt die Download-Seite.
@@ -34,7 +40,8 @@ async function ladeNimbus() {
       const link = $('btnNimbus'), info = $('nimbusInfo');
       if (!link || !info) return;
       link.href = apk.browser_download_url;
-      info.textContent = `Version ${(rel.name || rel.tag_name || '').replace(/^v/i, '')}${rel.prerelease ? ' (Vorabversion)' : ''} · ${(apk.size / 1048576).toFixed(1).replace('.', ',')} MB. Android fragt einmal nach „unbekannten Apps“.`;
+      const werte = { v: (rel.name || rel.tag_name || '').replace(/^v/i, ''), mb: dezimal(apk.size / 1048576, 1) };
+      info.textContent = rel.prerelease ? t('einst.nimbus.versionVorab', werte) : t('einst.nimbus.version', werte);
       return;
     }
   } catch { /* offline: Link zur Download-Seite bleibt */ }
@@ -42,58 +49,58 @@ async function ladeNimbus() {
 
 // Nur in Nimbus: von Hand nach einer neuen Version suchen (der Hinweis erscheint dann oben).
 const updateZeile = istNimbus
-  ? '<button id="btnUpdate" class="zeile"><span>⬆️</span><span><b>Nach Updates suchen</b><small id="updateInfo">Nimbus prüft das sonst einmal am Tag beim Start</small></span></button>'
+  ? '<button id="btnUpdate" class="zeile"><span>⬆️</span><span><b>' + t('einst.update.titel') + '</b><small id="updateInfo">' + t('einst.update.info') + '</small></span></button>'
   : '';
 
 // ---------- Nur in Nimbus: App-Symbol wählen ----------
 // Android kann das Symbol nicht direkt tauschen: Nimbus hat je Symbol einen eigenen Eingang (activity-alias),
 // von denen immer nur einer eingeschaltet ist (NimbusWidgetPlugin.symbol). Bilder: img/symbole (Scripts/nimbus_symbole.py).
 const SYMBOLE = [
-  ['MainActivity', 'orange_holz', 'Orange Holzschnitt'],
-  ['SymbolOrangePinsel', 'orange_pinsel', 'Orange Pinsel'],
-  ['SymbolBlauHolz', 'blau_holz', 'Blau Holzschnitt'],
-  ['SymbolBlauPinsel', 'blau_pinsel', 'Blau Pinsel'],
+  ['MainActivity', 'orange_holz', t('einst.symbol.orangeHolz')],
+  ['SymbolOrangePinsel', 'orange_pinsel', t('einst.symbol.orangePinsel')],
+  ['SymbolBlauHolz', 'blau_holz', t('einst.symbol.blauHolz')],
+  ['SymbolBlauPinsel', 'blau_pinsel', t('einst.symbol.blauPinsel')],
 ];
-const symbolBlock = () => istNimbus ? `<h3>App-Symbol</h3>
+const symbolBlock = () => istNimbus ? `<h3>${t('einst.symbol.titel')}</h3>
   <div class="symbole">${SYMBOLE.map(([n, bild, titel]) => `
     <button data-symbol="${n}" aria-pressed="false"><img src="img/symbole/${bild}.png" alt=""><small>${titel}</small></button>`).join('')}</div>
-  <p class="hinweis" id="symbolInfo">Die Form (rund oder eckig) bestimmt dein Startbildschirm. Verschwindet das Symbol nach dem Wechsel vom Startbildschirm, zieh es einfach aus der App-Übersicht wieder hin. Widgets bleiben erhalten.</p>` : '';
+  <p class="hinweis" id="symbolInfo">${t('einst.symbol.hinweis')}</p>` : '';
 async function symbol(name) {
   const cap = window.Capacitor;
   if (!cap || !cap.nativePromise) return;
   try {
     const r = await cap.nativePromise('NimbusWidget', 'symbol', name ? { name } : {});
     document.querySelectorAll('.symbole button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.symbol === r.name)));
-    if (name) $('symbolInfo').textContent = 'Symbol geändert. Bis es auf dem Startbildschirm erscheint, kann es ein paar Sekunden dauern. Verschwindet es dort, zieh es aus der App-Übersicht wieder hin.';
-  } catch { if (name) $('symbolInfo').textContent = 'Das hat nicht geklappt. Bitte Nimbus einmal neu starten und es nochmal versuchen.'; }
+    if (name) $('symbolInfo').textContent = t('einst.symbol.geaendert');
+  } catch { if (name) $('symbolInfo').textContent = t('einst.symbol.fehler'); }
 }
 
 // ---------- Einstellungen übertragen ----------
 const APPNAME = window.Capacitor ? 'Nimbus' : 'Cirrus';
 const uebertragBlock = () => `
   <details class="uebertragen">
-    <summary class="zeile"><span>🔄</span><span><b>Einstellungen übertragen</b><small>Favoriten und Einstellungen zwischen Cirrus und Nimbus oder auf ein anderes Gerät mitnehmen</small></span></summary>
+    <summary class="zeile"><span>🔄</span><span><b>${t('einst.ue.titel')}</b><small>${t('einst.ue.untertitel')}</small></span></summary>
     <div class="ue-inhalt">
-      <p class="hinweis">Übertragen werden Favoriten, Warn-Orte, Einheiten und alle Schalter. Nicht übertragen werden die Wetterdaten selbst und die Standort-Freigabe.</p>
-      <h3>1. Hier in ${APPNAME} mitnehmen</h3>
-      <div class="ue-knoepfe"><button id="btnUeKopieren" class="knopf">Code kopieren</button>${navigator.share ? '<button id="btnUeTeilen" class="knopf zweit">Teilen …</button>' : ''}</div>
-      <textarea id="ueCodeAus" class="ue-feld" readonly hidden aria-label="Code zum Mitnehmen"></textarea>
+      <p class="hinweis">${t('einst.ue.hinweis')}</p>
+      <h3>${t('einst.ue.schritt1', { app: APPNAME })}</h3>
+      <div class="ue-knoepfe"><button id="btnUeKopieren" class="knopf">${t('einst.ue.kopieren')}</button>${navigator.share ? `<button id="btnUeTeilen" class="knopf zweit">${t('einst.ue.teilen')}</button>` : ''}</div>
+      <textarea id="ueCodeAus" class="ue-feld" readonly hidden aria-label="${t('einst.ue.codeAus')}"></textarea>
       <p id="ueInfoAus" class="hinweis" role="status"></p>
-      <h3>2. In der anderen App übernehmen</h3>
-      <textarea id="ueCodeEin" class="ue-feld" placeholder="Code hier einfügen: lange ins Feld tippen, dann „Einfügen“" aria-label="Code einfügen"></textarea>
-      <div class="ue-knoepfe"><button id="btnUeUebernehmen" class="knopf">Übernehmen</button></div>
+      <h3>${t('einst.ue.schritt2')}</h3>
+      <textarea id="ueCodeEin" class="ue-feld" placeholder="${t('einst.ue.platzhalter')}" aria-label="${t('einst.ue.codeEin')}"></textarea>
+      <div class="ue-knoepfe"><button id="btnUeUebernehmen" class="knopf">${t('einst.ue.uebernehmen')}</button></div>
       <p id="ueInfoEin" class="hinweis" role="status"></p>
     </div>
   </details>
   <details class="uebertragen">
-    <summary class="zeile"><span>🧹</span><span><b>Einstellungen zurücksetzen</b><small>Alle Schalter und Einheiten wieder wie beim ersten Start</small></span></summary>
+    <summary class="zeile"><span>🧹</span><span><b>${t('einst.reset.titel')}</b><small>${t('einst.reset.untertitel')}</small></span></summary>
     <div class="ue-inhalt">
-      <p class="hinweis">Setzt Einheiten, Anzeigen, Schnee-Kachel, Radar, die Auswahl und den Zoom der Diagramme, die Zahl der Vorhersage-Tage und wie viele Orte oben in der Zeile stehen, zurück. Deine Favoriten, der gewählte Ort und die Warn-Orte bleiben erhalten. Danach kannst du es mit „Rückgängig“ wieder zurückholen.</p>
-      <div class="ue-knoepfe"><button id="btnReset" class="knopf">Zurücksetzen</button></div>
+      <p class="hinweis">${t('einst.reset.hinweis')}</p>
+      <div class="ue-knoepfe"><button id="btnReset" class="knopf">${t('einst.reset.knopf')}</button></div>
       <p id="resetInfo" class="hinweis" role="status"></p>
     </div>
   </details>
-  ${sicherungArt() ? `<button id="btnUeRueck" class="zeile"><span>↩️</span><span><b>${sicherungArt() === 'zuruecksetzen' ? 'Zurücksetzen rückgängig machen' : 'Letzte Übernahme rückgängig machen'}</b><small>Holt den Stand von davor zurück</small></span></button>` : ''}`;
+  ${sicherungArt() ? `<button id="btnUeRueck" class="zeile"><span>↩️</span><span><b>${sicherungArt() === 'zuruecksetzen' ? t('einst.rueck.zuruecksetzen') : t('einst.rueck.uebernahme')}</b><small>${t('einst.rueck.hinweis')}</small></span></button>` : ''}`;
 
 async function kopiere(text) {
   const feld = $('ueCodeAus');
@@ -112,12 +119,12 @@ async function uebertragKlick(e) {
   if (e.target.closest('#btnUeKopieren')) {
     const ok = await kopiere(uebertragCode());
     $('ueInfoAus').textContent = ok
-      ? `Kopiert. Jetzt die andere App öffnen (${APPNAME === 'Cirrus' ? 'Nimbus' : 'Cirrus'} oder dieselbe App auf einem anderen Gerät), dort im Menü „Einstellungen übertragen“ wählen, den Code unter 2. einfügen und übernehmen.`
-      : 'Kopieren hat nicht geklappt. Bitte den Code oben lange antippen, „Alles auswählen“ und „Kopieren“ wählen.';
+      ? t('einst.ue.kopiert', { andere: APPNAME === 'Cirrus' ? 'Nimbus' : 'Cirrus' })
+      : t('einst.ue.kopierFehler');
     return true;
   }
   if (e.target.closest('#btnUeTeilen')) {
-    try { await navigator.share({ title: 'Wetter-Einstellungen', text: uebertragCode() }); } catch { /* abgebrochen */ }
+    try { await navigator.share({ title: t('einst.ue.teilenTitel'), text: uebertragCode() }); } catch { /* abgebrochen */ }
     return true;
   }
   if (e.target.closest('#btnUeUebernehmen')) {
@@ -130,13 +137,13 @@ async function uebertragKlick(e) {
     }
     const daten = leseUebertragCode($('ueCodeEin').value);
     if (!daten) {
-      info.textContent = 'Das ist kein gültiger Code. Bitte den ganzen Code einfügen, er beginnt mit „WETTER1:“.';
+      info.textContent = t('einst.ue.ungueltig');
       return true;
     }
     const n = Array.isArray(daten.favoriten) ? daten.favoriten.length : 0;
     ueGeprueft = daten;
-    info.textContent = `Code gefunden: ${n === 1 ? '1 Favorit' : n + ' Favoriten'} und Einstellungen. Das ersetzt die Favoriten und Einstellungen auf diesem Gerät. Zum Bestätigen auf „Ja, ersetzen“ tippen.`;
-    knopf.textContent = 'Ja, ersetzen';
+    info.textContent = t('einst.ue.gefunden', { n });
+    knopf.textContent = t('einst.ue.jaErsetzen');
     return true;
   }
   if (e.target.closest('#btnReset')) {
@@ -146,8 +153,8 @@ async function uebertragKlick(e) {
       return true;
     }
     resetGefragt = true;
-    $('resetInfo').textContent = 'Wirklich alle Einstellungen zurücksetzen? Zum Bestätigen auf „Ja, zurücksetzen“ tippen.';
-    $('btnReset').textContent = 'Ja, zurücksetzen';
+    $('resetInfo').textContent = t('einst.reset.frage');
+    $('btnReset').textContent = t('einst.reset.ja');
     return true;
   }
   if (e.target.closest('#btnUeRueck')) {
@@ -161,21 +168,21 @@ async function uebertragKlick(e) {
 function oeffne() {
   ueGeprueft = null;
   resetGefragt = false;
-  $('einstListe').innerHTML = einheitenBlock() + '<h3>Anzeigen</h3>' + EINSTELLUNGEN.map(e => `
+  $('einstListe').innerHTML = spracheBlock() + einheitenBlock() + `<h3>${t('einst.anzeigen.titel')}</h3>` + EINSTELLUNGEN.map(e => `
     <label class="einst-zeile">
       <span><b>${esc(e.label)}</b><small>${esc(e.hinweis)}</small></span>
       <input type="checkbox" class="schalter" role="switch" data-key="${esc(e.key)}"${einstellung(e.key) ? ' checked' : ''}>
     </label>`).join('')
-    + `<div class="einheit mit-text"><span><b>Schnee-Kachel ab</b><small>Nullgradgrenze höchstens so viele Meter über dem Ort. „Auto“ rechnet es aus den Bergen rund um den Ort aus (Flachland wenig, Tal mit Bergen mehr).</small></span>
-      <div class="reiter">${FROST_PUFFER.map(n => `<button data-puffer="${n}"${frostPuffer() === n ? ' class="an"' : ''}>${n === 'auto' ? 'Auto' : n + ' m'}</button>`).join('')}</div></div>`
+    + `<div class="einheit mit-text"><span><b>${t('einst.schnee.titel')}</b><small>${t('einst.schnee.hinweis')}</small></span>
+      <div class="reiter">${FROST_PUFFER.map(n => `<button data-puffer="${n}"${frostPuffer() === n ? ' class="an"' : ''}>${n === 'auto' ? t('einst.schnee.auto') : n + ' m'}</button>`).join('')}</div></div>`
     + symbolBlock()
-    + `<p class="hinweis">Die Einstellungen gelten nur auf diesem Gerät. Mitnehmen kannst du sie mit „Einstellungen übertragen“.</p>`
+    + `<p class="hinweis">${t('einst.geraet.hinweis')}</p>`
     + uebertragBlock()
-    + `<p class="hinweis">Version ${esc(eigeneVersion())}</p>`
+    + `<p class="hinweis">${t('einst.version', { v: esc(eigeneVersion()) })}</p>`
     + updateZeile
-    + '<button id="btnNeu" class="zeile"><span>✨</span><span><b>Neu in der App</b></span></button>'
-    + '<button id="btnQuellen" class="zeile"><span>📚</span><span><b>Verwendete Quellen</b></span></button>'
-    + '<button id="btnUeber" class="zeile"><span>ℹ️</span><span><b>Über diese App</b></span></button>'
+    + '<button id="btnNeu" class="zeile"><span>✨</span><span><b>' + t('einst.neu') + '</b></span></button>'
+    + '<button id="btnQuellen" class="zeile"><span>📚</span><span><b>' + t('einst.quellen') + '</b></span></button>'
+    + '<button id="btnUeber" class="zeile"><span>ℹ️</span><span><b>' + t('einst.ueber') + '</b></span></button>'
     + nimbusZeile;
   $('einst').hidden = false;
   ladeNimbus();
@@ -192,10 +199,12 @@ export function initEinstellungen(beiAenderung) {
   $('einstListe').addEventListener('click', async e => {
     if (await uebertragKlick(e)) return;
     if (e.target.closest('#btnUpdate')) {
-      $('updateInfo').textContent = 'Prüfe …';
+      $('updateInfo').textContent = t('einst.update.pruefe');
       $('updateInfo').textContent = await pruefeJetzt();
       return;
     }
+    const sp = e.target.closest('button[data-sprache]');
+    if (sp) { setzeSprache(sp.dataset.sprache); return; }
     const sy = e.target.closest('button[data-symbol]');
     if (sy) { if (sy.getAttribute('aria-pressed') !== 'true') symbol(sy.dataset.symbol); return; }
     if (e.target.closest('#btnNeu')) { zeigeNeu(); return; }
@@ -212,7 +221,7 @@ export function initEinstellungen(beiAenderung) {
   $('einstListe').addEventListener('input', e => {
     if (e.target.id !== 'ueCodeEin' || !ueGeprueft) return;
     ueGeprueft = null; // neuer Code: wieder erst prüfen
-    $('btnUeUebernehmen').textContent = 'Übernehmen';
+    $('btnUeUebernehmen').textContent = t('einst.ue.uebernehmen');
     $('ueInfoEin').textContent = '';
   });
   $('einstListe').addEventListener('change', e => {

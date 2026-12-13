@@ -10,6 +10,9 @@ import { initEinstellungen } from './einst.js';
 import { initHilfe } from './hilfe.js';
 import { initTagSeite, oeffneTag, aktualisiereTag } from './tagseite.js';
 import { pruefeBeimStart } from './update.js';
+import { uebersetzeSeite, t, uhrzeit, locale } from './i18n.js';
+
+uebersetzeSeite(); // statische Texte aus index.html in die gewählte Sprache bringen
 
 // Reihenfolge der Abschnitte auf der Seite. Neue Funktionen (Radar, Warnungen, ...) hier ergänzen.
 const ABSCHNITTE = [renderWarnungen, renderRegenNah, renderAktuell, renderSchnee, renderTage, renderLuft];
@@ -21,17 +24,13 @@ let aktuell = null; // { zeit, daten } des angezeigten Orts
 let ladeNummer = 0;
 
 // ---------- Anzeige ----------
-function uhrzeitText(ms) {
-  return new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-}
-
-// "heute, 22:43 Uhr" / "gestern, 22:43 Uhr" / "03.12.2026, 22:43 Uhr"
+// "heute, 22:43 Uhr" / "gestern, 22:43 Uhr" / "03.12.2026, 22:43 Uhr" (englisch: "today, 22:43")
 function zeitpunktText(ms) {
   const d = new Date(ms);
-  const uhr = `${uhrzeitText(ms)} Uhr`;
-  if (d.toDateString() === new Date().toDateString()) return `heute, ${uhr}`;
-  if (d.toDateString() === new Date(Date.now() - 864e5).toDateString()) return `gestern, ${uhr}`;
-  return `${d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}, ${uhr}`;
+  const uhr = uhrzeit(ms);
+  if (d.toDateString() === new Date().toDateString()) return t('app.zeit.tagHeute', { uhr });
+  if (d.toDateString() === new Date(Date.now() - 864e5).toDateString()) return t('app.zeit.gestern', { uhr });
+  return t('app.zeit.datum', { datum: d.toLocaleDateString(locale(), { day: '2-digit', month: '2-digit', year: 'numeric' }), uhr });
 }
 
 // modus: 'ok' (frisch geladen), 'laedt' (zeigt gespeicherte Daten, lädt neu), 'offline' (Laden fehlgeschlagen)
@@ -42,16 +41,16 @@ function zeichne(neuerModus) {
   document.body.dataset.zeit = aktuell.daten.current.is_day ? 'tag' : 'nacht';
   const hinweis = modus === 'offline'
     ? `<section class="karte offline" role="status">
-         <b>📴 Keine Verbindung</b>
-         <span>Gezeigt werden gespeicherte Daten von ${zeitpunktText(aktuell.zeit)}. Sie können veraltet sein.</span>
-         <button id="btnNochmal" class="knopf">Erneut laden</button>
+         <b>📴 ${t('app.offline.titel')}</b>
+         <span>${t('app.offline.text', { zeit: zeitpunktText(aktuell.zeit) })}</span>
+         <button id="btnNochmal" class="knopf">${t('app.offline.erneut')}</button>
        </section>`
     : '';
   $('inhalt').innerHTML = hinweis + ABSCHNITTE.map(f => f(aktuell.daten, ort)).join('');
-  $('stand').textContent = (ort && ort.folgt ? 'Mein Standort · ' : '') + (modus === 'offline' ? `Offline · Stand ${zeitpunktText(aktuell.zeit)}`
-    : modus === 'laedt' ? 'Aktualisiere …'
-    : `Stand ${uhrzeitText(aktuell.zeit)} Uhr`)
-    + (ort && ort.folgt && ortungFehler ? ' · Standort nicht aktuell' : '');
+  $('stand').textContent = (ort && ort.folgt ? `${t('app.meinStandort')} · ` : '') + (modus === 'offline' ? t('app.stand.offline', { zeit: zeitpunktText(aktuell.zeit) })
+    : modus === 'laedt' ? t('app.stand.aktualisiere')
+    : t('app.stand.uhr', { uhr: uhrzeit(aktuell.zeit) }))
+    + (ort && ort.folgt && ortungFehler ? ` · ${t('app.stand.standortAlt')}` : '');
   aktualisiereTag();
   aktualisiereDiagramme();
   haftKopf();
@@ -69,30 +68,30 @@ window.addEventListener('scroll', haftKopf, { passive: true });
 window.addEventListener('resize', haftKopf);
 
 function zeichneKopf() {
-  $('ortName').textContent = ort ? ort.name : 'Ort wählen';
+  $('ortName').textContent = ort ? (ort.name === OHNE_NAME ? t('app.meinStandort') : ort.name) : t('app.ortWaehlen');
   const land = store.landKuerzel(ort); // nur außerhalb Deutschlands, z. B. „US“
   $('ortLand').textContent = land;
   $('ortLand').hidden = !land;
   const folgt = !!(ort && ort.folgt);
   $('btnHier').setAttribute('aria-pressed', String(folgt));
-  $('btnHier').setAttribute('aria-label', folgt ? 'Mein Standort ist gewählt (tippen: Position neu bestimmen)' : 'Mein Standort wählen');
+  $('btnHier').setAttribute('aria-label', folgt ? t('app.kopf.hierGewaehlt') : t('app.kopf.hierWaehlen'));
   // Stern: den gezeigten Ort als Favorit merken. Geht auch bei „Mein Standort“: gespeichert wird nur
   // der Ort selbst (Name, Koordinaten), der Standort bleibt gewählt. Ohne ermittelten Ortsnamen kein Stern.
   const stern = $('btnStern'), gemerkt = !!ort && store.istFavorit(ort);
   stern.hidden = !ort || (folgt && ort.name === OHNE_NAME);
   stern.textContent = gemerkt ? '★' : '☆';
   stern.classList.toggle('an', gemerkt);
-  stern.setAttribute('aria-label', gemerkt ? 'Aus den Favoriten entfernen' : 'Als Favorit merken');
+  stern.setAttribute('aria-label', gemerkt ? t('app.kopf.favEntfernen') : t('app.kopf.favMerken'));
   // Nur die ersten Favoriten als Schnellwahl, der Rest steht in der Ortsliste (Tippen auf den Ortsnamen).
   const favs = store.favoriten(), anzahl = store.chipAnzahl();
   $('chips').innerHTML = favs.slice(0, anzahl).map(f =>
     `<button class="chip${ort && store.ortKey(f) === store.ortKey(ort) ? ' an' : ''}" data-key="${esc(store.ortKey(f))}">${esc(f.name)}${store.landKuerzel(f) ? `<small class="land">${store.landKuerzel(f)}</small>` : ''}</button>`
-  ).join('') + (favs.length > anzahl ? `<button class="chip" data-alle="1">▾ Alle (${favs.length})</button>` : '');
+  ).join('') + (favs.length > anzahl ? `<button class="chip" data-alle="1">${t('app.kopf.alle', { n: favs.length })}</button>` : '');
   $('chips').hidden = favs.length === 0;
 }
 
 function zeigeFehler(text) {
-  $('inhalt').innerHTML = `<section class="karte fehler"><p>${esc(text)}</p><button id="btnNochmal" class="knopf">Nochmal versuchen</button></section>`;
+  $('inhalt').innerHTML = `<section class="karte fehler"><p>${esc(text)}</p><button id="btnNochmal" class="knopf">${t('app.fehler.nochmal')}</button></section>`;
 }
 
 // ---------- Laden ----------
@@ -101,7 +100,7 @@ async function lade() {
   const nummer = ++ladeNummer;
   const cache = store.cacheLesen(ort);
   if (cache) { aktuell = { zeit: cache.zeit, daten: cache.daten }; zeichne('laedt'); }
-  else { aktuell = null; $('inhalt').innerHTML = '<p class="laedt">Lade Wetter …</p>'; $('stand').textContent = ''; }
+  else { aktuell = null; $('inhalt').innerHTML = `<p class="laedt">${t('app.laedt')}</p>`; $('stand').textContent = ''; }
   $('btnReload').classList.add('dreht');
   try {
     // Zusatzdaten nur holen, wenn sie laut Einstellungen angezeigt werden. Schlägt eine Zusatzabfrage fehl,
@@ -132,7 +131,7 @@ async function lade() {
   } catch (fehler) {
     if (nummer !== ladeNummer) return;
     if (aktuell) zeichne('offline');
-    else zeigeFehler('Das Wetter konnte nicht geladen werden. Bitte Internetverbindung prüfen.');
+    else zeigeFehler(t('app.fehler.wetter'));
   } finally {
     if (nummer === ladeNummer) $('btnReload').classList.remove('dreht');
   }
@@ -163,18 +162,18 @@ function zeigeFavoriten() {
   const favs = store.favoriten();
   const warn = new Set(store.warnOrte().map(store.ortKey));
   $('sheetListe').innerHTML = `
-    <button class="zeile" id="btnStandort"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5" fill="currentColor"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><span><b>Mein Standort</b><small>${ort && ort.folgt && ort.name !== OHNE_NAME ? `Gerade: ${esc(ort.name)}` : 'Folgt dir automatisch, wenn du unterwegs bist'}</small></span></button>
-    ${favs.length ? `<h3>Favoriten</h3>
-      <div class="anzahl"><span>Orte in der Zeile oben</span>
+    <button class="zeile" id="btnStandort"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5" fill="currentColor"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><span><b>${t('app.meinStandort')}</b><small>${ort && ort.folgt && ort.name !== OHNE_NAME ? t('app.sheet.gerade', { name: esc(ort.name) }) : t('app.sheet.folgt')}</small></span></button>
+    ${favs.length ? `<h3>${t('app.sheet.favoriten')}</h3>
+      <div class="anzahl"><span>${t('app.sheet.ortePlatz')}</span>
         <div class="reiter">${store.CHIP_ZAHLEN.map(n => `<button data-anzahl="${n}"${n === store.chipAnzahl() ? ' class="an"' : ''}>${n}</button>`).join('')}</div>
       </div>
-      <p class="hinweis">Reihenfolge ändern: am ≡ ziehen. ⚠️ an: Unwetterwarnungen auch dann zeigen, wenn du den Ort nicht ansiehst.</p>` : '<p class="hinweis">Noch keine Favoriten. Ort suchen und oben auf ☆ tippen.</p>'}
+      <p class="hinweis">${t('app.sheet.hinweis')}</p>` : `<p class="hinweis">${t('app.sheet.keineFavoriten')}</p>`}
     <div id="favListe" data-zeile="${store.chipAnzahl()}">${favs.map(f => `
       <div class="zeile fav" data-fav="${esc(store.ortKey(f))}">
         <span class="griff" aria-hidden="true">≡</span>
         <button class="waehlen" data-key="${esc(store.ortKey(f))}"><b>${esc(f.name)}</b><small>${esc(f.region)}</small></button>
-        <button class="warnwahl" data-warn="${esc(store.ortKey(f))}" aria-pressed="${warn.has(store.ortKey(f))}" aria-label="Unwetterwarnungen für ${esc(f.name)}">⚠️</button>
-        <button class="weg" data-weg="${esc(store.ortKey(f))}" aria-label="${esc(f.name)} aus Favoriten entfernen">★</button>
+        <button class="warnwahl" data-warn="${esc(store.ortKey(f))}" aria-pressed="${warn.has(store.ortKey(f))}" aria-label="${t('app.sheet.warnFuer', { name: esc(f.name) })}">⚠️</button>
+        <button class="weg" data-weg="${esc(store.ortKey(f))}" aria-label="${t('app.sheet.favWeg', { name: esc(f.name) })}">★</button>
       </div>`).join('')}</div>`;
 }
 
@@ -256,20 +255,20 @@ function chipsZiehenStarten(e) {
 
 async function suche(text) {
   const liste = $('sheetListe');
-  liste.innerHTML = '<p class="hinweis">Suche …</p>';
+  liste.innerHTML = `<p class="hinweis">${t('app.suche.laeuft')}</p>`;
   try {
     const treffer = await sucheOrte(text);
     if ($('suche').value.trim() !== text) return; // veraltet
     window.__treffer = treffer;
     liste.innerHTML = treffer.length
-      ? treffer.map((t, i) => `
+      ? treffer.map((o, i) => `
         <div class="zeile">
-          <button class="waehlen" data-treffer="${i}"><b>${esc(t.name)}</b><small>${esc(t.region)}</small></button>
-          <button class="weg" data-favtreffer="${i}" aria-label="${esc(t.name)} als Favorit umschalten">${store.istFavorit(t) ? '★' : '☆'}</button>
+          <button class="waehlen" data-treffer="${i}"><b>${esc(o.name)}</b><small>${esc(o.region)}</small></button>
+          <button class="weg" data-favtreffer="${i}" aria-label="${t('app.suche.favUmschalten', { name: esc(o.name) })}">${store.istFavorit(o) ? '★' : '☆'}</button>
         </div>`).join('')
-      : '<p class="hinweis">Kein Ort gefunden.</p>';
+      : `<p class="hinweis">${t('app.suche.keinOrt')}</p>`;
   } catch {
-    liste.innerHTML = '<p class="hinweis">Suche nicht möglich. Bitte Internetverbindung prüfen.</p>';
+    liste.innerHTML = `<p class="hinweis">${t('app.suche.fehler')}</p>`;
   }
 }
 
@@ -291,13 +290,12 @@ function einstellungGeaendert() {
 const STANDORT_INTERVALL_MS = 5 * 60 * 1000;
 let positionLaeuft = false;
 let ortungFehler = false;
-const OHNE_NAME = 'Mein Standort'; // Platzhalter, solange kein Ortsname ermittelt werden konnte
+const OHNE_NAME = store.OHNE_NAME; // Platzhalter, solange kein Ortsname ermittelt werden konnte
 
 function holePosition() {
   return new Promise((ok, nein) => {
     if (!navigator.geolocation) return nein(new Error('keine Ortung'));
-    // VORÜBERGEHEND 15 s statt 2 Minuten (Testphase im Emulator, 10.12.2026). Nach der Testphase wieder auf 2 * 60 * 1000 stellen!
-    navigator.geolocation.getCurrentPosition(ok, nein, { enableHighAccuracy: false, timeout: 15000, maximumAge: 15 * 1000 });
+    navigator.geolocation.getCurrentPosition(ok, nein, { enableHighAccuracy: false, timeout: 2 * 60 * 1000, maximumAge: 15 * 1000 });
   });
 }
 
@@ -346,8 +344,8 @@ function meinStandort() {
 }
 
 async function standortHolen(imSheet = true) {
-  if (imSheet) $('sheetListe').innerHTML = '<p class="hinweis">Standort wird ermittelt …</p>';
-  else $('stand').textContent = 'Standort wird ermittelt …';
+  if (imSheet) $('sheetListe').innerHTML = `<p class="hinweis">${t('app.standort.ermittelt')}</p>`;
+  else $('stand').textContent = t('app.standort.ermittelt');
   try {
     const pos = await holePosition();
     const lat = +pos.coords.latitude.toFixed(2), lon = +pos.coords.longitude.toFixed(2);
@@ -357,9 +355,9 @@ async function standortHolen(imSheet = true) {
   } catch {
     if (imSheet) {
       zeigeFavoriten();
-      $('sheetListe').insertAdjacentHTML('afterbegin', '<p class="hinweis">Standort nicht verfügbar. Bitte den Zugriff erlauben oder einen Ort suchen.</p>');
+      $('sheetListe').insertAdjacentHTML('afterbegin', `<p class="hinweis">${t('app.standort.nichtVerfuegbarSheet')}</p>`);
     } else {
-      $('stand').textContent = 'Standort nicht verfügbar – bitte Zugriff erlauben';
+      $('stand').textContent = t('app.standort.nichtVerfuegbar');
     }
   }
 }
@@ -377,8 +375,33 @@ function erstZurueck(dann) {
   history.back();
 }
 
+// ---------- Zurück-Taste und Menüs ----------
+// Jedes Menü (Orte, Einstellungen, Hilfe, Über, Quellen, Neu ...) liegt als „Sheet“ über der Übersicht.
+// Ist mindestens eins offen, steht ein Eintrag {sheet:true} im Verlauf. Zurück schließt dann das oberste
+// Menü (wie sein ✕); sind danach noch Menüs offen, kommt der Eintrag wieder. Erst ohne Menü verlässt Zurück die App.
+function sheetVerlauf() {
+  const sheets = [...document.querySelectorAll('.sheet')];
+  const offene = () => sheets.filter(s => !s.hidden);
+  let selbst = false; // wir lösen history.back() selbst aus (Menü per ✕ geschlossen)
+  new MutationObserver(() => {
+    const n = offene().length;
+    if (n && !history.state?.sheet) history.pushState({ sheet: true }, '');
+    else if (!n && history.state?.sheet) { selbst = true; history.back(); }
+  }).observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+  window.addEventListener('popstate', () => {
+    if (selbst) { selbst = false; return; }
+    if (history.state?.sheet) return;
+    const oben = offene().pop();
+    if (!oben) return;
+    const zu = oben.querySelector('.sheet-kopf .symbol');
+    if (zu) zu.click(); else oben.hidden = true;
+    if (offene().length) history.pushState({ sheet: true }, '');
+  });
+}
+
 // ---------- Ereignisse ----------
 function verdrahten() {
+  sheetVerlauf();
   initTagSeite(() => (aktuell ? aktuell.daten : null));
   initEinstellungen(einstellungGeaendert);
   initHilfe();
@@ -471,19 +494,19 @@ function start() {
   // Zum Ausprobieren: ?lat=48.78&lon=9.18&name=Stuttgart (wird nicht gespeichert)
   const p = new URLSearchParams(location.search);
   if (p.has('lat') && p.has('lon')) {
-    waehleOrt({ name: p.get('name') || 'Ort', region: '', lat: +p.get('lat'), lon: +p.get('lon') }, false);
+    waehleOrt({ name: p.get('name') || t('app.ortStandard'), region: '', lat: +p.get('lat'), lon: +p.get('lon') }, false);
     return;
   }
   ort = store.aktuellerOrt();
   zeichneKopf();
   if (ort) { lade(); standortAktualisieren(false); } // zeigt sofort gespeicherte Daten, prüft parallel die Position
-  else { $('inhalt').innerHTML = '<p class="laedt">Willkommen! Tippe oben auf „Ort wählen“.</p>'; oeffneSheet(); }
+  else { $('inhalt').innerHTML = `<p class="laedt">${t('app.willkommen')}</p>`; oeffneSheet(); }
 }
 start();
 pruefeBeimStart(); // nur Nimbus: neue Version da?
 
 // Version anzeigen (Fußzeile und Einstellungen), damit man sieht, welche Fassung wirklich läuft.
-const versionText = `Version ${self.NIMBUS_VERSION || self.APP_VERSION || '?'}`; // Nimbus: eigene Nummer, z. B. 49.1
+const versionText = t('app.version', { v: self.NIMBUS_VERSION || self.APP_VERSION || '?' }); // Nimbus: eigene Nummer, z. B. 49.1
 $('version').textContent = versionText;
 
 // Service Worker: Updates immer am Server prüfen (nicht aus dem Browser-Zwischenspeicher) und

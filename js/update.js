@@ -4,7 +4,9 @@
 // bestätigt der Nutzer wie gewohnt. Nimbus braucht dafür keine eigene Installations-Berechtigung.
 // Die eigene Nummer (z. B. 49.1) schreibt das Bau-Skript als NIMBUS_VERSION in version.js.
 
-const REPO = 'dieterstolpmann/nimbus-app';
+import { t } from './i18n.js';
+
+const REPO ='dieterstolpmann/nimbus-app';
 const TAG_MS = 24 * 60 * 60 * 1000;
 const SPAETER_MS = 3 * TAG_MS;
 const K_PRUEFUNG = 'updatePruefung'; // Zeitpunkt der letzten automatischen Prüfung
@@ -42,9 +44,9 @@ function zeigeZeile(rel) {
   const z = $('updateZeile');
   if (!z) return;
   // Link ohne target: Nimbus gibt fremde Adressen an den Browser weiter, dort startet der Download.
-  z.innerHTML = `<span>⬆️ <b>Nimbus ${rel.version}</b> ist da</span>
-    <a class="knopf" href="${rel.url}">Jetzt aktualisieren</a>
-    <button type="button" class="knopf zweit" id="btnUpdateSpaeter">Später</button>`;
+  z.innerHTML = `<span>${t('update.zeile.da', { version: rel.version })}</span>
+    <a class="knopf" href="${rel.url}">${t('update.zeile.jetzt')}</a>
+    <button type="button" class="knopf zweit" id="btnUpdateSpaeter">${t('update.zeile.spaeter')}</button>`;
   z.hidden = false;
   $('btnUpdateSpaeter').addEventListener('click', () => {
     schreib(K_SPAETER, { version: rel.version, bis: Date.now() + SPAETER_MS });
@@ -72,11 +74,11 @@ export async function pruefeJetzt() {
   try {
     const rel = await neuestesRelease();
     schreib(K_PRUEFUNG, Date.now());
-    if (!rel || vergleiche(rel.version, eigeneVersion()) <= 0) return `Du hast die neueste Version (${eigeneVersion()}).`;
+    if (!rel || vergleiche(rel.version, eigeneVersion()) <= 0) return t('update.pruefen.aktuell', { version: eigeneVersion() });
     localStorage.removeItem(K_SPAETER);
     zeigeZeile(rel);
-    return `Nimbus ${rel.version} ist da. Oben auf „Jetzt aktualisieren“ tippen.`;
+    return t('update.pruefen.neu', { version: rel.version });
   } catch {
-    return 'Prüfen hat nicht geklappt. Bitte später mit Internet noch einmal versuchen.';
+    return t('update.pruefen.fehler');
   }
 }

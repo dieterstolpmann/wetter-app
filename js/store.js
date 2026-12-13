@@ -1,5 +1,12 @@
 // Speichert Orte, Einstellungen und die zuletzt geladenen Wetterdaten auf dem Gerät (localStorage).
 // Nichts davon verlässt das Handy.
+import { t, sprache } from './i18n.js';
+
+// Platzhalter-Name, solange kein Ortsname ermittelt werden konnte. Er steckt auch in gespeicherten Orten und bleibt deshalb Deutsch;
+// angezeigt wird er über ortAnzeigename() in der gewählten Sprache.
+export const OHNE_NAME = 'Mein Standort';
+export const ortAnzeigename = name => (name === OHNE_NAME ? t('store.meinStandort') : name);
+
 function lies(schluessel, standard) {
   try {
     const v = localStorage.getItem(schluessel);
@@ -36,11 +43,14 @@ export function landKuerzel(o) {
     if (!landNamen) {
       landNamen = new Map();
       try {
-        const dn = new Intl.DisplayNames(['de'], { type: 'region' });
-        const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-        for (const x of A) for (const y of A) {
-          const n = dn.of(x + y);
-          if (n && n !== x + y && !landNamen.has(n)) landNamen.set(n, x + y);
+        // Deutsche Ländernamen (ältere gespeicherte Orte) und die der gewählten Sprache (neu gesuchte Orte)
+        for (const sp of new Set(['de', sprache()])) {
+          const dn = new Intl.DisplayNames([sp], { type: 'region' });
+          const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+          for (const x of A) for (const y of A) {
+            const n = dn.of(x + y);
+            if (n && n !== x + y && !landNamen.has(n)) landNamen.set(n, x + y);
+          }
         }
       } catch { /* sehr alter Browser: kein Kürzel */ }
     }
@@ -101,15 +111,15 @@ export function setzeWarnOrt(key, an) {
 
 // Ein- und ausschaltbare Anzeigen (Menü ⚙️). Neue Funktionen hier eintragen, dann erscheint der Schalter automatisch.
 export const EINSTELLUNGEN = [
-  { key: 'warnungen', label: 'Unwetterwarnungen', hinweis: 'Amtliche Warnungen des DWD (nur Deutschland), solange die App offen ist', standard: true },
-  { key: 'regenNah', label: 'Regen in den nächsten Stunden', hinweis: 'Minutengenau, z. B. „Regen beginnt in ca. 30 Min.“', standard: true },
-  { key: 'schnee', label: 'Schnee & Nullgradgrenze', hinweis: 'Erscheint nur, wenn Schnee oder Frost in Sicht ist', standard: true },
-  { key: 'luft', label: 'Luftqualität', hinweis: 'Luftqualitäts-Index, Feinstaub, Ozon', standard: true },
-  { key: 'pollen', label: 'Pollen', hinweis: 'Birke, Gräser, Erle, Beifuß, Ambrosia (nur Europa, nur in der Saison)', standard: false },
-  { key: 'modelle', label: 'Modellvergleich', hinweis: 'Wie einig sich die Wettermodelle sind, vor allem bei 8–16 Tagen', standard: true },
-  { key: 'stunden', label: 'Stundenverlauf', hinweis: 'Die nächsten 48 Stunden auf der Startseite', standard: true },
-  { key: 'sonnenMarken', label: 'Sonne und Mond im Stundenverlauf', hinweis: 'Auf- und Untergang als kleines Symbol mit Uhrzeit zwischen den Stunden (nur mit Stundenverlauf)', standard: true },
-  { key: 'leisteFest', label: 'Leiste unten immer zeigen', hinweis: 'Auch im Radar und in der Tagesansicht', standard: true },
+  { key: 'warnungen', label: t('store.warnungen.label'), hinweis: t('store.warnungen.hinweis'), standard: true },
+  { key: 'regenNah', label: t('store.regenNah.label'), hinweis: t('store.regenNah.hinweis'), standard: true },
+  { key: 'schnee', label: t('store.schnee.label'), hinweis: t('store.schnee.hinweis'), standard: true },
+  { key: 'luft', label: t('store.luft.label'), hinweis: t('store.luft.hinweis'), standard: true },
+  { key: 'pollen', label: t('store.pollen.label'), hinweis: t('store.pollen.hinweis'), standard: false },
+  { key: 'modelle', label: t('store.modelle.label'), hinweis: t('store.modelle.hinweis'), standard: true },
+  { key: 'stunden', label: t('store.stunden.label'), hinweis: t('store.stunden.hinweis'), standard: true },
+  { key: 'sonnenMarken', label: t('store.sonnenMarken.label'), hinweis: t('store.sonnenMarken.hinweis'), standard: true },
+  { key: 'leisteFest', label: t('store.leisteFest.label'), hinweis: t('store.leisteFest.hinweis'), standard: true },
 ];
 export function einstellung(key) {
   const gespeichert = lies('einst', {});

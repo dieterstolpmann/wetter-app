@@ -1,4 +1,6 @@
 // Alle Netzwerkabfragen an Open-Meteo (Wetterdaten: Open-Meteo.com, CC BY 4.0).
+import { sprache } from './i18n.js';
+
 const GEO = 'https://geocoding-api.open-meteo.com/v1/search';
 const VORHERSAGE = 'https://api.open-meteo.com/v1/forecast';
 const LUFT = 'https://air-quality-api.open-meteo.com/v1/air-quality';
@@ -10,7 +12,7 @@ async function holeJson(url) {
 }
 
 export async function sucheOrte(name) {
-  const url = `${GEO}?name=${encodeURIComponent(name)}&count=8&language=de&format=json`;
+  const url = `${GEO}?name=${encodeURIComponent(name)}&count=8&language=${sprache()}&format=json`;
   const daten = await holeJson(url);
   return (daten.results || []).map(r => ({
     name: r.name,
@@ -40,8 +42,33 @@ export async function ladeFrostPuffer(lat, lon) {
 
 // Ortsname zu Koordinaten (OpenStreetMap Nominatim, © OpenStreetMap-Mitwirkende, ODbL).
 // Liefert { name, region } oder null, wenn nichts gefunden wurde.
+// Gemerkt wird je gerundetem Ort und Sprache 30 Tage (Nominatim-Richtlinie: nicht ständig dasselbe fragen).
+// Nach einem Fehler wird 30 Minuten lang gar nicht gefragt.
+const NAMEN_KEY = 'ortnamen', NAMEN_FEHLER_KEY = 'ortnamenFehler';
+const NAMEN_GUELTIG_MS = 30 * 24 * 3600 * 1000, NAMEN_PAUSE_MS = 30 * 60 * 1000, NAMEN_MAX = 40;
+function namenLesen() { try { return JSON.parse(localStorage.getItem(NAMEN_KEY)) || {}; } catch { return {}; } }
 export async function ortZuKoordinaten(lat, lon) {
-  const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&addressdetails=1&accept-language=de&lat=${lat}&lon=${lon}`;
+  const jetzt = Date.now();
+  const schluessel = `${sprache()}|${(+lat).toFixed(2)}|${(+lon).toFixed(2)}`;
+  const gemerkt = namenLesen()[schluessel];
+  if (gemerkt && jetzt - gemerkt.t < NAMEN_GUELTIG_MS) return gemerkt.w;
+  let fehlerZeit = 0; try { fehlerZeit = +localStorage.getItem(NAMEN_FEHLER_KEY) || 0; } catch { /* egal */ }
+  if (jetzt - fehlerZeit < NAMEN_PAUSE_MS) throw new Error('Ortsname: Pause nach Fehler');
+  let wert;
+  try { wert = await ortAbfragen(lat, lon); } catch (e) {
+    try { localStorage.setItem(NAMEN_FEHLER_KEY, String(jetzt)); } catch { /* egal */ }
+    throw e;
+  }
+  try {
+    const alle = namenLesen();
+    alle[schluessel] = { t: jetzt, w: wert };
+    const eintraege = Object.entries(alle).filter(([, v]) => jetzt - v.t < NAMEN_GUELTIG_MS).sort((x, y) => y[1].t - x[1].t).slice(0, NAMEN_MAX);
+    localStorage.setItem(NAMEN_KEY, JSON.stringify(Object.fromEntries(eintraege)));
+  } catch { /* Speicher voll oder gesperrt: ohne Merken weiter */ }
+  return wert;
+}
+async function ortAbfragen(lat, lon) {
+  const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&addressdetails=1&accept-language=${sprache()}&lat=${lat}&lon=${lon}`;
   const daten = await holeJson(url);
   const a = daten.address || {};
   // kleinste Ortsebene zuerst (Dorf vor Stadt), damit z. B. der Ortsteil statt der Nachbarstadt erscheint

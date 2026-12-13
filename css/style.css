@@ -1,4 +1,4 @@
-/* Gestaltungsgrundlage: Handy-Breite ab 360 px (Dieters S26 Ultra: 384 px). Alles fließt mit der Breite. */
+/* Gestaltungsgrundlage: Handy-Breite ab 360 px (z. B. 384 px). Alles fließt mit der Breite. */
 :root {
   --bg1: #2d78c8; --bg2: #123d73;
   --karte: rgba(255, 255, 255, .13);

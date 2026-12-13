@@ -2,8 +2,9 @@
 // In Deutschland: DWD-Radar über Bright Sky (Messung + Vorhersage für ca. 2 Stunden). Sonst: RainViewer (die letzten 2 Stunden).
 // Die Karten-Bibliothek Leaflet liegt in lib/ und wird erst beim ersten Öffnen des Radars geladen.
 
-import { RADAR_SCHRITTE, radarSchritt, setzeRadarSchritt, radarAnbieter, setzeRadarAnbieter } from './store.js';
+import { RADAR_SCHRITTE, radarSchritt, setzeRadarSchritt, radarAnbieter, setzeRadarAnbieter, ortAnzeigename } from './store.js';
 import { holeBrightSky } from './brightsky.js';
+import { t, uhrzeit } from './i18n.js';
 
 const RV_JSON = 'https://api.rainviewer.com/public/weather-maps.json';
 const KARTE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'; // OSM-Standardkarte, per CSS abgedunkelt (.basiskarte)
@@ -50,7 +51,7 @@ function mitSchritt({ t0, alle }) {
   const frames = alle.filter(f => Math.round((f.zeit - t0) / MIN) % schritt === 0);
   if (frames.length < 2) throw new Error('Zu wenige Bilder');
   return { quelle: 'brightsky', schritt, frames, t0, alle, zoom: 8,
-    info: `DWD über Bright Sky · Vorhersage bis ${uhr(alle[alle.length - 1].zeit)} Uhr` };
+    info: t('radar.info.brightsky', { zeit: uhr(alle[alle.length - 1].zeit) }) };
 }
 const brightskyFrames = async (ort, geduld) => mitSchritt(await holeBrightSky(ort, geduld));
 
@@ -60,7 +61,7 @@ async function rainviewerFrames() {
   const past = (d.radar && d.radar.past) || [];
   if (past.length < 2) throw new Error('Zu wenige Bilder');
   const frames = past.map(f => ({ zeit: f.time * 1000, vorhersage: false, url: `${d.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png` }));
-  return { quelle: 'rainviewer', schritt: 10, frames, info: 'RainViewer · letzte 2 Stunden, keine Vorhersage', zoom: 7 };
+  return { quelle: 'rainviewer', schritt: 10, frames, info: t('radar.info.rainviewer'), zoom: 7 };
 }
 
 // wahl: null = automatisch, 'brightsky' oder 'rainviewer' = vom Nutzer gewählt
@@ -72,7 +73,7 @@ async function holeFrames(ort, wahl) {
 }
 
 // ---------- Anzeige ----------
-const uhr = ms => new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+const uhr = uhrzeit;
 let karte = null, punkt = null;
 let daten = null;       // { quelle, frames, info, zoom }
 let ebenen = [];        // eine Kartenebene je Bild, erst bei Bedarf angelegt
@@ -114,7 +115,7 @@ function ladeNach() {
     const fertige = geladen.filter(Boolean).length;
     if (fertige === n) $('radarInfo').textContent = daten.info;
     if (k >= n) return;
-    if (fertige < n) $('radarInfo').textContent = `Lade Bilder ${fertige} von ${n} …`;
+    if (fertige < n) $('radarInfo').textContent = t('radar.laedtBilderVon', { fertige, n });
     const i = (start + k++) % n;
     let fertig = false;
     const dann = () => { if (!fertig) { fertig = true; weiter(); } };
@@ -133,9 +134,9 @@ function zeigeBild(i) {
   if (geladen[i]) wechsel(); else neu.once('load', wechsel);
   const f = daten.frames[i];
   const diff = Math.round((f.zeit - Date.now()) / MIN);
-  const rel = Math.abs(diff) <= 7 ? 'jetzt' : diff > 0 ? `in ${diff} Min.` : `vor ${-diff} Min.`;
-  $('radarZeit').textContent = `${uhr(f.zeit)} Uhr · ${rel}`;
-  $('radarBadge').textContent = f.vorhersage ? 'Vorhersage' : '';
+  const rel = Math.abs(diff) <= 7 ? t('radar.rel.jetzt') : diff > 0 ? t('radar.rel.in', { n: diff }) : t('radar.rel.vor', { n: -diff });
+  $('radarZeit').textContent = t('radar.zeit', { zeit: uhr(f.zeit), rel });
+  $('radarBadge').textContent = f.vorhersage ? t('radar.badge.vorhersage') : '';
   $('radarBadge').hidden = !f.vorhersage;
   $('radarSlider').value = String(i);
 }
@@ -148,7 +149,7 @@ function pausiere() {
   clearTimeout(timer);
   timer = null;
   $('btnRadarPlay').textContent = '▶';
-  $('btnRadarPlay').setAttribute('aria-label', 'Abspielen');
+  $('btnRadarPlay').setAttribute('aria-label', t('radar.abspielen'));
 }
 
 function stoppe() {
@@ -165,7 +166,7 @@ function starteAbspielen() {
   if (timer || !daten) return;
   spielWunsch = true;
   $('btnRadarPlay').textContent = '⏸';
-  $('btnRadarPlay').setAttribute('aria-label', 'Anhalten');
+  $('btnRadarPlay').setAttribute('aria-label', t('radar.anhalten'));
   const schritt = () => {
     const n = daten.frames.length;
     if (!geladen[index]) { timer = setTimeout(schritt, 200); return; } // auf das Bild warten
@@ -200,12 +201,12 @@ function zeichneBalken() {
   const jetzt = ersteVorhersage < 0 ? n - 1 : ersteVorhersage - 1;
   $('radarBalken').style.setProperty('--jetzt', String(jetzt / (n - 1)));
   $('radarBalken').classList.toggle('ohne-vorhersage', ersteVorhersage < 0);
-  const dauer = ms => `${Math.round(Math.abs(ms) / MIN)} Min.`;
+  const dauer = ms => t('radar.dauer', { n: Math.round(Math.abs(ms) / MIN) });
   $('radarVon').textContent = `−${dauer(f[jetzt].zeit - f[0].zeit)}`;
-  $('radarJetzt').textContent = `Jetzt ${uhr(f[jetzt].zeit)}`;
+  $('radarJetzt').textContent = t('radar.balken.jetzt', { zeit: uhr(f[jetzt].zeit) });
   $('radarBis').textContent = ersteVorhersage < 0 ? '' : `+${dauer(f[n - 1].zeit - f[jetzt].zeit)}`;
   $('radarSchritte').innerHTML = RADAR_SCHRITTE.map(s =>
-    `<button data-schritt="${s}"${s === daten.schritt ? ' class="an"' : ''}${daten.quelle !== 'brightsky' && s !== 10 ? ' disabled' : ''}>${s} Min.</button>`).join('');
+    `<button data-schritt="${s}"${s === daten.schritt ? ' class="an"' : ''}${daten.quelle !== 'brightsky' && s !== 10 ? ' disabled' : ''}>${t('radar.schritt', { n: s })}</button>`).join('');
 }
 
 function wechsleSchritt(s) {
@@ -251,8 +252,8 @@ function zeichneQuelle(aktiv, grund) {
 async function ladeRadar(ort, nummer, wahl = radarAnbieter() === 'rainviewer' ? 'rainviewer' : null) {
   radarOrt = ort;
   zeichneQuelle(wahl, '');
-  $('radarOrt').textContent = ort.name;
-  $('radarInfo').textContent = 'Lade Radar …';
+  $('radarOrt').textContent = ortAnzeigename(ort.name);
+  $('radarInfo').textContent = t('radar.laedtRadar');
   $('radarZeit').textContent = '';
   $('radarBadge').hidden = true;
   $('radarSlider').disabled = true;
@@ -262,8 +263,8 @@ async function ladeRadar(ort, nummer, wahl = radarAnbieter() === 'rainviewer' ? 
     zeige(ort, d, wahl);
   } catch {
     if (nummer !== auftrag) return;
-    $('radarInfo').textContent = 'Radar nicht verfügbar. Bitte Internetverbindung prüfen.';
-    zeichneQuelle(wahl, wahl ? 'Antwortet nicht, bitte den anderen wählen.' : 'Kein Anbieter erreichbar.');
+    $('radarInfo').textContent = t('radar.nichtVerfuegbar');
+    zeichneQuelle(wahl, wahl ? t('radar.grund.antwortetNicht') : t('radar.grund.keinAnbieter'));
   }
 }
 
@@ -272,8 +273,8 @@ function zeige(ort, d, wahl) {
   entferneQuelle();
   daten = d;
   zeichneQuelle(d.quelle, wahl ? ''
-    : d.ersatz ? 'Automatisch: DWD über Bright Sky antwortet nicht'
-    : !imDwdGebiet(ort.lat, ort.lon) ? 'Der DWD deckt diesen Ort nicht ab'
+    : d.ersatz ? t('radar.grund.ersatz')
+    : !imDwdGebiet(ort.lat, ort.lon) ? t('radar.grund.nichtImGebiet')
     : '');
   baueKarte(ort);
 }
@@ -284,7 +285,7 @@ function baueKarte(ort) {
     karte = L.map('radarKarte', { minZoom: 4, maxZoom: 11, zoomSnap: 0.5, worldCopyJump: true });
     L.tileLayer(KARTE_URL, {
       maxZoom: 19, className: 'basiskarte',
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende',
+      attribution: t('radar.attribution.osm'),
     }).addTo(karte);
     karte.on('movestart', karteBewegtSich);
     karte.on('moveend', () => { if (offen && daten && ebenen.length) ladeNach(); });
@@ -296,7 +297,7 @@ function baueKarte(ort) {
   punkt = L.circleMarker([ort.lat, ort.lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#2d78c8', fillOpacity: 1 }).addTo(karte);
 
   punkt.bringToFront();
-  const attribution = daten.quelle === 'brightsky' ? 'Radar: DWD über Bright Sky' : 'Radar: RainViewer.com';
+  const attribution = daten.quelle === 'brightsky' ? t('radar.attribution.brightsky') : t('radar.attribution.rainviewer');
   karte.attributionControl.addAttribution(attribution);
   karte.attributionControl._radarText = attribution;
 
@@ -307,7 +308,7 @@ function baueKarte(ort) {
   slider.max = String(n - 1);
   slider.disabled = false;
   zeichneBalken();
-  $('radarInfo').textContent = 'Lade Bilder …';
+  $('radarInfo').textContent = t('radar.laedtBilder');
   zeigeBild(start);
   ladeNach();
   setzeFort();
@@ -338,7 +339,7 @@ export function initRadar() {
     entferneQuelle();
     daten = null;
     $('radarSlider').disabled = true;
-    $('radarInfo').textContent = k.dataset.quelle === 'brightsky' ? 'Lade DWD über Bright Sky …' : 'Lade RainViewer …';
+    $('radarInfo').textContent = k.dataset.quelle === 'brightsky' ? t('radar.laedtBrightsky') : t('radar.laedtRainviewer');
     ladeRadar(radarOrt, ++auftrag, k.dataset.quelle);
   });
   $('radarOrtKnopf').addEventListener('click', () => $('btnOrte').click());

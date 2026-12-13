@@ -1,0 +1,63 @@
+Drittanbieter-Hinweise · Third-party notices
+=============================================
+
+Cirrus (Web-App) und Nimbus (Android-App) enthalten die folgenden Bausteine
+anderer. Der eigene Code steht unter der MIT-Lizenz (siehe LICENSE).
+Daten und Quellen (Open-Meteo, DWD, RainViewer, OpenStreetMap, Copernicus,
+GeoNames) werden in der App unter "Verwendete Quellen" genannt.
+
+Cirrus (web app) and Nimbus (Android app) contain the following components
+by others. The app's own code is under the MIT licence (see LICENSE).
+Data sources are listed in the app under "Sources used".
+
+
+1. Leaflet 1.9.4 (Karten-Bibliothek · map library) - BSD-2-Clause
+   Copyright (c) 2010-2023, Volodymyr Agafonkin
+   Copyright (c) 2010-2011, CloudMade
+   Vollständiger Lizenztext · full licence text: lib/LICENSE-leaflet.txt
+   https://leafletjs.com/
+
+
+2. Capacitor 9.1.1 (@capacitor/android, @capacitor/core) - MIT   [nur Nimbus · Nimbus only]
+   https://capacitorjs.com/
+
+   MIT License
+
+   Copyright (c) 2017-present Drifty Co.
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+
+3. Android Jetpack / AndroidX (appcompat, coordinatorlayout, core-splashscreen,
+   activity, core, fragment, webkit) - Apache License 2.0   [nur Nimbus · Nimbus only]
+   Copyright (c) The Android Open Source Project
+   https://developer.android.com/jetpack/androidx
+   Lizenztext · licence text: https://www.apache.org/licenses/LICENSE-2.0
+
+
+4. Apache Cordova Android 15.1.0 (org.apache.cordova:framework) - Apache License 2.0   [nur Nimbus · Nimbus only]
+   Copyright (c) The Apache Software Foundation
+   https://cordova.apache.org/
+   Lizenztext · licence text: https://www.apache.org/licenses/LICENSE-2.0
+
+
+Hinweis: Die Apache-Lizenz 2.0 erlaubt Nutzung, Änderung und Weitergabe;
+die Bausteine werden unverändert verwendet.
+Note: The Apache License 2.0 permits use, modification and distribution;
+the components are used unmodified.

@@ -14,197 +14,204 @@
 <body data-zeit="tag">
   <header class="kopf">
     <div class="ortgruppe">
-    <button id="btnOrte" class="titel" aria-label="Ort wählen">
-      <span class="z1"><span id="ortName">Wetter</span><small id="ortLand" class="land" hidden></small><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.7" fill="#fff"/></svg></span>
+    <button id="btnOrte" class="titel" aria-label="Ort wählen" data-i18n-attr="aria-label:seite.kopf.ortWaehlen">
+      <span class="z1"><span id="ortName" data-i18n="seite.kopf.wetter">Wetter</span><small id="ortLand" class="land" hidden></small><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.7" fill="#fff"/></svg></span>
     </button>
     <button id="btnStern" class="symbol" hidden>☆</button>
     <small id="stand"></small>
     </div>
-    <button id="btnHier" class="symbol" aria-pressed="false" aria-label="Mein Standort"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5" fill="currentColor"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
-    <button id="btnReload" class="symbol" aria-label="Aktualisieren">⟳</button>
+    <button id="btnHier" class="symbol" aria-pressed="false" aria-label="Mein Standort" data-i18n-attr="aria-label:seite.kopf.meinStandort"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5" fill="currentColor"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+    <button id="btnReload" class="symbol" aria-label="Aktualisieren" data-i18n-attr="aria-label:seite.kopf.aktualisieren">⟳</button>
   </header>
   <nav id="chips" class="chips" hidden></nav>
   <div id="updateZeile" class="update-zeile" role="status" hidden></div>
 
-  <main id="inhalt"><p class="laedt">Lade …</p></main>
+  <main id="inhalt"><p class="laedt" data-i18n="seite.laden">Lade …</p></main>
 
   <footer class="fuss">
-    <button id="btnQuellenFuss">Verwendete Quellen</button> · <span id="version"></span>
+    <span data-i18n-html="seite.fuss.daten">Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></span> · <button id="btnQuellenFuss" data-i18n="seite.fuss.quellen">Verwendete Quellen</button> · <span id="version"></span>
   </footer>
 
   <div id="sheet" class="sheet" hidden>
     <div class="sheet-kopf">
-      <input id="suche" type="search" placeholder="Ort suchen …" autocomplete="off" autocapitalize="words" enterkeyhint="search">
-      <button id="btnZu" class="symbol" aria-label="Schließen">✕</button>
+      <input id="suche" type="search" placeholder="Ort suchen …" data-i18n-attr="placeholder:seite.suche.platzhalter" autocomplete="off" autocapitalize="words" enterkeyhint="search">
+      <button id="btnZu" class="symbol" aria-label="Schließen" data-i18n-attr="aria-label:seite.schliessen">✕</button>
     </div>
     <div id="sheetListe" class="sheet-liste"></div>
   </div>
 
   <div id="radar" class="radarseite" hidden>
     <div class="radarkopf">
-      <button id="btnRadarZu" class="symbol" aria-label="Zurück zur Übersicht">←</button>
-      <button id="radarOrtKnopf" class="radartitel" aria-label="Ort wählen"><b><span id="radarOrt"></span> ▾</b><small id="radarInfo"></small></button>
+      <button id="btnRadarZu" class="symbol" aria-label="Zurück zur Übersicht" data-i18n-attr="aria-label:seite.zurueckUebersicht">←</button>
+      <button id="radarOrtKnopf" class="radartitel" aria-label="Ort wählen" data-i18n-attr="aria-label:seite.kopf.ortWaehlen"><b><span id="radarOrt"></span> ▾</b><small id="radarInfo"></small></button>
     </div>
     <div id="radarKarte"></div>
     <div class="radarfuss">
       <div class="radarzeit"><b id="radarZeit"></b><span id="radarBadge" class="radarbadge" hidden></span></div>
       <div class="radarsteuerung">
-        <button id="btnRadarPlay" class="symbol" aria-label="Abspielen">▶</button>
+        <button id="btnRadarPlay" class="symbol" aria-label="Abspielen" data-i18n-attr="aria-label:seite.radar.abspielen">▶</button>
         <div id="radarBalken" class="radarbalken">
-          <input id="radarSlider" type="range" min="0" max="0" value="0" step="1" aria-label="Zeitpunkt" disabled>
+          <input id="radarSlider" type="range" min="0" max="0" value="0" step="1" aria-label="Zeitpunkt" data-i18n-attr="aria-label:seite.radar.zeitpunkt" disabled>
           <div class="radarmarken"><span id="radarVon"></span><b id="radarJetzt"></b><span id="radarBis"></span></div>
         </div>
       </div>
       <div class="radarquellzeile">
-      <div id="radarQuellen" class="reiter radarquellen" aria-label="Radar-Anbieter">
-        <button data-quelle="brightsky"><b>DWD über Bright Sky</b><span>mit Vorhersage</span></button>
-        <button data-quelle="rainviewer"><b>RainViewer</b><span>nur Rückblick</span></button>
+      <div id="radarQuellen" class="reiter radarquellen" aria-label="Radar-Anbieter" data-i18n-attr="aria-label:seite.radar.anbieter">
+        <button data-quelle="brightsky"><b data-i18n="seite.radar.dwdBrightsky">DWD über Bright Sky</b><span data-i18n="seite.radar.mitVorhersage">mit Vorhersage</span></button>
+        <button data-quelle="rainviewer"><b>RainViewer</b><span data-i18n="seite.radar.nurRueckblick">nur Rückblick</span></button>
       </div>
-      <button class="info-knopf" popovertarget="infoRadar" aria-label="Unterschiede der Anbieter">i</button>
+      <button class="info-knopf" popovertarget="infoRadar" aria-label="Unterschiede der Anbieter" data-i18n-attr="aria-label:seite.radar.unterschiede">i</button>
       </div>
       <small id="radarGrund"></small>
       <div id="infoRadar" class="info-popup" popover>
-        <p><b>DWD über Bright Sky</b>: Bright Sky gibt die Radardaten des Deutschen Wetterdienstes weiter. Rückblick 90 Min. und Vorhersage 2 Std., Schritte 5, 10 oder 15 Min., feines Raster (1 km). Nur Deutschland und Umgebung, Regen wird im Umkreis von 200 km um den Ort gezeigt.</p>
-        <p><b>RainViewer</b>: weltweit und meist schnell, aber nur die letzten 2 Std. in 10-Min.-Schritten, keine Vorhersage, gröberes Bild.</p>
-        <p>Beim Öffnen nimmt die App Bright Sky und weicht aus, wenn es nicht antwortet.</p>
+        <p data-i18n-html="seite.radar.info1"><b>DWD über Bright Sky</b>: Bright Sky gibt die Radardaten des Deutschen Wetterdienstes weiter. Rückblick 90 Min. und Vorhersage 2 Std., Schritte 5, 10 oder 15 Min., feines Raster (1 km). Nur Deutschland und Umgebung, Regen wird im Umkreis von 200 km um den Ort gezeigt.</p>
+        <p data-i18n-html="seite.radar.info2"><b>RainViewer</b>: weltweit und meist schnell, aber nur die letzten 2 Std. in 10-Min.-Schritten, keine Vorhersage, gröberes Bild.</p>
+        <p data-i18n="seite.radar.info3">Beim Öffnen nimmt die App Bright Sky und weicht aus, wenn es nicht antwortet.</p>
       </div>
-      <div id="radarSchritte" class="reiter" aria-label="Zeitschritt"></div>
-      <div class="radarlegende" aria-label="Regenstärke"><span>leicht</span><i></i><span>stark</span></div>
+      <div id="radarSchritte" class="reiter" aria-label="Zeitschritt" data-i18n-attr="aria-label:seite.radar.zeitschritt"></div>
+      <div class="radarlegende" aria-label="Regenstärke" data-i18n-attr="aria-label:seite.radar.regenstaerke"><span data-i18n="seite.radar.leicht">leicht</span><i></i><span data-i18n="seite.radar.stark">stark</span></div>
     </div>
   </div>
 
   <div id="einst" class="sheet" hidden>
     <div class="sheet-kopf">
-      <b class="einst-titel">Menü</b>
-      <button id="btnEinstZu" class="symbol" aria-label="Schließen">✕</button>
+      <b class="einst-titel" data-i18n="seite.menu.titel">Menü</b>
+      <button id="btnEinstZu" class="symbol" aria-label="Schließen" data-i18n-attr="aria-label:seite.schliessen">✕</button>
     </div>
-    <div class="sheet-liste menu-hilfe"><button id="btnHilfe" class="zeile"><span>❓</span><span><b>Hilfe</b><small>Installation und Bedienung</small></span></button></div>
+    <div class="sheet-liste menu-hilfe"><button id="btnHilfe" class="zeile"><span>❓</span><span><b data-i18n="seite.hilfe.titel">Hilfe</b><small data-i18n="seite.hilfe.untertitel">Installation und Bedienung</small></span></button></div>
     <div id="einstListe" class="sheet-liste"></div>
   </div>
 
   <div id="hilfe" class="sheet" hidden>
     <div class="sheet-kopf">
-      <b class="einst-titel">Hilfe</b>
-      <button id="btnHilfeZu" class="symbol" aria-label="Schließen">✕</button>
+      <b class="einst-titel" data-i18n="seite.hilfe.titel">Hilfe</b>
+      <button id="btnHilfeZu" class="symbol" aria-label="Schließen" data-i18n-attr="aria-label:seite.schliessen">✕</button>
     </div>
     <div id="hilfeInhalt" class="sheet-liste hilfetext"></div>
   </div>
 
   <div id="ueber" class="sheet" hidden>
     <div class="sheet-kopf">
-      <b class="einst-titel">Über diese App</b>
-      <button id="btnUeberZu" class="symbol" aria-label="Schließen">✕</button>
+      <b class="einst-titel" data-i18n="seite.ueber.titel">Über diese App</b>
+      <button id="btnUeberZu" class="symbol" aria-label="Schließen" data-i18n-attr="aria-label:seite.schliessen">✕</button>
     </div>
     <div class="sheet-liste hilfetext">
-      <p><b>Wetter</b><br>Unsere eigene Wetter-App: ohne Konto, ohne Werbung, mit 16 Tagen Vorschau.</p>
-      <p>Idee und Gestaltung: <b>Dieter Stolpmann</b><br>Gebaut zusammen mit <b>Claude Code</b></p>
-      <p>Nur für den privaten Gebrauch. Alle Angaben ohne Gewähr, bei Unwetter zählen die amtlichen Warnungen.</p>
-      <p>Link zum Weitergeben:<br><a href="https://is.gd/dieterswetter" target="_blank" rel="noopener">is.gd/dieterswetter</a></p>
-      <p class="hinweis">Woher die Daten kommen, steht im Menü unter „Verwendete Quellen“.</p>
+      <p data-i18n-html="seite.ueber.eigene"><b>Wetter</b><br>Unsere eigene Wetter-App: ohne Konto, ohne Werbung, mit 16 Tagen Vorschau.</p>
+      <p data-i18n-html="seite.ueber.idee">Idee und Gestaltung: <b>Dieter Stolpmann</b><br>Gebaut zusammen mit <b>Claude Code</b></p>
+      <p data-i18n-html="seite.ueber.lizenz">Quelltext und Lizenz (MIT): <a href="https://github.com/dieterstolpmann/wetter-app" target="_blank" rel="noopener">github.com/dieterstolpmann/wetter-app</a></p>
+      <p data-i18n="seite.ueber.gebrauch">Nur für den privaten Gebrauch. Alle Angaben ohne Gewähr, bei Unwetter zählen die amtlichen Warnungen.</p>
+      <p data-i18n-html="seite.ueber.link">Link zum Weitergeben:<br><a href="https://is.gd/dieterswetter" target="_blank" rel="noopener">is.gd/dieterswetter</a></p>
+      <p class="hinweis" data-i18n="seite.ueber.quellenHinweis">Woher die Daten kommen, steht im Menü unter „Verwendete Quellen“.</p>
     </div>
   </div>
 
   <div id="quellen" class="sheet" hidden>
     <div class="sheet-kopf">
-      <b class="einst-titel">Verwendete Quellen</b>
-      <button id="btnQuellenZu" class="symbol" aria-label="Schließen">✕</button>
+      <b class="einst-titel" data-i18n="seite.quellen.titel">Verwendete Quellen</b>
+      <button id="btnQuellenZu" class="symbol" aria-label="Schließen" data-i18n-attr="aria-label:seite.schliessen">✕</button>
     </div>
     <div class="sheet-liste hilfetext">
-      <h3>Vorhersage</h3>
-      <p><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0): aktuelles Wetter, Stunden, 16 Tage, Regen in 15-Minuten-Schritten, Schnee und Nullgradgrenze. Open-Meteo bereitet die Wettermodelle mehrerer Wetterdienste auf.</p>
-      <p>Der Modellvergleich zeigt: <b>ICON</b> (Deutscher Wetterdienst), <b>ECMWF</b> (Europäisches Zentrum für mittelfristige Wettervorhersage) und <b>GFS</b> (US-Wetterdienst NOAA).</p>
-      <h3>Regenradar</h3>
-      <p>In Deutschland: Radardaten des <a href="https://www.dwd.de/" target="_blank" rel="noopener">Deutschen Wetterdienstes</a> (DWD), bezogen über <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky</a>. Die Farben zeichnet die App selbst.</p>
-      <p>Sonst weltweit: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a>.</p>
-      <h3>Unwetterwarnungen</h3>
-      <p>Amtliche Warnungen des <a href="https://www.dwd.de/" target="_blank" rel="noopener">Deutschen Wetterdienstes</a> (DWD), bezogen über <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky</a>. Nur für Orte in Deutschland.</p>
-      <h3>Luft und Pollen</h3>
-      <p>Open-Meteo Air Quality mit Daten des europäischen Dienstes <a href="https://atmosphere.copernicus.eu/" target="_blank" rel="noopener">Copernicus (CAMS)</a>.</p>
-      <h3>Orte und Karte</h3>
-      <p>Ortssuche: Open-Meteo mit Daten von <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0).</p>
-      <p>Ortsname zum Standort und Kartenhintergrund: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende (ODbL). Kartendarstellung: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>.</p>
-      <h3>Datenschutz</h3>
-      <p>Um Wetter und Karte zu laden, schickt die App den gewählten Ort oder Kartenausschnitt an diese Dienste. Ein Konto gibt es nicht.</p>
+      <h3 data-i18n="seite.quellen.hVorhersage">Vorhersage</h3>
+      <p data-i18n-html="seite.quellen.openMeteo"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0): aktuelles Wetter, Stunden, 16 Tage, Regen in 15-Minuten-Schritten, Schnee und Nullgradgrenze. Open-Meteo bereitet die Wettermodelle mehrerer Wetterdienste auf.</p>
+      <p data-i18n-html="seite.quellen.modelle">Der Modellvergleich zeigt: <b>ICON</b> (Deutscher Wetterdienst), <b>ECMWF</b> (Europäisches Zentrum für mittelfristige Wettervorhersage) und <b>GFS</b> (US-Wetterdienst NOAA).</p>
+      <h3 data-i18n="seite.quellen.hRegenradar">Regenradar</h3>
+      <p data-i18n-html="seite.quellen.radarDe">In Deutschland: Radardaten des <a href="https://www.dwd.de/" target="_blank" rel="noopener">Deutschen Wetterdienstes</a> (DWD), bezogen über <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky</a>. Die Farben zeichnet die App selbst.</p>
+      <p data-i18n-html="seite.quellen.radarWelt">Sonst weltweit: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a>.</p>
+      <h3 data-i18n="seite.quellen.hWarnungen">Unwetterwarnungen</h3>
+      <p data-i18n-html="seite.quellen.warnungen">Amtliche Warnungen des <a href="https://www.dwd.de/" target="_blank" rel="noopener">Deutschen Wetterdienstes</a> (DWD), bezogen über <a href="https://brightsky.dev/" target="_blank" rel="noopener">Bright Sky</a>. Nur für Orte in Deutschland.</p>
+      <h3 data-i18n="seite.quellen.hLuft">Luft und Pollen</h3>
+      <p data-i18n-html="seite.quellen.luft">Open-Meteo Air Quality mit Daten des europäischen Dienstes <a href="https://atmosphere.copernicus.eu/" target="_blank" rel="noopener">Copernicus (CAMS)</a>.</p>
+      <h3 data-i18n="seite.quellen.hOrte">Orte und Karte</h3>
+      <p data-i18n-html="seite.quellen.ortssuche">Ortssuche: Open-Meteo mit Daten von <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0).</p>
+      <p data-i18n-html="seite.quellen.karte">Ortsname zum Standort und Kartenhintergrund: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende (ODbL). Kartendarstellung: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>.</p>
+      <p class="nur-nimbus" data-i18n-html="seite.quellen.nimbus">Nimbus enthält außerdem Capacitor (MIT) sowie AndroidX und Apache Cordova (Apache-2.0). Die Lizenztexte stehen in der Datei THIRD-PARTY-NOTICES.txt im <a href="https://github.com/dieterstolpmann/wetter-app" target="_blank" rel="noopener">Quelltext</a>.</p>
+      <h3 data-i18n="seite.quellen.hDatenschutz">Datenschutz</h3>
+      <p data-i18n="seite.quellen.datenschutz">Um Wetter und Karte zu laden, schickt die App den gewählten Ort oder Kartenausschnitt an diese Dienste. Ein Konto gibt es nicht.</p>
     </div>
   </div>
 
   <div id="installSeite" class="sheet" hidden>
     <div class="sheet-kopf">
-      <b class="einst-titel">Hol dir die Wetter-App aufs Handy</b>
-      <button id="btnInstallZu" class="symbol" aria-label="Schließen">✕</button>
+      <b class="einst-titel" data-i18n="seite.install.titel">Hol dir die Wetter-App aufs Handy</b>
+      <button id="btnInstallZu" class="symbol" aria-label="Schließen" data-i18n-attr="aria-label:seite.schliessen">✕</button>
     </div>
     <div class="sheet-liste hilfetext">
-      <p>Mit eigenem Symbol, im Vollbild, ohne App-Store und ohne Konto.</p>
-      <button id="btnInstallJetzt" class="knopf" hidden>App installieren</button>
-      <p id="installOhneKnopf" class="hinweis">So geht es:</p>
-      <p><b>Android:</b> Link in Chrome öffnen → ⋮ → „App installieren“</p>
-      <p><b>iPhone:</b> Link in Safari öffnen → Teilen-Symbol → „Zum Home-Bildschirm“</p>
-      <button id="btnInstallSpaeter" class="knopf">Später</button>
+      <p data-i18n="seite.install.symbol">Mit eigenem Symbol, im Vollbild, ohne App-Store und ohne Konto.</p>
+      <button id="btnInstallJetzt" class="knopf" hidden data-i18n="seite.install.jetzt">App installieren</button>
+      <p id="installOhneKnopf" class="hinweis" data-i18n="seite.install.soGehts">So geht es:</p>
+      <p data-i18n-html="seite.install.android"><b>Android:</b> Link in Chrome öffnen → ⋮ → „App installieren“</p>
+      <p data-i18n-html="seite.install.iphone"><b>iPhone:</b> Link in Safari öffnen → Teilen-Symbol → „Zum Home-Bildschirm“</p>
+      <button id="btnInstallSpaeter" class="knopf" data-i18n="seite.install.spaeter">Später</button>
     </div>
   </div>
 
   <div id="neu" class="sheet" hidden>
     <div class="sheet-kopf">
-      <b class="einst-titel">Neu in der Wetter-App</b>
-      <button id="btnNeuZu" class="symbol" aria-label="Schließen">✕</button>
+      <b class="einst-titel" data-i18n="seite.neu.titel">Neu in der Wetter-App</b>
+      <button id="btnNeuZu" class="symbol" aria-label="Schließen" data-i18n-attr="aria-label:seite.schliessen">✕</button>
     </div>
     <div class="sheet-liste hilfetext">
       <!-- Gegliedert nach Versionsgruppen, neueste oben (aufgeklappt). Einträge mit nur-nimbus / nur-cirrus sieht nur die jeweilige App (js/neu.js). -->
       <details class="neu-gruppe" open>
-        <summary><b>Version 55 bis 57</b><small>11. und 12.12.2026</small></summary>
-        <p>📈 <b>Diagramme neu</b><br>Zwei Diagramme übereinander, oben und unten frei wählbar, die Auswahl wird gemerkt. Dazu neue Kombis: Temperatur &amp; Niederschlag, Wind &amp; Böen, Sonne &amp; Wolken, Luftdruck &amp; -feuchte.</p>
-        <p>🔍 <b>Zeitachse zoomen</b><br>Mit + und − oder mit zwei Fingern stauchen und strecken, ↺ setzt zurück. Die Zoomstufe wird gemerkt. Am PC: Strg und Mausrad.</p>
-        <p>▶️ <b>Radar läuft von selbst</b><br>Beim Öffnen startet die Wiedergabe und läuft auch nach einem Wechsel von Anbieter oder Zeitschritt weiter. Nur Pause oder der Zeitregler halten sie an.</p>
-        <p>🌅 <b>Sonne und Mond im Stundenverlauf</b><br>Auf- und Untergang als kleine Symbole mit Uhrzeit zwischen den Stunden (im Menü abschaltbar).</p>
-        <p>🖼️ <b>Feinschliff</b><br>Größere Wetter-Icons, Skalenstriche im Temperaturbalken, Regenwerte in der Vorhersage auch bei leichtem Regen, „Schnee und Frost“ sauberer eingerückt.</p>
+        <summary data-i18n-html="seite.neu.g0.summary"><b>Version 58</b><small>13.12.2026</small></summary>
+        <p data-i18n-html="seite.neu.g0.p1">🌍 <b>Deutsch und Englisch</b><br>Die App gibt es jetzt auch auf Englisch. Umschalten ganz oben im Menü unter „Sprache · Language“. Deutsch bleibt Standard; Hilfe, Warnungen, Wettertexte und Diagramme sind vollständig übersetzt.</p>
+        <p class="nur-nimbus" data-i18n-html="seite.neu.g0.p2">↩️ <b>Zurück-Taste in Menüs</b><br>Im Menü, in der Hilfe und in den anderen Seiten schließt Zurück jetzt erst die Seite, statt die App zu beenden.</p>
       </details>
       <details class="neu-gruppe">
-        <summary><b>Version 52 bis 54</b><small>11.12.2026</small></summary>
-        <p>🌙 <b>Sonne und Mond</b><br>Beim Wischen durch die Stunden wandert die Sonne mit, nachts der Mond, mit seiner echten Phase von der Sichel bis zum Vollmond. Ein Wetterwechsel blendet weich über.</p>
-        <p>☰ <b>Leiste unten</b><br>Bleibt jetzt auch im Radar und in der Tagesansicht sichtbar (im Menü abschaltbar).</p>
-        <p class="nur-nimbus">🎨 <b>App-Symbol</b><br>Vier Motive zur Wahl: Menü → App-Symbol.</p>
-        <p class="nur-nimbus">↩️ <b>Zurück-Taste</b><br>Führt innerhalb der App zurück, statt sie zu schließen.</p>
+        <summary data-i18n-html="seite.neu.g1.summary"><b>Version 55 bis 57</b><small>11. und 12.12.2026</small></summary>
+        <p data-i18n-html="seite.neu.g1.p1">📈 <b>Diagramme neu</b><br>Zwei Diagramme übereinander, oben und unten frei wählbar, die Auswahl wird gemerkt. Dazu neue Kombis: Temperatur &amp; Niederschlag, Wind &amp; Böen, Sonne &amp; Wolken, Luftdruck &amp; -feuchte.</p>
+        <p data-i18n-html="seite.neu.g1.p2">🔍 <b>Zeitachse zoomen</b><br>Mit + und − oder mit zwei Fingern stauchen und strecken, ↺ setzt zurück. Die Zoomstufe wird gemerkt. Am PC: Strg und Mausrad.</p>
+        <p data-i18n-html="seite.neu.g1.p3">▶️ <b>Radar läuft von selbst</b><br>Beim Öffnen startet die Wiedergabe und läuft auch nach einem Wechsel von Anbieter oder Zeitschritt weiter. Nur Pause oder der Zeitregler halten sie an.</p>
+        <p data-i18n-html="seite.neu.g1.p4">🌅 <b>Sonne und Mond im Stundenverlauf</b><br>Auf- und Untergang als kleine Symbole mit Uhrzeit zwischen den Stunden (im Menü abschaltbar).</p>
+        <p data-i18n-html="seite.neu.g1.p5">🖼️ <b>Feinschliff</b><br>Größere Wetter-Icons, Skalenstriche im Temperaturbalken, Regenwerte in der Vorhersage auch bei leichtem Regen, „Schnee und Frost“ sauberer eingerückt.</p>
       </details>
       <details class="neu-gruppe">
-        <summary><b>Version 48 bis 51</b><small>9. und 10.12.2026</small></summary>
-        <p class="nur-cirrus">📱 <b>Cirrus und Nimbus</b><br>Die Web-App heißt jetzt Cirrus. Für Android gibt es sie auch als App „Nimbus“ mit Widgets für den Startbildschirm: Menü → „Nimbus installieren“.</p>
-        <p class="nur-nimbus">🧩 <b>Widgets</b><br>Fünf Größen für den Startbildschirm, je Widget Ort, Farbe und Transparenz einstellbar. Lange auf den Startbildschirm drücken → Widgets → Nimbus.</p>
-        <p class="nur-nimbus">⬆️ <b>Updates</b><br>Nimbus meldet neue Versionen selbst, Installation mit einem Tipp bestätigen.</p>
-        <p>📍 <b>Kopfzeile</b><br>Der Stern beim Ortsnamen merkt den Ort, das Fadenkreuz wählt „Mein Standort“. Orte im Ausland tragen ein Länderkürzel (z. B. „US“).</p>
-        <p>ℹ️ <b>Erklärungen</b><br>Das kleine „i“ in jeder Kachel erklärt, was du siehst.</p>
-        <p>🔄 <b>Einstellungen übertragen</b><br>Im Menü: Favoriten und Einstellungen auf ein anderes Gerät mitnehmen oder alles zurücksetzen, jeweils mit Rückgängig.</p>
+        <summary data-i18n-html="seite.neu.g2.summary"><b>Version 52 bis 54</b><small>11.12.2026</small></summary>
+        <p data-i18n-html="seite.neu.g2.p1">🌙 <b>Sonne und Mond</b><br>Beim Wischen durch die Stunden wandert die Sonne mit, nachts der Mond, mit seiner echten Phase von der Sichel bis zum Vollmond. Ein Wetterwechsel blendet weich über.</p>
+        <p data-i18n-html="seite.neu.g2.p2">☰ <b>Leiste unten</b><br>Bleibt jetzt auch im Radar und in der Tagesansicht sichtbar (im Menü abschaltbar).</p>
+        <p class="nur-nimbus" data-i18n-html="seite.neu.g2.p3">🎨 <b>App-Symbol</b><br>Vier Motive zur Wahl: Menü → App-Symbol.</p>
+        <p class="nur-nimbus" data-i18n-html="seite.neu.g2.p4">↩️ <b>Zurück-Taste</b><br>Führt innerhalb der App zurück, statt sie zu schließen.</p>
       </details>
       <details class="neu-gruppe">
-        <summary><b>Version 40 bis 47</b><small>8. und 9.12.2026</small></summary>
-        <p>⚠️ <b>Unwetterwarnungen</b><br>Amtliche Warnungen des DWD (nur Deutschland), auch für markierte Favoriten.</p>
-        <p>📅 <b>Tagesansicht</b><br>Tippe in der Vorhersage auf einen Tag: Himmel und kurze Zeilen zu Regen, Wind und Sonne. Die Temperaturbalken liegen auf einer gemeinsamen Skala.</p>
-        <p>❄️ <b>Schnee-Kachel</b><br>Erscheint nur bei Schnee oder Frost in der Nähe, im Menü einstellbar.</p>
-        <p>⭐ <b>Orte</b><br>Orte oben in der Zeile per Halten und Ziehen sortieren.</p>
+        <summary data-i18n-html="seite.neu.g3.summary"><b>Version 48 bis 51</b><small>9. und 10.12.2026</small></summary>
+        <p class="nur-cirrus" data-i18n-html="seite.neu.g3.p1">📱 <b>Cirrus und Nimbus</b><br>Die Web-App heißt jetzt Cirrus. Für Android gibt es sie auch als App „Nimbus“ mit Widgets für den Startbildschirm: Menü → „Nimbus installieren“.</p>
+        <p class="nur-nimbus" data-i18n-html="seite.neu.g3.p2">🧩 <b>Widgets</b><br>Fünf Größen für den Startbildschirm, je Widget Ort, Farbe und Transparenz einstellbar. Lange auf den Startbildschirm drücken → Widgets → Nimbus.</p>
+        <p class="nur-nimbus" data-i18n-html="seite.neu.g3.p3">⬆️ <b>Updates</b><br>Nimbus meldet neue Versionen selbst, Installation mit einem Tipp bestätigen.</p>
+        <p data-i18n-html="seite.neu.g3.p4">📍 <b>Kopfzeile</b><br>Der Stern beim Ortsnamen merkt den Ort, das Fadenkreuz wählt „Mein Standort“. Orte im Ausland tragen ein Länderkürzel (z. B. „US“).</p>
+        <p data-i18n-html="seite.neu.g3.p5">ℹ️ <b>Erklärungen</b><br>Das kleine „i“ in jeder Kachel erklärt, was du siehst.</p>
+        <p data-i18n-html="seite.neu.g3.p6">🔄 <b>Einstellungen übertragen</b><br>Im Menü: Favoriten und Einstellungen auf ein anderes Gerät mitnehmen oder alles zurücksetzen, jeweils mit Rückgängig.</p>
       </details>
       <details class="neu-gruppe">
-        <summary><b>Bis Version 39</b><small>6. bis 8.12.2026</small></summary>
-        <p>🌤️ <b>Wetterkachel</b><br>Der gezeichnete Himmel zeigt das Wetter, Bild und Werte folgen der gewählten Stunde.</p>
-        <p>📈 <b>Diagramme</b><br>Temperatur, Regen, Wind und mehr im Verlauf.</p>
-        <p>🌧️ <b>Regenradar</b><br>In Deutschland mit Rückblick und etwa 2 Stunden Vorschau.</p>
-        <p>☰ <b>Leiste unten</b><br>Wetter, Diagramme, Radar und Menü, dort auch °C/°F und Windeinheit.</p>
+        <summary data-i18n-html="seite.neu.g4.summary"><b>Version 40 bis 47</b><small>8. und 9.12.2026</small></summary>
+        <p data-i18n-html="seite.neu.g4.p1">⚠️ <b>Unwetterwarnungen</b><br>Amtliche Warnungen des DWD (nur Deutschland), auch für markierte Favoriten.</p>
+        <p data-i18n-html="seite.neu.g4.p2">📅 <b>Tagesansicht</b><br>Tippe in der Vorhersage auf einen Tag: Himmel und kurze Zeilen zu Regen, Wind und Sonne. Die Temperaturbalken liegen auf einer gemeinsamen Skala.</p>
+        <p data-i18n-html="seite.neu.g4.p3">❄️ <b>Schnee-Kachel</b><br>Erscheint nur bei Schnee oder Frost in der Nähe, im Menü einstellbar.</p>
+        <p data-i18n-html="seite.neu.g4.p4">⭐ <b>Orte</b><br>Orte oben in der Zeile per Halten und Ziehen sortieren.</p>
       </details>
-      <button id="btnNeuLos" class="knopf">Los geht’s</button>
+      <details class="neu-gruppe">
+        <summary data-i18n-html="seite.neu.g5.summary"><b>Bis Version 39</b><small>6. bis 8.12.2026</small></summary>
+        <p data-i18n-html="seite.neu.g5.p1">🌤️ <b>Wetterkachel</b><br>Der gezeichnete Himmel zeigt das Wetter, Bild und Werte folgen der gewählten Stunde.</p>
+        <p data-i18n-html="seite.neu.g5.p2">📈 <b>Diagramme</b><br>Temperatur, Regen, Wind und mehr im Verlauf.</p>
+        <p data-i18n-html="seite.neu.g5.p3">🌧️ <b>Regenradar</b><br>In Deutschland mit Rückblick und etwa 2 Stunden Vorschau.</p>
+        <p data-i18n-html="seite.neu.g5.p4">☰ <b>Leiste unten</b><br>Wetter, Diagramme, Radar und Menü, dort auch °C/°F und Windeinheit.</p>
+      </details>
+      <button id="btnNeuLos" class="knopf" data-i18n="seite.neu.los">Los geht’s</button>
     </div>
   </div>
 
   <div id="tagSeite" class="tagseite" hidden>
     <div class="tagoben">
     <div class="tagkopf">
-      <button id="btnTagZu" class="symbol" aria-label="Zurück zur Übersicht">←</button>
+      <button id="btnTagZu" class="symbol" aria-label="Zurück zur Übersicht" data-i18n-attr="aria-label:seite.zurueckUebersicht">←</button>
       <div class="tagtitel"><b id="tagName"></b><small id="tagDatum"></small></div>
-      <button id="btnTagVor" class="symbol" aria-label="Voriger Tag">‹</button>
-      <button id="btnTagNach" class="symbol" aria-label="Nächster Tag">›</button>
+      <button id="btnTagVor" class="symbol" aria-label="Voriger Tag" data-i18n-attr="aria-label:seite.tag.voriger">‹</button>
+      <button id="btnTagNach" class="symbol" aria-label="Nächster Tag" data-i18n-attr="aria-label:seite.tag.naechster">›</button>
     </div>
-    <nav id="tagLeiste" class="tagleiste" aria-label="Tage"></nav>
+    <nav id="tagLeiste" class="tagleiste" aria-label="Tage" data-i18n-attr="aria-label:seite.tag.tage"></nav>
     <div id="tagReiter" class="reiter" role="tablist">
-      <button data-reiter="ueberblick" role="tab">Überblick</button>
-      <button data-reiter="stuendlich" role="tab">Stündlich</button>
-      <button data-reiter="dreistuendlich" role="tab">3-stündlich</button>
+      <button data-reiter="ueberblick" role="tab" data-i18n="seite.tag.ueberblick">Überblick</button>
+      <button data-reiter="stuendlich" role="tab" data-i18n="seite.tag.stuendlich">Stündlich</button>
+      <button data-reiter="dreistuendlich" role="tab" data-i18n="seite.tag.dreistuendlich">3-stündlich</button>
     </div>
     </div>
     <div id="tagInhalt" class="taginhalt"></div>
@@ -214,25 +221,25 @@
     <div class="dia-kopf">
       <button id="diaOrtKnopf" class="dia-ort"><b id="diaOrt"></b> ▾</button>
       <small id="diaZeit" aria-live="polite"></small>
-      <span class="dia-zoom"><button id="diaReset" class="blass" aria-label="Zoom zurücksetzen">↺</button><button id="diaMinus" aria-label="Zeitachse stauchen">−</button><button id="diaPlus" aria-label="Zeitachse strecken">+</button></span>
-      <button class="info-knopf" popovertarget="infoDia" aria-label="Erklärung zu den Diagrammen">i</button></div>
+      <span class="dia-zoom"><button id="diaReset" class="blass" aria-label="Zoom zurücksetzen" data-i18n-attr="aria-label:seite.dia.zoomReset">↺</button><button id="diaMinus" aria-label="Zeitachse stauchen" data-i18n-attr="aria-label:seite.dia.stauchen">−</button><button id="diaPlus" aria-label="Zeitachse strecken" data-i18n-attr="aria-label:seite.dia.strecken">+</button></span>
+      <button class="info-knopf" popovertarget="infoDia" aria-label="Erklärung zu den Diagrammen" data-i18n-attr="aria-label:seite.dia.erklaerung">i</button></div>
     <div id="infoDia" class="info-popup" popover></div>
-    <section class="dia-feld dia-gross" aria-label="Oberes Diagramm">
-      <div class="dia-feldkopf"><div class="dia-wahlbox"><button class="dia-wahl" aria-haspopup="listbox" aria-label="Oberes Diagramm wählen"><span></span> ▾</button><div class="dia-menue" role="listbox" hidden></div></div><div class="dia-werte"></div></div>
+    <section class="dia-feld dia-gross" aria-label="Oberes Diagramm" data-i18n-attr="aria-label:seite.dia.oberes">
+      <div class="dia-feldkopf"><div class="dia-wahlbox"><button class="dia-wahl" aria-haspopup="listbox" aria-label="Oberes Diagramm wählen" data-i18n-attr="aria-label:seite.dia.oberesWaehlen"><span></span> ▾</button><div class="dia-menue" role="listbox" hidden></div></div><div class="dia-werte"></div></div>
       <div class="dia-flaeche"><div class="dia-achse"></div><div class="dia-rollen"></div><div class="dia-achse2"></div></div>
     </section>
-    <section class="dia-feld dia-klein" aria-label="Unteres Diagramm">
-      <div class="dia-feldkopf"><div class="dia-wahlbox"><button class="dia-wahl" aria-haspopup="listbox" aria-label="Unteres Diagramm wählen"><span></span> ▾</button><div class="dia-menue" role="listbox" hidden></div></div><div class="dia-werte"></div></div>
+    <section class="dia-feld dia-klein" aria-label="Unteres Diagramm" data-i18n-attr="aria-label:seite.dia.unteres">
+      <div class="dia-feldkopf"><div class="dia-wahlbox"><button class="dia-wahl" aria-haspopup="listbox" aria-label="Unteres Diagramm wählen" data-i18n-attr="aria-label:seite.dia.unteresWaehlen"><span></span> ▾</button><div class="dia-menue" role="listbox" hidden></div></div><div class="dia-werte"></div></div>
       <div class="dia-flaeche"><div class="dia-achse"></div><div class="dia-rollen"></div><div class="dia-achse2"></div></div>
     </section>
     <div id="diaSchritt" class="reiter"></div>
   </div>
 
-  <nav class="leiste" aria-label="Bereiche">
-    <button id="navStart" class="an"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 2v1M2 8h1M3.8 3.8l.7.7M12.2 3.8l-.7.7"/><path d="M9 20h8a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.4 1.4A3.4 3.4 0 0 0 9 20z"/></svg><span>Wetter</span></button>
-    <button id="navDia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18"/><path d="M6 15c3-8 5 2 8-3s4-5 6-4"/></svg><span>Diagramme</span></button>
-    <button id="navRadar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg><span>Radar</span></button>
-    <button id="btnEinst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menü</span></button>
+  <nav class="leiste" aria-label="Bereiche" data-i18n-attr="aria-label:seite.nav.bereiche">
+    <button id="navStart" class="an"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 2v1M2 8h1M3.8 3.8l.7.7M12.2 3.8l-.7.7"/><path d="M9 20h8a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.4 1.4A3.4 3.4 0 0 0 9 20z"/></svg><span data-i18n="seite.nav.wetter">Wetter</span></button>
+    <button id="navDia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18"/><path d="M6 15c3-8 5 2 8-3s4-5 6-4"/></svg><span data-i18n="seite.nav.diagramme">Diagramme</span></button>
+    <button id="navRadar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg><span data-i18n="seite.nav.radar">Radar</span></button>
+    <button id="btnEinst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="seite.nav.menue">Menü</span></button>
   </nav>
 
   <script src="version.js"></script>

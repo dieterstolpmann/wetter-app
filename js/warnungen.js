@@ -2,6 +2,10 @@
 // Auf der Startseite ein schmaler Streifen, nur wenn etwas vorliegt; Antippen zeigt die ganzen Texte.
 import { einstellung, warnOrte, ortKey } from './store.js';
 import { esc } from './ui.js';
+import { t, sprache, locale, uhrzeit } from './i18n.js';
+
+// DWD-Felder gibt es auf Deutsch und Englisch (z. B. event_de / event_en); in anderen Sprachen oder wenn leer: Deutsch.
+const feld = (a, name) => a[`${name}_${sprache()}`] || a[`${name}_de`] || '';
 
 // DWD-Warnstufen 1 bis 4
 const STUFEN = { minor: 1, moderate: 2, severe: 3, extreme: 4 };
@@ -12,14 +16,14 @@ export async function ladeWarnungen(lat, lon) {
   if (!antwort.ok) throw new Error('Serverfehler ' + antwort.status);
   const d = await antwort.json();
   const g = d.location || {};
-  const gebiet = g.name_short ? g.name_short + (g.district && g.district !== g.name_short ? ` (Kreis ${g.district})` : '') : '';
+  const gebiet = g.name_short ? (g.district && g.district !== g.name_short ? t('warnungen.gebiet', { kurz: g.name_short, kreis: g.district }) : g.name_short) : '';
   return (d.alerts || []).filter(a => a.status === 'actual').map(a => ({
     gebiet,
     stufe: STUFEN[a.severity] || 1,
-    ereignis: a.event_de || 'Warnung',
-    titel: a.headline_de || '',
-    text: a.description_de || '',
-    rat: a.instruction_de || '',
+    ereignis: feld(a, 'event') || t('warnungen.warnung'),
+    titel: feld(a, 'headline'),
+    text: feld(a, 'description'),
+    rat: feld(a, 'instruction'),
     von: a.onset || a.effective,
     bis: a.expires,
   }));
@@ -31,12 +35,12 @@ const schoen = s => s.toLowerCase().replace(/(^|[\s/(-])(\p{L})/gu, (_, vor, b) 
 // "18:00" (heute) oder "Mi 06:00"
 function zeit(iso) {
   const d = new Date(iso);
-  const uhr = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  const uhr = uhrzeit(d.getTime());
   return d.toDateString() === new Date().toDateString() ? uhr
-    : `${d.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '')} ${uhr}`;
+    : `${d.toLocaleDateString(locale(), { weekday: 'short' }).replace('.', '')} ${uhr}`;
 }
 const beginnt = w => Date.parse(w.von) > Date.now();
-const zeitraum = w => [beginnt(w) ? `ab ${zeit(w.von)}` : '', w.bis ? `bis ${zeit(w.bis)}` : ''].filter(Boolean).join(' ');
+const zeitraum = w => [beginnt(w) ? t('warnungen.ab', { zeit: zeit(w.von) }) : '', w.bis ? t('warnungen.bis', { zeit: zeit(w.bis) }) : ''].filter(Boolean).join(' ');
 
 // Warnungen der im Menü gewählten Orte holen. Antwortet ein Ort nicht, gilt sein zuletzt gespeicherter Stand.
 export function ladeWarnOrte(aktuellerOrt, alt = []) {
@@ -58,11 +62,11 @@ function streifen(liste) {
     <summary><span>⚠️ ${erste.ort ? `${esc(erste.ort)}: ` : ''}<b>${esc(schoen(erste.ereignis))}</b> ${esc(zeitraum(erste))}</span>${liste.length > 1 ? `<em>+${liste.length - 1}</em>` : ''}</summary>
     ${liste.map(w => `<div class="warntext stufe${w.stufe}">
       <b>${esc(w.titel || schoen(w.ereignis))}</b>
-      <small>${w.gebiet ? `Gilt für ${esc(w.gebiet)} · ` : ''}${esc(zeitraum(w))}</small>
+      <small>${w.gebiet ? t('warnungen.giltFuer', { gebiet: esc(w.gebiet) }) : ''}${esc(zeitraum(w))}</small>
       <p>${esc(w.text)}</p>
       ${w.rat ? `<p class="rat">${esc(w.rat)}</p>` : ''}
     </div>`).join('')}
-    <small class="warnquelle">Amtliche Warnungen: Deutscher Wetterdienst</small>
+    <small class="warnquelle">${t('warnungen.quelle')}</small>
   </details>`;
 }
 

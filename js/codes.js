@@ -1,4 +1,5 @@
-// Wetter-Codes (WMO) von Open-Meteo -> deutscher Text und eigenes Symbol (SVG, auf jedem Gerät gleich).
+import { t } from './i18n.js';
+// Wetter-Codes (WMO) von Open-Meteo -> Text in der gewählten Sprache und eigenes Symbol (SVG, auf jedem Gerät gleich).
 const WEISS = '#f4f7fb', GRAU = '#bcc8da', DUNKEL = '#8d9bb3', GELB = '#ffd54a', MOND = '#f7e9a8', BLAU = '#6ec1ff';
 
 const svg = inner => `<svg class="wi" viewBox="0 0 64 64" aria-hidden="true">${inner}</svg>`;
@@ -38,45 +39,45 @@ const ikone = {
 
 // code: [Text, Symbol am Tag, Symbol in der Nacht]
 const TABELLE = {
-  0:  ['Klar', 'sonne', 'mond'],
-  1:  ['Überwiegend klar', 'sonneWolke', 'mondWolke'],
-  2:  ['Teils bewölkt', 'sonneWolke2', 'mondWolke2'],
-  3:  ['Bedeckt', 'wolke', 'wolke'],
-  45: ['Nebel', 'nebel', 'nebel'],
-  48: ['Reifnebel', 'nebel', 'nebel'],
-  51: ['Leichter Nieselregen', 'niesel', 'niesel'],
-  53: ['Nieselregen', 'niesel', 'niesel'],
-  55: ['Starker Nieselregen', 'regen', 'regen'],
-  56: ['Gefrierender Nieselregen', 'eisregen', 'eisregen'],
-  57: ['Starker gefr. Nieselregen', 'eisregen', 'eisregen'],
-  61: ['Leichter Regen', 'schauerSonne', 'schauerMond'],
-  63: ['Regen', 'regen', 'regen'],
-  65: ['Starker Regen', 'starkregen', 'starkregen'],
-  66: ['Gefrierender Regen', 'eisregen', 'eisregen'],
-  67: ['Starker gefr. Regen', 'eisregen', 'eisregen'],
-  71: ['Leichter Schneefall', 'schnee', 'schnee'],
-  73: ['Schneefall', 'schnee', 'schnee'],
-  75: ['Starker Schneefall', 'starkschnee', 'starkschnee'],
-  77: ['Schneegriesel', 'schnee', 'schnee'],
-  80: ['Leichte Regenschauer', 'schauerSonne', 'schauerMond'],
-  81: ['Regenschauer', 'regen', 'regen'],
-  82: ['Starke Regenschauer', 'starkregen', 'starkregen'],
-  85: ['Leichte Schneeschauer', 'schnee', 'schnee'],
-  86: ['Starke Schneeschauer', 'starkschnee', 'starkschnee'],
-  95: ['Gewitter', 'gewitter', 'gewitter'],
-  96: ['Gewitter mit Hagel', 'gewitterHagel', 'gewitterHagel'],
-  99: ['Starkes Gewitter mit Hagel', 'gewitterHagel', 'gewitterHagel'],
+  0:  [t('codes.c0'), 'sonne', 'mond'],
+  1:  [t('codes.c1'), 'sonneWolke', 'mondWolke'],
+  2:  [t('codes.c2'), 'sonneWolke2', 'mondWolke2'],
+  3:  [t('codes.c3'), 'wolke', 'wolke'],
+  45: [t('codes.c45'), 'nebel', 'nebel'],
+  48: [t('codes.c48'), 'nebel', 'nebel'],
+  51: [t('codes.c51'), 'niesel', 'niesel'],
+  53: [t('codes.c53'), 'niesel', 'niesel'],
+  55: [t('codes.c55'), 'regen', 'regen'],
+  56: [t('codes.c56'), 'eisregen', 'eisregen'],
+  57: [t('codes.c57'), 'eisregen', 'eisregen'],
+  61: [t('codes.c61'), 'schauerSonne', 'schauerMond'],
+  63: [t('codes.c63'), 'regen', 'regen'],
+  65: [t('codes.c65'), 'starkregen', 'starkregen'],
+  66: [t('codes.c66'), 'eisregen', 'eisregen'],
+  67: [t('codes.c67'), 'eisregen', 'eisregen'],
+  71: [t('codes.c71'), 'schnee', 'schnee'],
+  73: [t('codes.c73'), 'schnee', 'schnee'],
+  75: [t('codes.c75'), 'starkschnee', 'starkschnee'],
+  77: [t('codes.c77'), 'schnee', 'schnee'],
+  80: [t('codes.c80'), 'schauerSonne', 'schauerMond'],
+  81: [t('codes.c81'), 'regen', 'regen'],
+  82: [t('codes.c82'), 'starkregen', 'starkregen'],
+  85: [t('codes.c85'), 'schnee', 'schnee'],
+  86: [t('codes.c86'), 'starkschnee', 'starkschnee'],
+  95: [t('codes.c95'), 'gewitter', 'gewitter'],
+  96: [t('codes.c96'), 'gewitterHagel', 'gewitterHagel'],
+  99: [t('codes.c99'), 'gewitterHagel', 'gewitterHagel'],
 };
 
 export function beschreibung(code, istTag = 1) {
-  const e = TABELLE[code] || ['Unbekannt', 'wolke', 'wolke'];
+  const e = TABELLE[code] || [t('codes.unbekannt'), 'wolke', 'wolke'];
   return { text: e[0], icon: ikone[istTag ? e[1] : e[2]] };
 }
 
 // Nur für Tests/Übersicht: alle Symbole.
 export const ALLE_IKONEN = ikone;
 
-const RICHTUNGEN = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
+const RICHTUNGEN = t('codes.richtungen').split(',');
 export function windrichtung(grad) {
   return RICHTUNGEN[Math.round(grad / 45) % 8];
 }

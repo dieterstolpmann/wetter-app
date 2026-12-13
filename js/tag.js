@@ -5,22 +5,23 @@ import { esc, infoKnopf } from './ui.js';
 import { himmelArt, himmelBild } from './himmel.js';
 import { renderModelle } from './extras.js';
 import { grad, wind as tempo, windZahl } from './einheiten.js';
+import { t, locale, dezimal } from './i18n.js';
 
 const r = x => Math.round(x);
 const ok = x => x !== null && x !== undefined && !Number.isNaN(x);
 const prozent = x => (ok(x) ? `${r(x)} %` : '–');
-const mm = x => (ok(x) ? `${x >= 10 ? r(x) : x.toFixed(1)} mm` : '–');
+const mm = x => (ok(x) ? `${x >= 10 ? r(x) : dezimal(x, 1)} mm` : '–');
 const mittel = a => { const l = a.filter(ok); return l.length ? l.reduce((s, x) => s + x, 0) / l.length : null; };
 const hoechst = a => { const l = a.filter(ok); return l.length ? Math.max(...l) : null; };
 const summe = a => { const l = a.filter(ok); return l.length ? l.reduce((s, x) => s + x, 0) : null; };
 
-const langDatum = iso => new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+const langDatum = iso => new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
   .format(new Date(iso.slice(0, 10) + 'T00:00:00Z'));
-const kurzTag = iso => new Intl.DateTimeFormat('de-DE', { weekday: 'short', timeZone: 'UTC' })
+const kurzTag = iso => new Intl.DateTimeFormat(locale(), { weekday: 'short', timeZone: 'UTC' })
   .format(new Date(iso.slice(0, 10) + 'T00:00:00Z')).replace('.', '');
-const tagZahl = iso => iso.slice(8, 10) + '.';
-const tagName = (iso, i) => (i === 0 ? 'Heute' : i === 1 ? 'Morgen'
-  : new Intl.DateTimeFormat('de-DE', { weekday: 'long', timeZone: 'UTC' }).format(new Date(iso.slice(0, 10) + 'T00:00:00Z')));
+const tagZahl = iso => t('tag.tagZahl', { tag: iso.slice(8, 10) });
+const tagName = (iso, i) => (i === 0 ? t('tag.heute') : i === 1 ? t('tag.morgen')
+  : new Intl.DateTimeFormat(locale(), { weekday: 'long', timeZone: 'UTC' }).format(new Date(iso.slice(0, 10) + 'T00:00:00Z')));
 
 // Spalte `name` der Stundenwerte von Stunde `von` bis `bis` (ohne bis) des Tages, der bei Index `s` beginnt.
 const spalte = (h, name, s, von, bis) => (h[name] || []).slice(s + von, s + bis);
@@ -55,7 +56,7 @@ export function kopfText(d, i) {
 export function tageLeiste(d, aktiv) {
   return d.daily.time.map((z, i) =>
     `<button class="tl${i === aktiv ? ' an' : ''}" data-tag="${i}" aria-label="${esc(tagName(z, i))}">
-       <span>${i === 0 ? 'Heute' : i === 1 ? 'Morgen' : kurzTag(z)}</span><small>${tagZahl(z)}</small></button>`).join('');
+       <span>${i === 0 ? t('tag.heute') : i === 1 ? t('tag.morgen') : kurzTag(z)}</span><small>${tagZahl(z)}</small></button>`).join('');
 }
 
 // ---------- Reiter 1: Überblick ----------
@@ -89,7 +90,7 @@ function diagramm(d, i, s) {
   const yLinien = [tmin, Math.round((tmin + tmax) / 2), tmax].map(v =>
     `<line x1="${links}" x2="${W - rechts}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#fff" opacity=".12"/>
      <text x="${links - 5}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end" class="dg-achse">${grad(v)}</text>`).join('');
-  return `<svg class="diagramm" viewBox="0 0 ${W} ${H}" role="img" aria-label="Temperatur- und Regenverlauf des Tages">
+  return `<svg class="diagramm" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('tag.diagramm.aria')}">
     ${yLinien}${jetzt}
     <path d="${flaeche}" fill="#ffd54a" opacity=".13"/>${balken}
     <path d="${linie}" fill="none" stroke="#ffd54a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
@@ -98,11 +99,11 @@ function diagramm(d, i, s) {
 }
 
 function ueberblick(d, i) {
-  const t = d.daily, h = d.hourly, s = tagStart(d, i);
-  const b = beschreibung(t.weather_code[i], 1);
-  const tagWert = name => (t[name] ? t[name][i] : null);
+  const td = d.daily, h = d.hourly, s = tagStart(d, i);
+  const b = beschreibung(td.weather_code[i], 1);
+  const tagWert = name => (td[name] ? td[name][i] : null);
 
-  const abschnitte = [['Nacht', 0, 6], ['Morgen', 6, 12], ['Nachmittag', 12, 18], ['Abend', 18, 24]].map(([name, von, bis]) => {
+  const abschnitte = [[t('tag.abschnitt.nacht'), 0, 6], [t('tag.abschnitt.morgen'), 6, 12], [t('tag.abschnitt.nachmittag'), 12, 18], [t('tag.abschnitt.abend'), 18, 24]].map(([name, von, bis]) => {
     if (s < 0) return '';
     const sy = symbol(h, s, von, bis);
     const regen = hoechst(spalte(h, 'precipitation_probability', s, von, bis));
@@ -114,7 +115,7 @@ function ueberblick(d, i) {
   }).join('');
 
   const sonne = tagWert('sunshine_duration');
-  const sonneText = ok(sonne) && sonne < 60 ? 'keine' : ok(sonne) ? `${Math.floor(sonne / 3600)} h ${String(Math.round((sonne % 3600) / 60)).padStart(2, '0')} min` : '–';
+  const sonneText = ok(sonne) && sonne < 60 ? t('tag.sonne.keine') : ok(sonne) ? `${Math.floor(sonne / 3600)} h ${String(Math.round((sonne % 3600) / 60)).padStart(2, '0')} min` : '–';
   const regenStd = tagWert('precipitation_hours');
   const wind = tagWert('wind_speed_10m_max');
   const feuchte = s >= 0 ? mittel(spalte(h, 'relative_humidity_2m', s, 0, 24)) : null;
@@ -122,56 +123,42 @@ function ueberblick(d, i) {
   const wolken = s >= 0 ? mittel(spalte(h, 'cloud_cover', s, 0, 24)) : null;
   const richtung = tagWert('wind_direction_10m_dominant');
   const werte = [
-    ['☔', 'Regenwahrsch.', prozent(tagWert('precipitation_probability_max'))],
-    ['💧', 'Niederschlag', `${mm(tagWert('precipitation_sum'))}${ok(regenStd) && regenStd > 0 ? ` · ${r(regenStd)} Std.` : ''}`],
-    ['💨', 'Wind (max.)', `${tempo(wind)}${ok(richtung) ? ' ' + windrichtung(richtung) : ''}`],
-    ['🌬️', 'Böen (max.)', tempo(tagWert('wind_gusts_10m_max'))],
-    ['☀️', 'Sonnenschein', sonneText],
-    ['🕶️', 'UV-Index (max.)', ok(tagWert('uv_index_max')) ? String(r(tagWert('uv_index_max'))) : '–'],
-    ['🌅', 'Sonnenaufgang', t.sunrise[i].slice(11, 16)],
-    ['🌇', 'Sonnenuntergang', t.sunset[i].slice(11, 16)],
-    ['☁️', 'Bewölkung (Ø)', prozent(wolken)],
-    ['💦', 'Luftfeuchte (Ø)', prozent(feuchte)],
-    ['🧭', 'Luftdruck (Ø)', ok(druck) ? `${r(druck)} hPa` : '–'],
-    ['🌡️', 'Gefühlt (Höchst/Tief)', `${grad(tagWert('apparent_temperature_max'))} / ${grad(tagWert('apparent_temperature_min'))}`],
+    ['☔', t('tag.werte.regenwahrsch'), prozent(tagWert('precipitation_probability_max'))],
+    ['💧', t('tag.werte.niederschlag'), `${mm(tagWert('precipitation_sum'))}${ok(regenStd) && regenStd > 0 ? t('tag.regenStunden', { n: r(regenStd) }) : ''}`],
+    ['💨', t('tag.werte.wind'), `${tempo(wind)}${ok(richtung) ? ' ' + windrichtung(richtung) : ''}`],
+    ['🌬️', t('tag.werte.boeen'), tempo(tagWert('wind_gusts_10m_max'))],
+    ['☀️', t('tag.werte.sonnenschein'), sonneText],
+    ['🕶️', t('tag.werte.uv'), ok(tagWert('uv_index_max')) ? String(r(tagWert('uv_index_max'))) : '–'],
+    ['🌅', t('tag.werte.sonnenaufgang'), td.sunrise[i].slice(11, 16)],
+    ['🌇', t('tag.werte.sonnenuntergang'), td.sunset[i].slice(11, 16)],
+    ['☁️', t('tag.werte.bewoelkung'), prozent(wolken)],
+    ['💦', t('tag.werte.luftfeuchte'), prozent(feuchte)],
+    ['🧭', t('tag.werte.luftdruck'), ok(druck) ? `${r(druck)} hPa` : '–'],
+    ['🌡️', t('tag.werte.gefuehlt'), `${grad(tagWert('apparent_temperature_max'))} / ${grad(tagWert('apparent_temperature_min'))}`],
   ];
   // Kurze Einzeiler rechts in der Kachel oben (mehr steht unter „Werte des Tages“)
   const rechts = [
-    ['☔', prozent(tagWert('precipitation_probability_max')), 'Regenrisiko'],
-    ['💧', mm(tagWert('precipitation_sum')), 'Menge'],
-    ['💨', `${tempo(wind)}${ok(richtung) ? ' ' + windrichtung(richtung) : ''}`, 'Wind'],
-    ['☀️', sonneText, 'Sonne'],
+    ['☔', prozent(tagWert('precipitation_probability_max')), t('tag.rechts.regenrisiko')],
+    ['💧', mm(tagWert('precipitation_sum')), t('tag.rechts.menge')],
+    ['💨', `${tempo(wind)}${ok(richtung) ? ' ' + windrichtung(richtung) : ''}`, t('tag.rechts.wind')],
+    ['☀️', sonneText, t('tag.rechts.sonne')],
   ];
   return `
-    <section class="karte tagkopf-karte mit-info himmel ${himmelArt(t.weather_code[i])}">
-      ${himmelBild(t.weather_code[i], 1)}
-      ${infoKnopf('infoTagkopf', 'Der ganze Tag', `
-        <p>Diese Kachel zeigt den ganzen Tag von 0 bis 24 Uhr, nicht einen Zeitpunkt.</p>
-        <p>Die große Zahl ist die höchste Temperatur des Tages, die kleine die tiefste desselben Kalendertags (meist Nacht oder früher Morgen, nicht die kommende Nacht).</p>
-        <p>Symbol, Text und Hintergrund zeigen das bedeutsamste Wetter des Tages: Gab es zwischendurch Regen oder ein Gewitter, steht das hier, auch wenn sonst die Sonne schien.</p>
-        <p>Rechts: höchste Regenwahrscheinlichkeit, Niederschlagsmenge, stärkster Wind und Sonnenscheindauer. Wann genau es regnet, zeigen „Verlauf“ und „Tagesabschnitte“ darunter.</p>`)}
+    <section class="karte tagkopf-karte mit-info himmel ${himmelArt(td.weather_code[i])}">
+      ${himmelBild(td.weather_code[i], 1)}
+      ${infoKnopf('infoTagkopf', t('tag.tagkopf.titel'), t('tag.tagkopf.info'))}
       <div class="oben">
         <div class="jetzt">
           <div class="gross"><span class="ic">${b.icon}</span>
-            <div class="tagtemp"><b>${grad(t.temperature_2m_max[i])}</b> <span>${grad(t.temperature_2m_min[i])}</span></div></div>
+            <div class="tagtemp"><b>${grad(td.temperature_2m_max[i])}</b> <span>${grad(td.temperature_2m_min[i])}</span></div></div>
           <div class="tagwetter">${esc(b.text)}</div>
         </div>
         <dl class="neben">${rechts.map(([ic, wert, name]) => `<div><dt>${ic}</dt><dd>${esc(wert)}<small>${name}</small></dd></div>`).join('')}</dl>
       </div>
     </section>
-    ${s >= 0 ? `<section class="karte mit-info"><h2>Verlauf</h2>${infoKnopf('infoVerlauf', 'Verlauf', `
-      <p>Temperatur (Linie) und Niederschlag (Balken) über den Tag von 0 bis 24 Uhr.${i === 0 ? ' Die gestrichelte Linie zeigt die aktuelle Uhrzeit.' : ''}</p>
-      <p>Weitere Werte und längere Zeiträume findest du unter „Diagramme“ in der Leiste unten.</p>`)}${diagramm(d, i, s)}<p class="hinweis legende">Linie: Temperatur · Balken: Niederschlag${i === 0 ? ' · gestrichelt: jetzt' : ''}</p></section>
-    <section class="karte mit-info"><h2>Tagesabschnitte</h2>${infoKnopf('infoAbschnitte', 'Tagesabschnitte', `
-      <p>Der Tag in vier Teilen: Nacht (0 bis 6 Uhr), Morgen (6 bis 12 Uhr), Nachmittag (12 bis 18 Uhr) und Abend (18 bis 24 Uhr).</p>
-      <p>Je Abschnitt: das bedeutsamste Wetter, die durchschnittliche Temperatur und die höchste Regenwahrscheinlichkeit (erst ab 10 %).</p>`)}<div class="abschnitte">${abschnitte}</div></section>` : ''}
-    <section class="karte mit-info"><h2>Werte des Tages</h2>${infoKnopf('infoWerte', 'Werte des Tages', `
-      <p>Alle Werte gelten für den ganzen Tag von 0 bis 24 Uhr.</p>
-      <p><b>Regenwahrscheinlichkeit:</b> die höchste des Tages. <b>Niederschlag:</b> die Menge für den ganzen Tag, dahinter, in wie vielen Stunden es regnet.</p>
-      <p><b>Wind und Böen:</b> die stärksten Werte des Tages, der Wind mit der Richtung, aus der er meistens kommt.</p>
-      <p><b>UV-Index:</b> der Höchstwert, meist um die Mittagszeit. Ab 3 Sonnenschutz, ab 6 hoch, ab 8 sehr hoch.</p>
-      <p><b>Ø</b> heißt Durchschnitt über den Tag: Bewölkung, Luftfeuchte und Luftdruck (über 1013 hPa eher Hochdruck und ruhiges Wetter, darunter eher Tiefdruck).</p>
-      <p><b>Gefühlt:</b> wie warm oder kalt es sich mit Wind, Luftfeuchte und Sonne anfühlt.</p>`)}
+    ${s >= 0 ? `<section class="karte mit-info"><h2>${t('tag.verlauf.titel')}</h2>${infoKnopf('infoVerlauf', t('tag.verlauf.titel'), t('tag.verlauf.info', { jetzt: i === 0 ? t('tag.verlauf.infoJetzt') : '' }))}${diagramm(d, i, s)}<p class="hinweis legende">${t('tag.verlauf.legende')}${i === 0 ? t('tag.verlauf.legendeJetzt') : ''}</p></section>
+    <section class="karte mit-info"><h2>${t('tag.abschnitte.titel')}</h2>${infoKnopf('infoAbschnitte', t('tag.abschnitte.titel'), t('tag.abschnitte.info'))}<div class="abschnitte">${abschnitte}</div></section>` : ''}
+    <section class="karte mit-info"><h2>${t('tag.werte.titel')}</h2>${infoKnopf('infoWerte', t('tag.werte.titel'), t('tag.werte.info'))}
       <dl class="werte tageswerte">${werte.map(([ic, name, w]) => `<div><dt><span>${ic}</span>${name}</dt><dd>${esc(w)}</dd></div>`).join('')}</dl>
     </section>
     ${renderModelle(d, i)}`;
@@ -183,17 +170,17 @@ function zeile({ zeit, sy, temp, gefuehlt, regenProzent, regenMm, windWert, wind
     <div class="zeile-std${vorbei ? ' vorbei' : ''}">
       <span class="uhr">${zeit}</span>
       <span class="ic" title="${esc(sy.text)}">${sy.icon}</span>
-      <span class="tt"><b>${grad(temp)}</b><small>${ok(gefuehlt) ? 'gef. ' + grad(gefuehlt) : ''}</small></span>
+      <span class="tt"><b>${grad(temp)}</b><small>${ok(gefuehlt) ? t('tag.gefuehlt', { wert: grad(gefuehlt) }) : ''}</small></span>
       <span class="rg"><b>${ok(regenProzent) && regenProzent >= 10 ? r(regenProzent) + ' %' : ''}</b><small>${ok(regenMm) && regenMm >= 0.1 ? mm(regenMm) : ''}</small></span>
-      <span class="wd"><b>${tempo(windWert)} ${ok(windRichtung) ? windrichtung(windRichtung) : ''}</b><small>${ok(boeen) ? 'Böen ' + r(windZahl(boeen)) : ''}</small></span>
+      <span class="wd"><b>${tempo(windWert)} ${ok(windRichtung) ? windrichtung(windRichtung) : ''}</b><small>${ok(boeen) ? t('tag.boeen', { wert: r(windZahl(boeen)) }) : ''}</small></span>
       ${extra ? `<span class="extra">${extra}</span>` : ''}
     </div>`;
 }
-const kopfleiste = '<div class="spalten"><span>Uhr</span><span></span><span>Temp.</span><span>Regen</span><span>Wind</span></div>';
+const kopfleiste = `<div class="spalten"><span>${t('tag.spalte.uhr')}</span><span></span><span>${t('tag.spalte.temp')}</span><span>${t('tag.spalte.regen')}</span><span>${t('tag.spalte.wind')}</span></div>`;
 
 function stuendlich(d, i) {
   const h = d.hourly, s = tagStart(d, i);
-  if (s < 0) return '<p class="hinweis">Für diesen Tag liegen keine Stundendaten vor.</p>';
+  if (s < 0) return `<p class="hinweis">${t('tag.keineStundendaten')}</p>`;
   const jetzt = i === 0 && d.current?.time ? Number(d.current.time.slice(11, 13)) : -1;
   let html = '';
   for (let k = 0; k < 24; k++) {
@@ -215,7 +202,7 @@ function stuendlich(d, i) {
 
 function dreistuendlich(d, i) {
   const h = d.hourly, s = tagStart(d, i);
-  if (s < 0) return '<p class="hinweis">Für diesen Tag liegen keine Stundendaten vor.</p>';
+  if (s < 0) return `<p class="hinweis">${t('tag.keineStundendaten')}</p>`;
   const jetzt = i === 0 && d.current?.time ? Number(d.current.time.slice(11, 13)) : -1;
   let html = '';
   for (let k = 0; k < 24; k += 3) {
@@ -232,7 +219,7 @@ function dreistuendlich(d, i) {
       windWert: mittel(spalte(h, 'wind_speed_10m', s, k, k + 3)),
       windRichtung: wert(h, 'wind_direction_10m', s, mitte),
       boeen: hoechst(spalte(h, 'wind_gusts_10m', s, k, k + 3)),
-      extra: `☁️ Bewölkung ${prozent(wolken)} · 💦 Luftfeuchte ${prozent(feuchte)}`,
+      extra: t('tag.extra', { wolken: prozent(wolken), feuchte: prozent(feuchte) }),
       vorbei: k + 3 <= jetzt,
     });
   }
