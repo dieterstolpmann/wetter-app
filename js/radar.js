@@ -7,6 +7,8 @@ import { holeBrightSky } from './brightsky.js';
 import { t, uhrzeit } from './i18n.js';
 
 const RV_JSON = 'https://api.rainviewer.com/public/weather-maps.json';
+const RV_ABSPIELEN = 7;       // so viele neueste RainViewer-Bilder laufen in der Wiedergabe (je 6 Kacheln)
+const RV_RUHE_MS = 1500;      // nach dem Verschieben/Zoomen so lange warten, bevor die übrigen Bilder neu geladen werden
 const KARTE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'; // OSM-Standardkarte, per CSS abgedunkelt (.basiskarte)
 const MIN = 60000;
 const LEER = 'data:,'; // Platzhalter, bis das Radarbild gezeichnet ist
@@ -61,7 +63,9 @@ async function rainviewerFrames() {
   const past = (d.radar && d.radar.past) || [];
   if (past.length < 2) throw new Error('Zu wenige Bilder');
   const frames = past.map(f => ({ zeit: f.time * 1000, vorhersage: false, url: `${d.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png` }));
-  return { quelle: 'rainviewer', schritt: 10, frames, info: t('radar.info.rainviewer'), zoom: 7 };
+  // Vorgeladen und abgespielt werden nur die neuesten Bilder; die älteren lädt erst der Zeitregler, wenn man dorthin zieht.
+  // So bleibt das Öffnen weit unter dem Limit von RainViewer (100 Anfragen je Minute und Gerät).
+  return { quelle: 'rainviewer', schritt: 10, frames, info: t('radar.info.rainviewer'), zoom: 7, abspielenAb: Math.max(0, frames.length - RV_ABSPIELEN) };
 }
 
 // wahl: null = automatisch, 'brightsky' oder 'rainviewer' = vom Nutzer gewählt
@@ -107,16 +111,19 @@ function ebene(i) {
 
 // Die übrigen Bilder laden (ab dem gezeigten), höchstens drei gleichzeitig statt alle auf einmal.
 function ladeNach() {
-  const lauf = ++ladeLauf, n = daten.frames.length, start = index;
+  // Nur das Fenster der abgespielten Bilder (bei RainViewer die neuesten), ältere nur auf Wunsch über den Zeitregler.
+  const lauf = ++ladeLauf, ab = daten.abspielenAb || 0, n = daten.frames.length - ab, start = Math.max(index, ab) - ab;
+  const bild = k => ab + ((start + k) % n);
   let k = 0;
   const weiter = () => {
     if (lauf !== ladeLauf || !offen) return;
-    while (k < n && geladen[(start + k) % n]) k++;
-    const fertige = geladen.filter(Boolean).length;
+    while (k < n && geladen[bild(k)]) k++;
+    let fertige = 0;
+    for (let j = 0; j < n; j++) if (geladen[ab + j]) fertige++;
     if (fertige === n) $('radarInfo').textContent = daten.info;
     if (k >= n) return;
     if (fertige < n) $('radarInfo').textContent = t('radar.laedtBilderVon', { fertige, n });
-    const i = (start + k++) % n;
+    const i = bild(k++);
     let fertig = false;
     const dann = () => { if (!fertig) { fertig = true; weiter(); } };
     ebene(i).once('load', dann);
@@ -170,14 +177,17 @@ function starteAbspielen() {
   const schritt = () => {
     const n = daten.frames.length;
     if (!geladen[index]) { timer = setTimeout(schritt, 200); return; } // auf das Bild warten
-    zeigeBild((index + 1) % n);
+    zeigeBild(index + 1 >= n ? (daten.abspielenAb || 0) : index + 1);
     // Je kleiner der Zeitschritt, desto schneller; am Ende kurz verweilen
     timer = setTimeout(schritt, index === n - 1 ? 1600 : 250 + daten.schritt * 27);
   };
   timer = setTimeout(schritt, 100);
 }
 
+let ruheTimer = null;   // wartet, bis die Karte zur Ruhe gekommen ist (RainViewer-Limit schonen)
+
 function raeumeAuf() {
+  clearTimeout(ruheTimer);
   pausiere();
   ladeLauf++;
   if (karte) ebenen.forEach(e => e && karte.removeLayer(e));
@@ -189,6 +199,8 @@ function raeumeAuf() {
 function karteBewegtSich() {
   if (!offen || daten?.quelle !== 'rainviewer') return; // Bright-Sky-Bilder müssen nicht neu geladen werden
   ladeLauf++;
+  clearTimeout(ruheTimer);
+  clearTimeout(timer); timer = null; // Wiedergabe still anhalten (Knopf bleibt), sonst lädt sie die Bilder einzeln nach
   ebenen.forEach((e, k) => { if (e && k !== index) { karte.removeLayer(e); delete ebenen[k]; } });
   geladen = [];
   ebenen[index]?.once('load', () => { geladen[index] = true; });
@@ -288,7 +300,13 @@ function baueKarte(ort) {
       attribution: t('radar.attribution.osm'),
     }).addTo(karte);
     karte.on('movestart', karteBewegtSich);
-    karte.on('moveend', () => { if (offen && daten && ebenen.length) ladeNach(); });
+    karte.on('moveend', () => {
+      if (!(offen && daten && ebenen.length)) return;
+      if (daten.quelle !== 'rainviewer') { ladeNach(); return; }
+      // Erst nach kurzer Ruhe die übrigen Bilder laden und weiterspielen: mehrere Bewegungen hintereinander kosten so nur einen Ladevorgang.
+      clearTimeout(ruheTimer);
+      ruheTimer = setTimeout(() => { if (offen && daten) { ladeNach(); setzeFort(); } }, RV_RUHE_MS);
+    });
   }
   raeumeAuf();
   karte.invalidateSize();

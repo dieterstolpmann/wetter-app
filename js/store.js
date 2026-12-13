@@ -93,12 +93,13 @@ export function anWidget(o) {
   cap.nativePromise('NimbusWidget', 'standort', { lat: o.lat, lon: o.lon, name: o.name }).catch(() => {});
 }
 
-// Nur Nimbus: Favoriten (für die Ortswahl im Widget) und Einheiten an die Widgets weitergeben.
+// Nur Nimbus: Favoriten (für die Ortswahl im Widget), Einheiten und die gewählte Sprache an die Widgets weitergeben.
+// Die Sprache wechselt nur mit Neuladen, der Aufruf beim Start (unten) reicht also.
 function listenAnWidget() {
   const cap = window.Capacitor;
   if (!cap || !cap.nativePromise) return;
   const favs = favoriten().map(f => { const k = landKuerzel(f); return { name: k ? `${f.name} ${k}` : f.name, lat: f.lat, lon: f.lon }; });
-  cap.nativePromise('NimbusWidget', 'listen', { favoriten: favs, temp: einheit('temp'), wind: einheit('wind') }).catch(() => {});
+  cap.nativePromise('NimbusWidget', 'listen', { favoriten: favs, temp: einheit('temp'), wind: einheit('wind'), sprache: sprache() }).catch(() => {});
 }
 setTimeout(listenAnWidget, 0); // einmal beim Start (nach dem Laden aller Funktionen)
 
