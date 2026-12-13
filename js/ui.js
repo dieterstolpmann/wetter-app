@@ -6,6 +6,7 @@ import { grad, wind } from './einheiten.js';
 import { himmelArt, himmelBild, sonnenStand, mondStil } from './himmel.js';
 import { mondAmHimmel, mondEreignisse } from './mond.js';
 import { t, locale, dezimal } from './i18n.js';
+import { SYM_UV, SYM_AUFGANG } from './symbole.js';
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -54,8 +55,8 @@ function ansicht(d, i) {
   const unten = [
     ['💦', t('ui.aktuell.luftfeuchte'), `${r(w.relative_humidity_2m)} %`],
     ['🧭', t('ui.aktuell.luftdruck'), `${r(w.pressure_msl)} hPa`],
-    ['🕶️', t('ui.aktuell.uvIndex'), `${r(tg.uv_index_max[tag])}`],
-    ['🌅', t('ui.aktuell.sonne'), `${uhrzeit(tg.sunrise[tag])} – ${uhrzeit(tg.sunset[tag])}`],
+    [SYM_UV, t('ui.aktuell.uvIndex'), `${r(tg.uv_index_max[tag])}`],
+    [SYM_AUFGANG, t('ui.aktuell.sonne'), `${uhrzeit(tg.sunrise[tag])} – ${uhrzeit(tg.sunset[tag])}`],
   ];
   // Sonnenstand zur gewählten Zeit (Zeiten ohne Zeitzone, darum alle gleich als UTC gelesen)
   const ms = iso => Date.parse(iso + 'Z');

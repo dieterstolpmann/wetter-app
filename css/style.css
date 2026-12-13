@@ -104,6 +104,9 @@ main { padding: .3rem .8rem 1rem; display: grid; grid-template-columns: minmax(0
 .neben div { display: flex; align-items: center; gap: .5rem; }
 .neben dd { margin: 0; line-height: 1.15; white-space: nowrap; }
 .neben small { display: block; font-size: .7rem; color: #fff; }
+/* Eigene Symbole (js/symbole.js): ungefähr so groß wie ein Emoji */
+.sym { width: 1.3em; height: 1.3em; vertical-align: -.28em; flex: none; }
+.sym-uv { width: 1.55em; height: 1.55em; vertical-align: -.4em; margin: -.1em -.1em; } /* UV braucht mehr Platz, damit die Schrift lesbar bleibt */
 .aktuell .werte { margin: 0; padding: .6rem; gap: .5rem; }
 .aktuell .werte div { background: color-mix(in srgb, var(--bg2) 88%, transparent); }
 .werte { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .8rem; margin: 1rem 0 0; text-align: left; }

@@ -6,6 +6,7 @@ import { himmelArt, himmelBild } from './himmel.js';
 import { renderModelle } from './extras.js';
 import { grad, wind as tempo, windZahl } from './einheiten.js';
 import { t, locale, dezimal } from './i18n.js';
+import { SYM_SONNE, SYM_UV, SYM_AUFGANG, SYM_UNTERGANG } from './symbole.js';
 
 const r = x => Math.round(x);
 const ok = x => x !== null && x !== undefined && !Number.isNaN(x);
@@ -127,10 +128,10 @@ function ueberblick(d, i) {
     ['💧', t('tag.werte.niederschlag'), `${mm(tagWert('precipitation_sum'))}${ok(regenStd) && regenStd > 0 ? t('tag.regenStunden', { n: r(regenStd) }) : ''}`],
     ['💨', t('tag.werte.wind'), `${tempo(wind)}${ok(richtung) ? ' ' + windrichtung(richtung) : ''}`],
     ['🌬️', t('tag.werte.boeen'), tempo(tagWert('wind_gusts_10m_max'))],
-    ['☀️', t('tag.werte.sonnenschein'), sonneText],
-    ['🕶️', t('tag.werte.uv'), ok(tagWert('uv_index_max')) ? String(r(tagWert('uv_index_max'))) : '–'],
-    ['🌅', t('tag.werte.sonnenaufgang'), td.sunrise[i].slice(11, 16)],
-    ['🌇', t('tag.werte.sonnenuntergang'), td.sunset[i].slice(11, 16)],
+    [SYM_SONNE, t('tag.werte.sonnenschein'), sonneText],
+    [SYM_UV, t('tag.werte.uv'), ok(tagWert('uv_index_max')) ? String(r(tagWert('uv_index_max'))) : '–'],
+    [SYM_AUFGANG, t('tag.werte.sonnenaufgang'), td.sunrise[i].slice(11, 16)],
+    [SYM_UNTERGANG, t('tag.werte.sonnenuntergang'), td.sunset[i].slice(11, 16)],
     ['☁️', t('tag.werte.bewoelkung'), prozent(wolken)],
     ['💦', t('tag.werte.luftfeuchte'), prozent(feuchte)],
     ['🧭', t('tag.werte.luftdruck'), ok(druck) ? `${r(druck)} hPa` : '–'],
@@ -141,7 +142,7 @@ function ueberblick(d, i) {
     ['☔', prozent(tagWert('precipitation_probability_max')), t('tag.rechts.regenrisiko')],
     ['💧', mm(tagWert('precipitation_sum')), t('tag.rechts.menge')],
     ['💨', `${tempo(wind)}${ok(richtung) ? ' ' + windrichtung(richtung) : ''}`, t('tag.rechts.wind')],
-    ['☀️', sonneText, t('tag.rechts.sonne')],
+    [SYM_SONNE, sonneText, t('tag.rechts.sonne')],
   ];
   return `
     <section class="karte tagkopf-karte mit-info himmel ${himmelArt(td.weather_code[i])}">
