@@ -138,6 +138,7 @@ async function lade() {
 }
 
 function waehleOrt(neu, speichern = true) {
+  ortungNummer++; // eine noch laufende Ortung darf die neue Wahl nicht überschreiben
   ort = neu;
   aktuell = null;
   if (speichern) store.setzeAktuellenOrt(neu);
@@ -287,16 +288,36 @@ function einstellungGeaendert() {
 // ---------- Mein Standort (folgt dem Handy) ----------
 // Ein Ort mit folgt:true wandert mit: Position und Ortsname werden bei Start, Rückkehr in die App,
 // Aktualisieren und alle 5 Minuten neu bestimmt. Im Hintergrund kann eine Web-App nicht orten.
+// Zwei Genauigkeiten: Das Wetter bekommt die Position auf 2 Nachkommastellen (ca. 1 km), der Ortsname auf
+// 3 Stellen (ca. 100 m), sonst fragt man für einen Punkt, der schon im Nachbarort liegen kann.
 const STANDORT_INTERVALL_MS = 5 * 60 * 1000;
-let positionLaeuft = false;
+const NAME_NEU_AB_M = 500; // Beim Folgen: Name erst neu, wenn man sich so weit bewegt hat (sonst springt er)
+let ortungLaeuft = 0;
+let ortungNummer = 0;      // nur das Ergebnis der jüngsten Ortung zählt
 let ortungFehler = false;
 const OHNE_NAME = store.OHNE_NAME; // Platzhalter, solange kein Ortsname ermittelt werden konnte
 
-function holePosition() {
-  return new Promise((ok, nein) => {
+// genau = per Knopf: frisch und so genau wie möglich messen. Klappt das nicht (z. B. kein GPS im Haus),
+// wird wie beim Folgen gemessen.
+function holePosition(genau) {
+  const messen = optionen => new Promise((ok, nein) => {
     if (!navigator.geolocation) return nein(new Error('keine Ortung'));
-    navigator.geolocation.getCurrentPosition(ok, nein, { enableHighAccuracy: false, timeout: 2 * 60 * 1000, maximumAge: 15 * 1000 });
+    navigator.geolocation.getCurrentPosition(ok, nein, optionen);
   });
+  const grob = () => messen({ enableHighAccuracy: false, timeout: 15 * 1000, maximumAge: 2 * 60 * 1000 });
+  return genau ? messen({ enableHighAccuracy: true, timeout: 20 * 1000, maximumAge: 0 }).catch(grob) : grob();
+}
+
+// Messung in Wetter-Punkt (lat, lon) und Namens-Punkt (nameLat, nameLon) umrechnen
+const punkte = ({ latitude, longitude }) => ({
+  lat: +latitude.toFixed(2), lon: +longitude.toFixed(2),
+  nameLat: +latitude.toFixed(3), nameLon: +longitude.toFixed(3),
+});
+
+// Entfernung in Metern, für kurze Strecken genau genug
+function meter(lat1, lon1, lat2, lon2) {
+  const JE_GRAD = 111320;
+  return Math.hypot((lat2 - lat1) * JE_GRAD, (lon2 - lon1) * JE_GRAD * Math.cos(lat1 * Math.PI / 180));
 }
 
 async function ortsnameZu(lat, lon) {
@@ -307,58 +328,73 @@ async function ortsnameZu(lat, lon) {
   return { name: OHNE_NAME, region: '' };
 }
 
-async function standortAktualisieren(neuLaden) {
-  if (!ort || !ort.folgt || positionLaeuft) return;
-  positionLaeuft = true;
+async function standortAktualisieren(neuLaden, genau = false) {
+  // Ein Knopfdruck geht auch dann durch, wenn gerade eine Ortung im Hintergrund läuft.
+  if (!ort || !ort.folgt || (ortungLaeuft && !genau)) return;
+  ortungLaeuft++;
+  const nummer = ++ortungNummer;
+  if (genau) $('stand').textContent = t('app.standort.ermittelt');
   try {
-    const pos = await holePosition();
-    const lat = +pos.coords.latitude.toFixed(2), lon = +pos.coords.longitude.toFixed(2);
+    const pos = await holePosition(genau);
+    if (nummer !== ortungNummer || !ort || !ort.folgt) return;
+    const { lat, lon, nameLat, nameLon } = punkte(pos.coords);
     ortungFehler = false;
     const gleich = store.ortKey({ lat, lon }) === store.ortKey(ort);
-    // Fehlt noch der Ortsname, wird auch ohne Ortswechsel erneut danach gefragt.
-    const treffer = gleich && ort.name !== OHNE_NAME ? null : await ortsnameZu(lat, lon);
-    if (!ort || !ort.folgt) return; // inzwischen anderer Ort gewählt
-    if (gleich && (!treffer || treffer.name === OHNE_NAME)) {
-      store.anWidget(ort); // Position bestätigt: Widget ggf. auffrischen
-      if (neuLaden) lade(); else if (aktuell) zeichne();
-      return;
+    // Ortsname neu: per Knopf immer, beim Folgen erst nach einer deutlichen Bewegung (ungenaue Messungen
+    // zählen nicht). Fehlt der Name noch oder stammt er aus einer älteren Version, wird auch gefragt.
+    const nameNeu = genau || ort.name === OHNE_NAME || ort.nameLat == null
+      || meter(ort.nameLat, ort.nameLon, nameLat, nameLon) > Math.max(NAME_NEU_AB_M, pos.coords.accuracy || 0);
+    const treffer = nameNeu ? await ortsnameZu(nameLat, nameLon) : null;
+    if (nummer !== ortungNummer || !ort || !ort.folgt) return; // inzwischen anderer Ort gewählt
+    let neu = gleich ? ort : { ...ort, lat, lon };
+    // Kein Name ermittelbar: im selben Wetter-Feld den alten behalten
+    if (treffer && (treffer.name !== OHNE_NAME || !gleich)) {
+      const { name, region, land = '' } = treffer;
+      neu = { ...neu, name, region, land, nameLat, nameLon };
     }
-    const { name, region, land = '' } = treffer;
-    ort = { name, region, land, lat, lon, folgt: true };
-    store.setzeAktuellenOrt(ort);
-    zeichneKopf();
-    lade();
+    const geaendert = !gleich || neu.name !== ort.name;
+    ort = neu;
+    store.setzeAktuellenOrt(ort); // speichert und frischt das Widget auf
+    if (geaendert) zeichneKopf();
+    if (geaendert || neuLaden) lade(); else if (aktuell) zeichne();
   } catch {
+    if (nummer !== ortungNummer) return;
     ortungFehler = true;
     if (neuLaden) lade(); else if (aktuell) zeichne();
   } finally {
-    positionLaeuft = false;
+    ortungLaeuft--;
   }
 }
 
 // Knopf ◎ in der Kopfzeile: wählt „Mein Standort“ wie einen Ort aus (wandert dann immer mit).
 // Ist er schon gewählt, wird die Position neu bestimmt. Verlassen: einfach einen anderen Ort wählen.
 function meinStandort() {
-  if (ort && ort.folgt) standortAktualisieren(true);
+  if (ort && ort.folgt) standortAktualisieren(true, true);
   else standortHolen(false);
 }
 
 async function standortHolen(imSheet = true) {
   if (imSheet) $('sheetListe').innerHTML = `<p class="hinweis">${t('app.standort.ermittelt')}</p>`;
   else $('stand').textContent = t('app.standort.ermittelt');
+  ortungLaeuft++; // solange keine Prüfung im Hintergrund starten
+  const nummer = ++ortungNummer;
   try {
-    const pos = await holePosition();
-    const lat = +pos.coords.latitude.toFixed(2), lon = +pos.coords.longitude.toFixed(2);
-    const { name, region, land = '' } = await ortsnameZu(lat, lon);
+    const pos = await holePosition(true);
+    const { lat, lon, nameLat, nameLon } = punkte(pos.coords);
+    const { name, region, land = '' } = await ortsnameZu(nameLat, nameLon);
+    if (nummer !== ortungNummer) return;
     ortungFehler = false;
-    waehleOrt({ name, region, land, lat, lon, folgt: true });
+    waehleOrt({ name, region, land, lat, lon, nameLat, nameLon, folgt: true });
   } catch {
+    if (nummer !== ortungNummer) return;
     if (imSheet) {
       zeigeFavoriten();
       $('sheetListe').insertAdjacentHTML('afterbegin', `<p class="hinweis">${t('app.standort.nichtVerfuegbarSheet')}</p>`);
     } else {
       $('stand').textContent = t('app.standort.nichtVerfuegbar');
     }
+  } finally {
+    ortungLaeuft--;
   }
 }
 

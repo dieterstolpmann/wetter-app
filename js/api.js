@@ -42,14 +42,14 @@ export async function ladeFrostPuffer(lat, lon) {
 
 // Ortsname zu Koordinaten (OpenStreetMap Nominatim, © OpenStreetMap-Mitwirkende, ODbL).
 // Liefert { name, region } oder null, wenn nichts gefunden wurde.
-// Gemerkt wird je gerundetem Ort und Sprache 30 Tage (Nominatim-Richtlinie: nicht ständig dasselbe fragen).
+// Gemerkt wird je Punkt (3 Nachkommastellen, ca. 100 m) und Sprache 30 Tage (Nominatim-Richtlinie: nicht ständig dasselbe fragen).
 // Nach einem Fehler wird 30 Minuten lang gar nicht gefragt.
 const NAMEN_KEY = 'ortnamen', NAMEN_FEHLER_KEY = 'ortnamenFehler';
 const NAMEN_GUELTIG_MS = 30 * 24 * 3600 * 1000, NAMEN_PAUSE_MS = 30 * 60 * 1000, NAMEN_MAX = 40;
 function namenLesen() { try { return JSON.parse(localStorage.getItem(NAMEN_KEY)) || {}; } catch { return {}; } }
 export async function ortZuKoordinaten(lat, lon) {
   const jetzt = Date.now();
-  const schluessel = `${sprache()}|${(+lat).toFixed(2)}|${(+lon).toFixed(2)}`;
+  const schluessel = `${sprache()}|${(+lat).toFixed(3)}|${(+lon).toFixed(3)}`;
   const gemerkt = namenLesen()[schluessel];
   if (gemerkt && jetzt - gemerkt.t < NAMEN_GUELTIG_MS) return gemerkt.w;
   let fehlerZeit = 0; try { fehlerZeit = +localStorage.getItem(NAMEN_FEHLER_KEY) || 0; } catch { /* egal */ }
