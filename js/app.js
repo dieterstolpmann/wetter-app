@@ -14,6 +14,8 @@ import { uebersetzeSeite, t, uhrzeit, locale } from './i18n.js';
 
 uebersetzeSeite(); // statische Texte aus index.html in die gewählte Sprache bringen
 
+document.getElementById('splash')?.classList.remove('splash-wartet'); // Startbild: Texte sind übersetzt
+
 // Reihenfolge der Abschnitte auf der Seite. Neue Funktionen (Radar, Warnungen, ...) hier ergänzen.
 const ABSCHNITTE = [renderWarnungen, renderRegenNah, renderAktuell, renderSchnee, renderTage, renderLuft];
 const AUTO_AKTUALISIEREN_NACH_MS = 10 * 60 * 1000;
@@ -155,7 +157,9 @@ function oeffneSheet() {
   $('sheet').hidden = false;
   $('suche').value = '';
   zeigeFavoriten();
-  setTimeout(() => $('suche').focus(), 50);
+  // Beim ersten Start erst nach dem Startbild ins Suchfeld springen, sonst klappt die Tastatur darüber auf
+  const fokus = () => { if ($('splash')) setTimeout(fokus, 200); else $('suche').focus(); };
+  setTimeout(fokus, 50);
 }
 function schliesseSheet() { $('sheet').hidden = true; }
 
@@ -551,7 +555,11 @@ if ('serviceWorker' in navigator) {
   const hatteSw = !!navigator.serviceWorker.controller;
   let neuGeladen = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (hatteSw && !neuGeladen) { neuGeladen = true; location.reload(); }
+    if (!hatteSw || neuGeladen) return;
+    neuGeladen = true;
+    // Nicht mitten ins Startbild hinein neu laden (nach dem Neuladen wird es übersprungen)
+    const neu = () => { if ($('splash')) setTimeout(neu, 300); else location.reload(); };
+    neu();
   });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });

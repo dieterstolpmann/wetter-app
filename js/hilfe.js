@@ -102,7 +102,7 @@ function inhalt() {
     </ul>
     <h3>${t('hilfe.bedienungTitel')}</h3>
     <ul>
-      ${['ort', 'orte', 'stern', 'fadenkreuz', 'neuLaden', 'warnung', 'leiste', 'diagramme', 'zoom', 'radar', 'menue', 'uebertragen', 'zuruecksetzen', 'tag', 'kachel']
+      ${['ort', 'orte', 'stern', 'fadenkreuz', 'neuLaden', 'warnung', 'startbild', 'leiste', 'diagramme', 'zoom', 'radar', 'menue', 'uebertragen', 'zuruecksetzen', 'tag', 'kachel']
         .map(k => `<li>${t(`hilfe.bed.${k}`)}</li>`).join('\n      ')}
     </ul>
     ${vergleichBlock()}

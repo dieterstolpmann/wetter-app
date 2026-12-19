@@ -70,6 +70,7 @@ async function symbol(name) {
   if (!cap || !cap.nativePromise) return;
   try {
     const r = await cap.nativePromise('NimbusWidget', 'symbol', name ? { name } : {});
+    try { localStorage.setItem('nimbusSymbol', r.name); } catch { /* Speicher voll */ } // fürs Startbild (index.html)
     document.querySelectorAll('.symbole button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.symbol === r.name)));
     if (name) $('symbolInfo').textContent = t('einst.symbol.geaendert');
   } catch { if (name) $('symbolInfo').textContent = t('einst.symbol.fehler'); }
@@ -193,6 +194,7 @@ export function initEinstellungen(beiAenderung) {
   $('btnEinst').addEventListener('click', oeffne);
   $('btnEinstZu').addEventListener('click', () => { $('einst').hidden = true; });
   initNeu();
+  if (istNimbus) symbol(); // gewähltes Symbol fürs nächste Startbild merken
   $('btnQuellenFuss').addEventListener('click', () => { $('quellen').hidden = false; });
   $('btnQuellenZu').addEventListener('click', () => { $('quellen').hidden = true; });
   $('btnUeberZu').addEventListener('click', () => { $('ueber').hidden = true; });

@@ -20,6 +20,8 @@ export default {
     'store.sonnenMarken.hinweis': 'Auf- und Untergang als kleines Symbol mit Uhrzeit zwischen den Stunden (nur mit Stundenverlauf)',
     'store.leisteFest.label': 'Leiste unten immer zeigen',
     'store.leisteFest.hinweis': 'Auch im Radar und in der Tagesansicht',
+    'store.startbild.label': 'Startbild beim Öffnen',
+    'store.startbild.hinweis': 'Name und Symbol der App für 2 Sekunden',
   },
   en: {
     'store.meinStandort': 'My location',
@@ -41,5 +43,7 @@ export default {
     'store.sonnenMarken.hinweis': 'Sunrise and sunset as a small symbol with the time between the hours (only with hourly view)',
     'store.leisteFest.label': 'Always show the bar at the bottom',
     'store.leisteFest.hinweis': 'Also in radar and day view',
+    'store.startbild.label': 'Splash screen on opening',
+    'store.startbild.hinweis': 'Name and icon of the app for 2 seconds',
   },
 };

@@ -10,8 +10,78 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="css/style.css">
 <title>Cirrus</title>
+<script src="version.js"></script>
 </head>
 <body data-zeit="tag">
+  <!-- Startbild: zeigt kurz Name und Zweck. Verschwindet nach 2 Sekunden; solange ein Finger (oder die Maus) gedrückt ist, bleibt es stehen.
+       Cirrus (Web) und Nimbus (APK) teilen es sich: Texte mit nur-cirrus / nur-nimbus sieht nur die jeweilige App. -->
+  <div id="splash" class="splash" role="status">
+    <h2 class="splash-titel nur-cirrus">Cirrus</h2>
+    <h2 class="splash-titel nur-nimbus">Nimbus</h2>
+    <p class="splash-slogan nur-cirrus" data-i18n="seite.splash.cirrusSlogan">Das Wetter, federleicht</p>
+    <p class="splash-slogan nur-nimbus" data-i18n="seite.splash.nimbusSlogan">Das Wetter, immer dabei</p>
+    <p class="splash-bedeutung nur-cirrus" data-i18n-html="seite.splash.cirrusName"><b>Cirrus</b>: die hohe, zarte Federwolke</p>
+    <p class="splash-bedeutung nur-nimbus" data-i18n-html="seite.splash.nimbusName"><b>Nimbus</b>: lateinisch für Regenwolke</p>
+    <img id="splashBild" src="icon-512.png" alt="" width="512" height="512" class="splash-icon" draggable="false">
+    <p class="splash-zweck nur-cirrus" data-i18n="seite.splash.cirrusZweck">Unsere eigene Wetter-App – ohne Konto, ohne Werbung, mit 16 Tagen Vorschau, Regenradar und Unwetterwarnungen.</p>
+    <p class="splash-zweck nur-nimbus" data-i18n="seite.splash.nimbusZweck">Unsere eigene Wetter-App – ohne Konto, ohne Werbung, mit Regenradar, Unwetterwarnungen und Widgets für den Startbildschirm.</p>
+    <div class="splash-hold" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 24C6 13 14 5 24 5s18 8 18 19"/>
+        <path d="M11 24c0-8 5-14 13-14s13 6 13 14c0 6-1 10-3 14"/>
+        <path d="M16 38c1-3 2-6 2-10 0-4 2-7 6-7s6 3 6 7c0 5-1 9-3 13"/>
+        <path d="M22 44c1-3 2-6 2-10 0-2-.2-4-.2-5"/>
+        <path d="M11 33c0 3-.5 5-1.5 8"/>
+        <path d="M6 30c0 4-.5 7-1.5 10"/>
+      </svg>
+      <span>Hold</span>
+    </div>
+    <p class="splash-fuss">2026 by Dieter Stolpmann with Claude Code · <span id="splashVersion"></span></p>
+  </div>
+  <script>
+  (function () {
+    var el = document.getElementById('splash');
+    var q = location.search;
+    // Kein Startbild, wenn im Menü abgeschaltet, beim Neuladen (Update, Sprachwechsel, Einstellungen übertragen) und in automatischen Tests.
+    // ?splash=an erzwingt es, ?splash=aus unterdrückt es.
+    var nav = window.performance && performance.getEntriesByType('navigation')[0];
+    var neuGeladen = !!nav && nav.type === 'reload';
+    var abgeschaltet = false; // Menü → Anzeigen → Startbild (store.js, Schlüssel 'startbild')
+    try { abgeschaltet = (JSON.parse(localStorage.getItem('einst')) || {}).startbild === false; } catch (e) { /* kein Speicher */ }
+    if (q.indexOf('splash=an') < 0 && (q.indexOf('splash=aus') >= 0 || abgeschaltet || navigator.webdriver || neuGeladen)) { el.remove(); return; }
+
+    var nimbus = !!window.Capacitor || / Nimbus /.test(navigator.userAgent);
+    var weg_ = el.querySelectorAll(nimbus ? '.nur-cirrus' : '.nur-nimbus');
+    for (var i = 0; i < weg_.length; i++) weg_[i].remove();
+    if (nimbus) { // das gewählte App-Symbol zeigen (einst.js merkt sich die Wahl)
+      var bilder = { SymbolOrangePinsel: 'orange_pinsel', SymbolBlauHolz: 'blau_holz', SymbolBlauPinsel: 'blau_pinsel' };
+      var wahl;
+      try { wahl = localStorage.getItem('nimbusSymbol'); } catch (e) { /* kein Speicher */ }
+      document.getElementById('splashBild').src = 'img/symbole/' + (bilder[wahl] || 'orange_holz') + '_gross.png';
+    }
+    // Andere Sprache als Deutsch: Texte erst zeigen, wenn app.js sie übersetzt hat (kein deutsches Aufblitzen)
+    try { if ((localStorage.getItem('sprache') || '"de"') !== '"de"') el.classList.add('splash-wartet'); } catch (e) { /* kein Speicher */ }
+    document.getElementById('splashVersion').textContent = 'v' + (self.NIMBUS_VERSION || self.APP_VERSION || '?');
+
+    var timer, weg = false;
+    function ausblenden() {
+      if (weg) return; weg = true;
+      clearTimeout(timer);
+      window.removeEventListener('pointerdown', halten);
+      window.removeEventListener('pointerup', loslassen);
+      window.removeEventListener('pointercancel', loslassen);
+      el.classList.add('splash-weg');
+      setTimeout(function () { el.remove(); }, 500);
+    }
+    function halten() { clearTimeout(timer); }          // Finger drauf: nicht ausblenden …
+    function loslassen() { ausblenden(); }               // … erst wenn er wieder weg ist
+    window.addEventListener('pointerdown', halten);
+    window.addEventListener('pointerup', loslassen);
+    window.addEventListener('pointercancel', loslassen);
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    timer = setTimeout(ausblenden, 2000);
+  })();
+  </script>
   <header class="kopf">
     <div class="ortgruppe">
     <button id="btnOrte" class="titel" aria-label="Ort wählen" data-i18n-attr="aria-label:seite.kopf.ortWaehlen">
@@ -153,10 +223,11 @@
     <div class="sheet-liste hilfetext">
       <!-- Gegliedert nach Versionsgruppen, neueste oben (aufgeklappt). Einträge mit nur-nimbus / nur-cirrus sieht nur die jeweilige App (js/neu.js). -->
       <details class="neu-gruppe" open>
-        <summary data-i18n-html="seite.neu.g0.summary"><b>Version 58</b><small>13.12.2026</small></summary>
+        <summary data-i18n-html="seite.neu.g0.summary"><b>Version 58</b><small>13. und 20.12.2026</small></summary>
         <p data-i18n-html="seite.neu.g0.p1">🌍 <b>Deutsch und Englisch</b><br>Die App gibt es jetzt auch auf Englisch. Umschalten ganz oben im Menü unter „Sprache · Language“. Deutsch bleibt Standard; Hilfe, Warnungen, Wettertexte und Diagramme sind vollständig übersetzt.</p>
         <p class="nur-nimbus" data-i18n-html="seite.neu.g0.p2">↩️ <b>Zurück-Taste in Menüs</b><br>Im Menü, in der Hilfe und in den anderen Seiten schließt Zurück jetzt erst die Seite, statt die App zu beenden.</p>
         <p class="nur-nimbus" data-i18n-html="seite.neu.g0.p3">🧩 <b>Widgets mit Sprache</b><br>Die Widgets auf dem Startbildschirm und ihr Einstellungsfenster folgen jetzt der Sprache der App (Deutsch oder Englisch).</p>
+        <p data-i18n-html="seite.neu.g0.p4">🖼️ <b>Startbild</b><br>Beim Öffnen zeigt die App kurz Name und Symbol. Finger drauf hält es an, im Menü unter „Anzeigen“ lässt es sich abschalten (ab 58.4).</p>
       </details>
       <details class="neu-gruppe">
         <summary data-i18n-html="seite.neu.g1.summary"><b>Version 55 bis 57</b><small>11. und 12.12.2026</small></summary>
@@ -243,7 +314,6 @@
     <button id="btnEinst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="seite.nav.menue">Menü</span></button>
   </nav>
 
-  <script src="version.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

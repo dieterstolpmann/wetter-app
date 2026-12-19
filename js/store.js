@@ -121,6 +121,8 @@ export const EINSTELLUNGEN = [
   { key: 'stunden', label: t('store.stunden.label'), hinweis: t('store.stunden.hinweis'), standard: true },
   { key: 'sonnenMarken', label: t('store.sonnenMarken.label'), hinweis: t('store.sonnenMarken.hinweis'), standard: true },
   { key: 'leisteFest', label: t('store.leisteFest.label'), hinweis: t('store.leisteFest.hinweis'), standard: true },
+  // Wird in index.html schon vor app.js gelesen (dort direkt aus localStorage 'einst')
+  { key: 'startbild', label: t('store.startbild.label'), hinweis: t('store.startbild.hinweis'), standard: true },
 ];
 export function einstellung(key) {
   const gespeichert = lies('einst', {});
