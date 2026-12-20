@@ -76,25 +76,25 @@ function diagramm(d, i, s) {
   const balken = regen.map((v, k) => {
     if (v < 0.05) return '';
     const hoehe = Math.max(2, (v / regenMax) * (H - oben - unten) * 0.5);
-    return `<rect x="${(x(k) - 3).toFixed(1)}" y="${(H - unten - hoehe).toFixed(1)}" width="6" height="${hoehe.toFixed(1)}" rx="1.5" fill="#6ec1ff" opacity=".8"/>`;
+    return `<rect x="${(x(k) - 3).toFixed(1)}" y="${(H - unten - hoehe).toFixed(1)}" width="6" height="${hoehe.toFixed(1)}" rx="1.5" fill="var(--dg-blau)" opacity=".8"/>`;
   }).join('');
   const kMax = temp.indexOf(Math.max(...temp)), kMin = temp.indexOf(Math.min(...temp));
   const marke = (k, text, oberhalb) =>
-    `<circle cx="${x(k).toFixed(1)}" cy="${y(temp[k]).toFixed(1)}" r="3.5" fill="#ffd54a"/>
+    `<circle cx="${x(k).toFixed(1)}" cy="${y(temp[k]).toFixed(1)}" r="3.5" fill="var(--dg-gelb)"/>
      <text x="${x(k).toFixed(1)}" y="${(y(temp[k]) + (oberhalb ? -8 : 15)).toFixed(1)}" text-anchor="middle" class="dg-wert">${text}</text>`;
   let jetzt = '';
   if (i === 0 && d.current?.time) {
     const std = Number(d.current.time.slice(11, 13));
-    jetzt = `<line x1="${x(std).toFixed(1)}" x2="${x(std).toFixed(1)}" y1="${oben - 4}" y2="${H - unten}" stroke="#fff" stroke-dasharray="3 3" opacity=".6"/>`;
+    jetzt = `<line x1="${x(std).toFixed(1)}" x2="${x(std).toFixed(1)}" y1="${oben - 4}" y2="${H - unten}" stroke="var(--dg-linie)" stroke-dasharray="3 3" opacity=".6"/>`;
   }
   const xBeschriftung = [0, 6, 12, 18, 23].map(k => `<text x="${x(k).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="dg-achse">${k === 23 ? '23' : String(k).padStart(2, '0')}</text>`).join('');
   const yLinien = [tmin, Math.round((tmin + tmax) / 2), tmax].map(v =>
-    `<line x1="${links}" x2="${W - rechts}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#fff" opacity=".12"/>
+    `<line x1="${links}" x2="${W - rechts}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--dg-linie)" opacity=".12"/>
      <text x="${links - 5}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end" class="dg-achse">${grad(v)}</text>`).join('');
   return `<svg class="diagramm" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('tag.diagramm.aria')}">
     ${yLinien}${jetzt}
-    <path d="${flaeche}" fill="#ffd54a" opacity=".13"/>${balken}
-    <path d="${linie}" fill="none" stroke="#ffd54a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${flaeche}" fill="var(--dg-gelb)" opacity=".13"/>${balken}
+    <path d="${linie}" fill="none" stroke="var(--dg-gelb)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
     ${marke(kMax, grad(temp[kMax]), true)}${kMin !== kMax ? marke(kMin, grad(temp[kMin]), false) : ''}
     ${xBeschriftung}</svg>`;
 }

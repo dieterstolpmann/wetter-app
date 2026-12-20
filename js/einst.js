@@ -1,32 +1,70 @@
-// Menü: Einheiten wählen, Anzeigen ein- und ausschalten. Die Liste der Schalter steht in store.js (EINSTELLUNGEN).
+// Menü: Allgemein, Einstellungen, Daten und Info, Weitere Apps (in allen Apps gleich aufgebaut).
+// Die Liste der Schalter steht in store.js (EINSTELLUNGEN), die Liste der weiteren Apps in geruest.js.
 import { EINSTELLUNGEN, einstellung, setzeEinstellung, einheit, setzeEinheit, FROST_PUFFER, frostPuffer, setzeFrostPuffer,
   uebertragCode, leseUebertragCode, uebernimm, zuruecksetzen, sicherungArt, stelleSicherungWiederHer } from './store.js';
 import { esc } from './ui.js';
 import { initNeu, zeigeNeu } from './neu.js';
 import { istNimbus, eigeneVersion, pruefeJetzt } from './update.js';
+import { oeffneHilfe } from './hilfe.js';
 import { t, SPRACHEN, sprache, setzeSprache, dezimal } from './i18n.js';
 
 const $ = id => document.getElementById(id);
 
-// Sprache der App. Der Wechsel lädt die App neu (siehe i18n.js). Die Namen der Sprachen stehen in ihrer eigenen Sprache.
-const spracheBlock = () => `<h3>${t('einst.sprache.titel')}</h3>
-  <div class="einheit"><span>${t('einst.sprache.zeile')}</span><div class="reiter">${SPRACHEN.map(s =>
-    `<button data-sprache="${s.code}"${sprache() === s.code ? ' class="an"' : ''}>${s.name}</button>`).join('')}</div></div>`;
+const G = window.Geruest;
 
+// ---------- Bausteine des Menüs (Aussehen: css/geruest.css) ----------
+const zeichen = (name, groesse) => G.symbol(name, groesse);
+const PFEIL = () => `<span class="g-pfeil">${zeichen('pfeil', 18)}</span>`;
+const zeile = (id, bild, titel, unter = '', unterId = '') =>
+  `<button id="${id}" class="g-zeile">${zeichen(bild)}<span class="m"><b>${titel}</b>${unter ? `<small${unterId ? ` id="${unterId}"` : ''}>${unter}</small>` : ''}</span>${PFEIL()}</button>`;
+const knopf = (attr, wert, text, an) => `<button data-${attr}="${wert}"${an ? ' class="an"' : ''} aria-pressed="${an}">${text}</button>`;
+const auswahl = (titel, knoepfe, bild = '', unter = '') =>
+  `<div class="g-breit"><div class="g-kopf">${bild ? zeichen(bild) : ''}<span class="m"><b>${titel}</b>${unter ? `<small>${unter}</small>` : ''}</span></div><div class="g-wahl" role="group" aria-label="${titel}">${knoepfe}</div></div>`;
+const karte = inhalt => `<div class="g-karte">${inhalt}</div>`;
+const abschnitt = titel => `<h3 class="g-ab">${titel}</h3>`;
+
+// ---------- App-Karte und „Allgemein“ ----------
+// Das Bild zeigt in Nimbus das gewählte App-Symbol.
+const symbolBild = () => {
+  if (!istNimbus) return 'icon-192.png';
+  let gewaehlt = null;
+  try { gewaehlt = localStorage.getItem('nimbusSymbol'); } catch { /* kein Speicher */ }
+  return `img/symbole/${(SYMBOLE.find(s => s[0] === gewaehlt) || SYMBOLE[0])[1]}.png`;
+};
+const appKarte = () => karte(`<div class="g-appkarte"><img id="appBild" src="${symbolBild()}" alt=""><span><b>${APPNAME}</b><small>${t(istNimbus ? 'seite.splash.nimbusSlogan' : 'seite.splash.cirrusSlogan')}</small></span></div>`);
+
+// Der Sprachwechsel lädt die App neu (siehe i18n.js). Die Namen der Sprachen stehen in ihrer eigenen Sprache.
+const allgemeinBlock = () => abschnitt(t('einst.ab.allgemein')) + karte(
+  zeile('btnHilfe', 'hilfe', t('seite.hilfe.titel'), t('seite.hilfe.untertitel'))
+  + auswahl(t('einst.sprache.titel'), SPRACHEN.map(s => knopf('sprache', s.code, s.name, sprache() === s.code)).join(''), 'sprache')
+  + auswahl(t('einst.darstellung.titel'), ['standard', 'hell', 'dunkel'].map(w => knopf('darstellung', w, t(`einst.darstellung.${w}`), G.darstellung() === w)).join(''), 'darstellung'));
+
+// ---------- „Einstellungen“ ----------
 const EINHEITEN = [
   ['temp', t('einst.einheit.temp'), [['c', '°C'], ['f', '°F']]],
   ['wind', t('einst.einheit.wind'), [['kmh', 'km/h'], ['ms', 'm/s'], ['kn', 'kn'], ['bft', 'Bft']]],
 ];
-const einheitenBlock = () => `<h3>${t('einst.einheiten.titel')}</h3>` + EINHEITEN.map(([art, name, wahl]) => `
-  <div class="einheit"><span>${name}</span><div class="reiter">${wahl.map(([w, text]) =>
-    `<button data-art="${art}" data-wert="${w}"${einheit(art) === w ? ' class="an"' : ''}>${text}</button>`).join('')}</div></div>`).join('');
+const einheitenBlock = () => karte(EINHEITEN.map(([art, name, wahl]) =>
+  `<div class="g-breit"><div class="g-kopf"><span class="m"><b>${name}</b></span></div><div class="g-wahl" role="group" aria-label="${name}">${wahl.map(([w, text]) =>
+    `<button data-art="${art}" data-wert="${w}"${einheit(art) === w ? ' class="an"' : ''} aria-pressed="${einheit(art) === w}">${text}</button>`).join('')}</div></div>`).join(''));
 
-// Nimbus (Android-App): Zeile nur auf Android und nicht in der App selbst. Die APK liegt in den Releases von nimbus-app.
+const anzeigenBlock = () => karte(EINSTELLUNGEN.map(e => `
+  <label class="g-zeile">
+    <span class="m"><b>${esc(e.label)}</b><small>${esc(e.hinweis)}</small></span>
+    <input type="checkbox" class="schalter" role="switch" data-key="${esc(e.key)}"${einstellung(e.key) ? ' checked' : ''}>
+  </label>`).join(''))
+  + karte(auswahl(t('einst.schnee.titel'),
+    FROST_PUFFER.map(n => knopf('puffer', n, n === 'auto' ? t('einst.schnee.auto') : n + ' m', frostPuffer() === n)).join(''), '', t('einst.schnee.hinweis')));
+
+// ---------- „Weitere Apps“ ----------
+// Nimbus (Android-App): Auf Android zeigt der Link in Cirrus direkt auf die neueste APK aus den Releases von nimbus-app.
 const NIMBUS_REPO = 'dieterstolpmann/nimbus-app';
 const nimbusSichtbar = /Android/i.test(navigator.userAgent) && !window.Capacitor;
-const nimbusZeile = nimbusSichtbar
-  ? '<a id="btnNimbus" class="zeile" href="https://dieterstolpmann.github.io/nimbus-app/" target="_blank" rel="noopener"><span>📲</span><span><b>' + t('einst.nimbus.titel') + '</b><small id="nimbusInfo">' + t('einst.nimbus.info') + '</small></span></a>'
-  : '';
+const weitereBlock = () => abschnitt(t('einst.ab.weitere')) + karte(G.weitere(sprache()).map(a => `
+  <div class="g-fam">${a.id === 'alle' ? `<span class="g-mono">${zeichen('stern')}</span>` : `<img src="img/apps/${a.id}.png" alt="">`}
+    <span class="m"><b>${a.name}</b><small${a.id === 'nimbus' ? ' id="nimbusInfo"' : ''}>${a.text}</small>
+      <span class="g-links">${a.links.map(([text, url]) => `<a${a.id === 'nimbus' ? ' id="btnNimbus"' : ''} href="${url}" target="_blank" rel="noopener">${text}</a>`).join('')}</span></span>
+  </div>`).join(''));
 
 // Neueste APK suchen; Link zeigt direkt auf die Datei, bei Fehler bleibt die Download-Seite.
 async function ladeNimbus() {
@@ -47,11 +85,6 @@ async function ladeNimbus() {
   } catch { /* offline: Link zur Download-Seite bleibt */ }
 }
 
-// Nur in Nimbus: von Hand nach einer neuen Version suchen (der Hinweis erscheint dann oben).
-const updateZeile = istNimbus
-  ? '<button id="btnUpdate" class="zeile"><span>⬆️</span><span><b>' + t('einst.update.titel') + '</b><small id="updateInfo">' + t('einst.update.info') + '</small></span></button>'
-  : '';
-
 // ---------- Nur in Nimbus: App-Symbol wählen ----------
 // Android kann das Symbol nicht direkt tauschen: Nimbus hat je Symbol einen eigenen Eingang (activity-alias),
 // von denen immer nur einer eingeschaltet ist (NimbusWidgetPlugin.symbol). Bilder: img/symbole (Scripts/nimbus_symbole.py).
@@ -61,10 +94,10 @@ const SYMBOLE = [
   ['SymbolBlauHolz', 'blau_holz', t('einst.symbol.blauHolz')],
   ['SymbolBlauPinsel', 'blau_pinsel', t('einst.symbol.blauPinsel')],
 ];
-const symbolBlock = () => istNimbus ? `<h3>${t('einst.symbol.titel')}</h3>
+const symbolBlock = () => istNimbus ? karte(`<div class="g-breit"><div class="g-kopf"><span class="m"><b>${t('einst.symbol.titel')}</b></span></div>
   <div class="symbole">${SYMBOLE.map(([n, bild, titel]) => `
     <button data-symbol="${n}" aria-pressed="false"><img src="img/symbole/${bild}.png" alt=""><small>${titel}</small></button>`).join('')}</div>
-  <p class="hinweis" id="symbolInfo">${t('einst.symbol.hinweis')}</p>` : '';
+  <p class="hinweis" id="symbolInfo">${t('einst.symbol.hinweis')}</p></div>`) : '';
 async function symbol(name) {
   const cap = window.Capacitor;
   if (!cap || !cap.nativePromise) return;
@@ -72,6 +105,7 @@ async function symbol(name) {
     const r = await cap.nativePromise('NimbusWidget', 'symbol', name ? { name } : {});
     try { localStorage.setItem('nimbusSymbol', r.name); } catch { /* Speicher voll */ } // fürs Startbild (index.html)
     document.querySelectorAll('.symbole button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.symbol === r.name)));
+    if ($('appBild')) $('appBild').src = symbolBild();
     if (name) $('symbolInfo').textContent = t('einst.symbol.geaendert');
   } catch { if (name) $('symbolInfo').textContent = t('einst.symbol.fehler'); }
 }
@@ -80,7 +114,7 @@ async function symbol(name) {
 const APPNAME = window.Capacitor ? 'Nimbus' : 'Cirrus';
 const uebertragBlock = () => `
   <details class="uebertragen">
-    <summary class="zeile"><span>🔄</span><span><b>${t('einst.ue.titel')}</b><small>${t('einst.ue.untertitel')}</small></span></summary>
+    <summary class="g-zeile">${zeichen('daten')}<span class="m"><b>${t('einst.ue.titel')}</b><small>${t('einst.ue.untertitel')}</small></span>${PFEIL()}</summary>
     <div class="ue-inhalt">
       <p class="hinweis">${t('einst.ue.hinweis')}</p>
       <h3>${t('einst.ue.schritt1', { app: APPNAME })}</h3>
@@ -94,14 +128,21 @@ const uebertragBlock = () => `
     </div>
   </details>
   <details class="uebertragen">
-    <summary class="zeile"><span>🧹</span><span><b>${t('einst.reset.titel')}</b><small>${t('einst.reset.untertitel')}</small></span></summary>
+    <summary class="g-zeile">${zeichen('besen')}<span class="m"><b>${t('einst.reset.titel')}</b><small>${t('einst.reset.untertitel')}</small></span>${PFEIL()}</summary>
     <div class="ue-inhalt">
       <p class="hinweis">${t('einst.reset.hinweis')}</p>
       <div class="ue-knoepfe"><button id="btnReset" class="knopf">${t('einst.reset.knopf')}</button></div>
       <p id="resetInfo" class="hinweis" role="status"></p>
     </div>
   </details>
-  ${sicherungArt() ? `<button id="btnUeRueck" class="zeile"><span>↩️</span><span><b>${sicherungArt() === 'zuruecksetzen' ? t('einst.rueck.zuruecksetzen') : t('einst.rueck.uebernahme')}</b><small>${t('einst.rueck.hinweis')}</small></span></button>` : ''}`;
+  ${sicherungArt() ? zeile('btnUeRueck', 'zurueck', sicherungArt() === 'zuruecksetzen' ? t('einst.rueck.zuruecksetzen') : t('einst.rueck.uebernahme'), t('einst.rueck.hinweis')) : ''}`;
+
+const infoBlock = () => abschnitt(t('einst.ab.daten')) + karte(
+  uebertragBlock()
+  + (istNimbus ? zeile('btnUpdate', 'hoch', t('einst.update.titel'), t('einst.update.info'), 'updateInfo') : '')
+  + zeile('btnNeu', 'stern', t('einst.neu'))
+  + zeile('btnQuellen', 'quelle', t('einst.quellen'))
+  + zeile('btnUeber', 'info', t('einst.ueber')));
 
 async function kopiere(text) {
   const feld = $('ueCodeAus');
@@ -169,28 +210,32 @@ async function uebertragKlick(e) {
 function oeffne() {
   ueGeprueft = null;
   resetGefragt = false;
-  $('einstListe').innerHTML = spracheBlock() + einheitenBlock() + `<h3>${t('einst.anzeigen.titel')}</h3>` + EINSTELLUNGEN.map(e => `
-    <label class="einst-zeile">
-      <span><b>${esc(e.label)}</b><small>${esc(e.hinweis)}</small></span>
-      <input type="checkbox" class="schalter" role="switch" data-key="${esc(e.key)}"${einstellung(e.key) ? ' checked' : ''}>
-    </label>`).join('')
-    + `<div class="einheit mit-text"><span><b>${t('einst.schnee.titel')}</b><small>${t('einst.schnee.hinweis')}</small></span>
-      <div class="reiter">${FROST_PUFFER.map(n => `<button data-puffer="${n}"${frostPuffer() === n ? ' class="an"' : ''}>${n === 'auto' ? t('einst.schnee.auto') : n + ' m'}</button>`).join('')}</div></div>`
-    + symbolBlock()
+  $('einstListe').innerHTML = appKarte() + allgemeinBlock()
+    + abschnitt(t('einst.ab.einstellungen')) + einheitenBlock() + anzeigenBlock() + symbolBlock()
     + `<p class="hinweis">${t('einst.geraet.hinweis')}</p>`
-    + uebertragBlock()
-    + `<p class="hinweis">${t('einst.version', { v: esc(eigeneVersion()) })}</p>`
-    + updateZeile
-    + '<button id="btnNeu" class="zeile"><span>✨</span><span><b>' + t('einst.neu') + '</b></span></button>'
-    + '<button id="btnQuellen" class="zeile"><span>📚</span><span><b>' + t('einst.quellen') + '</b></span></button>'
-    + '<button id="btnUeber" class="zeile"><span>ℹ️</span><span><b>' + t('einst.ueber') + '</b></span></button>'
-    + nimbusZeile;
+    + infoBlock()
+    + weitereBlock()
+    + `<p class="g-fuss">${t('einst.version', { v: esc(eigeneVersion()) })} · 2026 by Dieter Stolpmann with Claude Code</p>`;
   $('einst').hidden = false;
   ladeNimbus();
   symbol(); // aktuelles Symbol markieren
 }
 
+// Nur Nimbus: Symbole in Status- und Navigationsleiste passend zum Hintergrund. Startbild und Radar sind immer dunkel.
+let leistenTimer = null;
+function systemleisten() {
+  const cap = window.Capacitor;
+  if (!cap || !cap.nativePromise) return;
+  clearTimeout(leistenTimer);
+  if ($('splash')) { leistenTimer = setTimeout(systemleisten, 200); return; }
+  const hell = G.thema() === 'hell' && $('radar').hidden;
+  cap.nativePromise('SystemBars', 'setStyle', { style: hell ? 'LIGHT' : 'DARK' }).catch(() => {});
+}
+
 export function initEinstellungen(beiAenderung) {
+  document.addEventListener('geruest:thema', systemleisten);
+  new MutationObserver(systemleisten).observe($('radar'), { attributes: true, attributeFilter: ['hidden'] });
+  systemleisten();
   $('btnEinst').addEventListener('click', oeffne);
   $('btnEinstZu').addEventListener('click', () => { $('einst').hidden = true; });
   initNeu();
@@ -207,6 +252,9 @@ export function initEinstellungen(beiAenderung) {
     }
     const sp = e.target.closest('button[data-sprache]');
     if (sp) { setzeSprache(sp.dataset.sprache); return; }
+    const da = e.target.closest('button[data-darstellung]');
+    if (da) { G.setzeDarstellung(da.dataset.darstellung); oeffne(); return; }
+    if (e.target.closest('#btnHilfe')) { oeffneHilfe(); return; }
     const sy = e.target.closest('button[data-symbol]');
     if (sy) { if (sy.getAttribute('aria-pressed') !== 'true') symbol(sy.dataset.symbol); return; }
     if (e.target.closest('#btnNeu')) { zeigeNeu(); return; }

@@ -112,16 +112,18 @@ function inhalt() {
     <p class="hinweis">${t('hilfe.version', { v: self.NIMBUS_VERSION || self.APP_VERSION || '?' })}</p>`;
 }
 
+// Wird vom Menü aufgerufen (einst.js).
+export function oeffneHilfe() {
+  $('hilfeInhalt').innerHTML = inhalt();
+  $('hilfe').hidden = false;
+  const b = $('btnInstallieren');
+  if (b) b.addEventListener('click', async () => {
+    await installiere();
+    $('hilfeInhalt').innerHTML = inhalt();
+  });
+}
+
 export function initHilfe() {
   initInstallHinweis();
-  $('btnHilfe').addEventListener('click', () => {
-    $('hilfeInhalt').innerHTML = inhalt();
-    $('hilfe').hidden = false;
-    const b = $('btnInstallieren');
-    if (b) b.addEventListener('click', async () => {
-      await installiere();
-      $('hilfeInhalt').innerHTML = inhalt();
-    });
-  });
   $('btnHilfeZu').addEventListener('click', () => { $('hilfe').hidden = true; });
 }

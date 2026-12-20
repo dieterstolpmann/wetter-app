@@ -40,7 +40,6 @@ let modus = 'ok';
 function zeichne(neuerModus) {
   if (!aktuell) return;
   if (neuerModus) modus = neuerModus;
-  document.body.dataset.zeit = aktuell.daten.current.is_day ? 'tag' : 'nacht';
   const hinweis = modus === 'offline'
     ? `<section class="karte offline" role="status">
          <b>📴 ${t('app.offline.titel')}</b>
@@ -408,6 +407,14 @@ function markiere(id) {
 }
 // Einstellung „Leiste unten immer zeigen“: Radar und Tagesansicht enden dann über der Leiste (CSS .leiste-fest)
 const leisteFest = () => document.documentElement.classList.toggle('leiste-fest', store.einstellung('leisteFest'));
+// Das Menü endet über der Leiste: Ein Leisten-Knopf schließt es zuerst (samt Verlaufseintrag), dann geht es weiter.
+function menueZu(dann) {
+  if ($('einst').hidden) return dann();
+  const imVerlauf = !!history.state?.sheet;
+  if (imVerlauf) window.addEventListener('popstate', () => setTimeout(dann, 0), { once: true });
+  $('einst').hidden = true;
+  if (!imVerlauf) dann();
+}
 // Ist Radar oder Tagesansicht offen, erst diese schließen (über den Verlauf, wie die Zurück-Taste), dann weiter
 function erstZurueck(dann) {
   if ($('radar').hidden && $('tagSeite').hidden) return dann();
@@ -448,12 +455,12 @@ function verdrahten() {
   initRadar();
   initDiagramme(() => (aktuell ? aktuell.daten : null), () => ort, () => markiere('navStart'));
   leisteFest();
-  $('navStart').addEventListener('click', () => erstZurueck(() => { schliesseDiagramme(); markiere('navStart'); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
-  $('navDia').addEventListener('click', () => erstZurueck(() => { oeffneDiagramme(); markiere('navDia'); }));
-  $('navRadar').addEventListener('click', () => {
+  $('navStart').addEventListener('click', () => menueZu(() => erstZurueck(() => { schliesseDiagramme(); markiere('navStart'); window.scrollTo({ top: 0, behavior: 'smooth' }); })));
+  $('navDia').addEventListener('click', () => menueZu(() => erstZurueck(() => { oeffneDiagramme(); markiere('navDia'); })));
+  $('navRadar').addEventListener('click', () => menueZu(() => {
     if (!$('radar').hidden) return;
     erstZurueck(() => (ort ? oeffneRadar(ort) : oeffneSheet()));
-  });
+  }));
   $('btnOrte').addEventListener('click', oeffneSheet);
   $('btnStern').addEventListener('click', () => { store.favoritUmschalten(ort); zeichneKopf(); });
   $('btnZu').addEventListener('click', schliesseSheet);

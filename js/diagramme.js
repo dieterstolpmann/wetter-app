@@ -10,7 +10,8 @@ const summe = l => l.reduce((s, x) => s + x, 0);
 const hoechst = l => Math.max(...l);
 const zahl = (x, n = 0) => zahlFormat(Math.abs(x) < 0.5 / 10 ** n ? 0 : x, n);
 
-const GELB = '#ffd54a', BLAU = '#6ec1ff', WEISS = '#ffffff';
+// Farben der Reihen: je Darstellung in css/style.css (--dg-…)
+const GELB = 'var(--dg-gelb)', BLAU = 'var(--dg-blau)', WEISS = 'var(--dg-weiss)';
 
 // Je Diagramm eine Liste von Reihen: Spalte der Stundenwerte, Zusammenfassung, Form, Farbe.
 // Reihen mit „zweite: true“ haben eine eigene Skala rechts (in mm), „prozent: true“ nutzt rechts 0–100 %.
@@ -129,14 +130,14 @@ function zeichneFeld(f, d, k) {
   const y2 = v => oben + (H - oben - unten) * (1 - (v - sk2.min) / (sk2.max - sk2.min));
   const x = i => i * breite + breite / 2;
 
-  let gitter = sk.marken.map(v => `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#fff" opacity=".14"/>`).join('');
+  let gitter = sk.marken.map(v => `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--dg-linie)" opacity=".14"/>`).join('');
   let zeitachse = '';
   // Stundenzahlen an der Zeitachse: so oft, wie sie nebeneinander noch Platz haben (Tage stehen ohnehin dabei).
   const stundenAbstand = [1, 2, 3, 6, 12].find(s => s % schritt === 0 && s / schritt * breite >= 40) || 0;
   f.punkte.forEach((p, i) => {
     const std = +p.zeit.slice(11, 13);
     if (std === 0) {
-      gitter += `<line x1="${i * breite}" x2="${i * breite}" y1="${oben}" y2="${H - 4}" stroke="#fff" opacity=".4"/>`;
+      gitter += `<line x1="${i * breite}" x2="${i * breite}" y1="${oben}" y2="${H - 4}" stroke="var(--dg-linie)" opacity=".4"/>`;
       zeitachse += `<text x="${i * breite + 4}" y="${H - 5}" class="dg-wert">${t('diagramme.tagMarke', { wt: wochentag(p.zeit), tag: p.zeit.slice(8, 10) })}</text>`;
     }
     if (stundenAbstand && std % stundenAbstand === 0) zeitachse += `<text x="${x(i)}" y="${H - 20}" text-anchor="middle" class="dg-achse">${std}</text>`;
@@ -179,13 +180,13 @@ function zeichneFeld(f, d, k) {
     return `<path d="${pfad}" fill="none" stroke="${r.farbe}" stroke-width="${r.form === 'strich' ? 1.4 : 2.4}"${r.form === 'strich' ? ' stroke-dasharray="4 3" opacity=".8"' : ''} stroke-linejoin="round"/>`;
   }).join('');
 
-  rollen.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${t('diagramme.verlauf', { name: a.name })}">${gitter}${formen}<line class="dia-marke" y1="${oben}" y2="${H - unten}" stroke="#fff" stroke-dasharray="3 3" x1="-9" x2="-9"/>${zeitachse}</svg>`;
+  rollen.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${t('diagramme.verlauf', { name: a.name })}">${gitter}${formen}<line class="dia-marke" y1="${oben}" y2="${H - unten}" stroke="var(--dg-linie)" stroke-dasharray="3 3" x1="-9" x2="-9"/>${zeitachse}</svg>`;
   const seitenAchse = (marken, yy, text, farbe) => `<svg width="38" height="${H}">${marken.map(v => `<text x="19" y="${yy(v) + 4}" text-anchor="middle" class="dg-achse"${farbe ? ` fill="${farbe}"` : ''}>${text(v)}</text>`).join('')}</svg>`;
   achse.innerHTML = seitenAchse(sk.marken, y, v => zahl(v, sk.stellen));
   const mitProzent = a.reihen.some(r => r.prozent && !r.ohneAchse);
   // Rechts bis zu zwei Skalen nebeneinander: mm (blau) und Prozent.
   achse2.innerHTML = (sk2 ? seitenAchse(sk2.marken, y2, v => zahl(v, sk2.stellen), mitProzent ? BLAU : '') : '')
-    + (mitProzent ? seitenAchse([0, 25, 50, 75, 100], yProzent, v => `${v}%`, sk2 ? '#9be37a' : '') : '');
+    + (mitProzent ? seitenAchse([0, 25, 50, 75, 100], yProzent, v => `${v}%`, sk2 ? 'var(--dg-gruen)' : '') : '');
   achse2.style.display = mitProzent || sk2 ? 'flex' : 'none';
   achse2.hidden = !mitProzent && !sk2;
 }
