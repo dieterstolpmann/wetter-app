@@ -20,27 +20,31 @@
   <!-- Startbild: zeigt kurz Name und Zweck. Verschwindet nach 2 Sekunden; solange ein Finger (oder die Maus) gedrückt ist, bleibt es stehen.
        Cirrus (Web) und Nimbus (APK) teilen es sich: Texte mit nur-cirrus / nur-nimbus sieht nur die jeweilige App. -->
   <div id="splash" class="splash" role="status">
-    <h2 class="splash-titel nur-cirrus">Cirrus</h2>
-    <h2 class="splash-titel nur-nimbus">Nimbus</h2>
-    <p class="splash-slogan nur-cirrus" data-i18n="seite.splash.cirrusSlogan">Das Wetter, federleicht</p>
-    <p class="splash-slogan nur-nimbus" data-i18n="seite.splash.nimbusSlogan">Das Wetter, immer dabei</p>
-    <p class="splash-bedeutung nur-cirrus" data-i18n-html="seite.splash.cirrusName"><b>Cirrus</b>: die hohe, zarte Federwolke</p>
-    <p class="splash-bedeutung nur-nimbus" data-i18n-html="seite.splash.nimbusName"><b>Nimbus</b>: lateinisch für Regenwolke</p>
-    <img id="splashBild" src="icon-512.png" alt="" width="512" height="512" class="splash-icon" draggable="false">
-    <p class="splash-zweck nur-cirrus" data-i18n="seite.splash.cirrusZweck">Unsere eigene Wetter-App – ohne Konto, ohne Werbung, mit 16 Tagen Vorschau, Regenradar und Unwetterwarnungen.</p>
-    <p class="splash-zweck nur-nimbus" data-i18n="seite.splash.nimbusZweck">Unsere eigene Wetter-App – ohne Konto, ohne Werbung, mit Regenradar, Unwetterwarnungen und Widgets für den Startbildschirm.</p>
-    <div class="splash-hold" aria-hidden="true">
-      <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M6 24C6 13 14 5 24 5s18 8 18 19"/>
-        <path d="M11 24c0-8 5-14 13-14s13 6 13 14c0 6-1 10-3 14"/>
-        <path d="M16 38c1-3 2-6 2-10 0-4 2-7 6-7s6 3 6 7c0 5-1 9-3 13"/>
-        <path d="M22 44c1-3 2-6 2-10 0-2-.2-4-.2-5"/>
-        <path d="M11 33c0 3-.5 5-1.5 8"/>
-        <path d="M6 30c0 4-.5 7-1.5 10"/>
-      </svg>
-      <span>Hold</span>
+    <div class="splash-oben">
+      <h2 class="splash-titel nur-cirrus">Cirrus</h2>
+      <h2 class="splash-titel nur-nimbus">Nimbus</h2>
+      <p class="splash-slogan nur-cirrus" data-i18n="seite.splash.cirrusSlogan">Das Wetter, federleicht</p>
+      <p class="splash-slogan nur-nimbus" data-i18n="seite.splash.nimbusSlogan">Das Wetter, immer dabei</p>
+      <p class="splash-bedeutung nur-cirrus" data-i18n-html="seite.splash.cirrusName"><b>Cirrus</b>: die hohe, zarte Federwolke</p>
+      <p class="splash-bedeutung nur-nimbus" data-i18n-html="seite.splash.nimbusName"><b>Nimbus</b>: lateinisch für Regenwolke</p>
     </div>
-    <p class="splash-fuss">2026 by Dieter Stolpmann with Claude Code · <span id="splashVersion"></span></p>
+    <img id="splashBild" src="icon-512.png" alt="" width="512" height="512" class="splash-icon" draggable="false">
+    <div class="splash-unten">
+      <p class="splash-zweck nur-cirrus" data-i18n="seite.splash.cirrusZweck">Unsere eigene Wetter-App – ohne Konto, ohne Werbung, mit 16 Tagen Vorschau, Regenradar und Unwetterwarnungen.</p>
+      <p class="splash-zweck nur-nimbus" data-i18n="seite.splash.nimbusZweck">Unsere eigene Wetter-App – ohne Konto, ohne Werbung, mit Regenradar, Unwetterwarnungen und Widgets für den Startbildschirm.</p>
+      <div class="splash-hold" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 24C6 13 14 5 24 5s18 8 18 19"/>
+          <path d="M11 24c0-8 5-14 13-14s13 6 13 14c0 6-1 10-3 14"/>
+          <path d="M16 38c1-3 2-6 2-10 0-4 2-7 6-7s6 3 6 7c0 5-1 9-3 13"/>
+          <path d="M22 44c1-3 2-6 2-10 0-2-.2-4-.2-5"/>
+          <path d="M11 33c0 3-.5 5-1.5 8"/>
+          <path d="M6 30c0 4-.5 7-1.5 10"/>
+        </svg>
+        <span>Hold</span>
+      </div>
+      <p class="splash-fuss">2026 by Dieter Stolpmann with Claude Code · <span id="splashVersion"></span></p>
+    </div>
   </div>
   <script>
   (function () {
