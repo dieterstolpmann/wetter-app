@@ -22,6 +22,8 @@ export default {
     'einst.update.pruefe': 'Prüfe …',
 
     'einst.symbol.titel': 'App-Symbol',
+    'einst.symbol.hoehleMorgen': 'Höhle Morgensonne',
+    'einst.symbol.hoehleRegenbogen': 'Höhle Regenbogen',
     'einst.symbol.orangeHolz': 'Orange Holzschnitt',
     'einst.symbol.orangePinsel': 'Orange Pinsel',
     'einst.symbol.blauHolz': 'Blau Holzschnitt',
@@ -89,6 +91,8 @@ export default {
     'einst.update.pruefe': 'Checking …',
 
     'einst.symbol.titel': 'App icon',
+    'einst.symbol.hoehleMorgen': 'Cave, morning sun',
+    'einst.symbol.hoehleRegenbogen': 'Cave, rainbow',
     'einst.symbol.orangeHolz': 'Orange woodcut',
     'einst.symbol.orangePinsel': 'Orange brush',
     'einst.symbol.blauHolz': 'Blue woodcut',

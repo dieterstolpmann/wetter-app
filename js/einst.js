@@ -89,7 +89,9 @@ async function ladeNimbus() {
 // Android kann das Symbol nicht direkt tauschen: Nimbus hat je Symbol einen eigenen Eingang (activity-alias),
 // von denen immer nur einer eingeschaltet ist (NimbusWidgetPlugin.symbol). Bilder: img/symbole (Scripts/nimbus_symbole.py).
 const SYMBOLE = [
-  ['MainActivity', 'orange_holz', t('einst.symbol.orangeHolz')],
+  ['MainActivity', 'hoehle_morgen', t('einst.symbol.hoehleMorgen')],
+  ['SymbolRegenbogen', 'hoehle_regenbogen', t('einst.symbol.hoehleRegenbogen')],
+  ['SymbolOrangeHolz', 'orange_holz', t('einst.symbol.orangeHolz')],
   ['SymbolOrangePinsel', 'orange_pinsel', t('einst.symbol.orangePinsel')],
   ['SymbolBlauHolz', 'blau_holz', t('einst.symbol.blauHolz')],
   ['SymbolBlauPinsel', 'blau_pinsel', t('einst.symbol.blauPinsel')],

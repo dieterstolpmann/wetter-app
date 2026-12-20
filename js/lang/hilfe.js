@@ -37,7 +37,7 @@ export default {
     'hilfe.vgl.widgets.n': 'fünf Größen für den Startbildschirm, je Widget Ort, Farbe und Transparenz einstellbar (lange auf den Startbildschirm drücken → Widgets → Nimbus)',
     'hilfe.vgl.symbol.was': 'App-Symbol',
     'hilfe.vgl.symbol.c': 'fest',
-    'hilfe.vgl.symbol.n': 'vier Motive zur Wahl (Menü → App-Symbol)',
+    'hilfe.vgl.symbol.n': 'sechs Motive zur Wahl (Menü → App-Symbol)',
 
     'hilfe.sicher.titel': 'Sicherheit und Datenschutz',
     'hilfe.sicher.konto': '<b>Kein Konto:</b> keine Anmeldung, keine Werbung, keine Cookies, kein Tracking.',
@@ -118,7 +118,7 @@ export default {
     'hilfe.vgl.widgets.n': 'five sizes for the home screen, place, colour and transparency adjustable per widget (long-press the home screen → Widgets → Nimbus)',
     'hilfe.vgl.symbol.was': 'App icon',
     'hilfe.vgl.symbol.c': 'fixed',
-    'hilfe.vgl.symbol.n': 'four designs to choose from (Menu → App icon)',
+    'hilfe.vgl.symbol.n': 'six designs to choose from (Menu → App icon)',
 
     'hilfe.sicher.titel': 'Security and privacy',
     'hilfe.sicher.konto': '<b>No account:</b> no sign-in, no ads, no cookies, no tracking.',

@@ -58,10 +58,10 @@
     var weg_ = el.querySelectorAll(nimbus ? '.nur-cirrus' : '.nur-nimbus');
     for (var i = 0; i < weg_.length; i++) weg_[i].remove();
     if (nimbus) { // das gewählte App-Symbol zeigen (einst.js merkt sich die Wahl)
-      var bilder = { SymbolOrangePinsel: 'orange_pinsel', SymbolBlauHolz: 'blau_holz', SymbolBlauPinsel: 'blau_pinsel' };
+      var bilder = { SymbolRegenbogen: 'hoehle_regenbogen', SymbolOrangeHolz: 'orange_holz', SymbolOrangePinsel: 'orange_pinsel', SymbolBlauHolz: 'blau_holz', SymbolBlauPinsel: 'blau_pinsel' };
       var wahl;
       try { wahl = localStorage.getItem('nimbusSymbol'); } catch (e) { /* kein Speicher */ }
-      document.getElementById('splashBild').src = 'img/symbole/' + (bilder[wahl] || 'orange_holz') + '_gross.png';
+      document.getElementById('splashBild').src = 'img/symbole/' + (bilder[wahl] || 'hoehle_morgen') + '_gross.png';
     }
     // Andere Sprache als Deutsch: Texte erst zeigen, wenn app.js sie übersetzt hat (kein deutsches Aufblitzen)
     try { if ((localStorage.getItem('sprache') || '"de"') !== '"de"') el.classList.add('splash-wartet'); } catch (e) { /* kein Speicher */ }
@@ -226,6 +226,12 @@
     <div class="sheet-liste hilfetext">
       <!-- Gegliedert nach Versionsgruppen, neueste oben (aufgeklappt). Einträge mit nur-nimbus / nur-cirrus sieht nur die jeweilige App (js/neu.js). -->
       <details class="neu-gruppe" open>
+        <summary data-i18n-html="seite.neu.g60.summary"><b>Version 60</b><small>20.12.2026</small></summary>
+        <p data-i18n-html="seite.neu.g60.p1">🪨 <b>Neue App-Symbole</b><br>Cirrus und Nimbus zeigen ihre Wolke jetzt in der C-förmigen CAVE-Höhle.</p>
+        <p class="nur-cirrus" data-i18n-html="seite.neu.g60.p2">📲 <b>Auf dem Startbildschirm</b><br>Das neue Symbol kommt dort oft erst an, wenn du Cirrus entfernst und neu installierst. Nimm vorher deine Favoriten unter „Daten sichern“ mit.</p>
+        <p class="nur-nimbus" data-i18n-html="seite.neu.g60.p3">🎨 <b>Symbol wählen</b><br>Die Höhle mit Morgensonne ist der neue Standard, dazu gibt es sie mit Regenbogen. Die bisherigen Symbole bleiben wählbar (Menü → App-Symbol).</p>
+      </details>
+      <details class="neu-gruppe">
         <summary data-i18n-html="seite.neu.g59.summary"><b>Version 59</b><small>20.12.2026</small></summary>
         <p data-i18n-html="seite.neu.g59.p1">🌗 <b>Hell, Dunkel oder Standard</b><br>Neu im Menü unter „Darstellung“. „Standard“ richtet sich nach deinem Gerät. Die App wird also nicht mehr von selbst bei Sonnenuntergang dunkel.</p>
         <p data-i18n-html="seite.neu.g59.p2">☰ <b>Menü neu sortiert</b><br>Allgemein, Einstellungen, Daten und Info, Weitere Apps. „Einstellungen übertragen“ heißt jetzt „Daten sichern“. Die Leiste unten bleibt beim Menü sichtbar.</p>
