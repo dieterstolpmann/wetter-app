@@ -229,7 +229,10 @@ function systemleisten() {
   clearTimeout(leistenTimer);
   if ($('splash')) { leistenTimer = setTimeout(systemleisten, 200); return; }
   const hell = G.thema() === 'hell' && $('radar').hidden;
-  cap.nativePromise('SystemBars', 'setStyle', { style: hell ? 'LIGHT' : 'DARK' }).catch(() => {});
+  cap.nativePromise('SystemBars', 'setStyle', { style: hell ? 'LIGHT' : 'DARK' })
+    // ältere WebView: die Fläche hinter den Leisten ist Sache der App, nicht der Seite
+    .then(() => cap.nativePromise('NimbusWidget', 'leisten', { farbe: hell ? '#cfe6fb' : '#1b2c4d' }))
+    .catch(() => {});
 }
 
 export function initEinstellungen(beiAenderung) {
