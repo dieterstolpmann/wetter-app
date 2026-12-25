@@ -1,4 +1,4 @@
-# Cirrus – Weather web app · Wetter-Web-App
+# CAVEsky Cirrus – Weather web app · Wetter-Web-App
 
 🇬🇧 **Cirrus** is a small installable web app (PWA) for weather: no account, no ads, no tracking, everything stays on your device. Forecast data by [Open-Meteo](https://open-meteo.com/), rain radar by DWD and RainViewer.
 **Try it:** https://dieterstolpmann.github.io/wetter-app/ · **Android:** see [Nimbus](https://github.com/dieterstolpmann/nimbus-app).

@@ -31,7 +31,7 @@ const symbolBild = () => {
   try { gewaehlt = localStorage.getItem('nimbusSymbol'); } catch { /* kein Speicher */ }
   return `img/symbole/${(SYMBOLE.find(s => s[0] === gewaehlt) || SYMBOLE[0])[1]}.png`;
 };
-const appKarte = () => karte(`<div class="g-appkarte"><img id="appBild" src="${symbolBild()}" alt=""><span><b>${APPNAME}</b><small>${t(istNimbus ? 'seite.splash.nimbusSlogan' : 'seite.splash.cirrusSlogan')}</small></span></div>`);
+const appKarte = () => karte(`<div class="g-appkarte"><img id="appBild" src="${symbolBild()}" alt=""><span><b>CAVEsky ${APPNAME}</b><small>${t('seite.splash.slogan')}</small></span></div>`);
 
 // Der Sprachwechsel lädt die App neu (siehe i18n.js). Die Namen der Sprachen stehen in ihrer eigenen Sprache.
 const allgemeinBlock = () => abschnitt(t('einst.ab.allgemein')) + karte(

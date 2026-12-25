@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="css/geruest.css">
 <link rel="stylesheet" href="css/style.css">
-<title>Cirrus</title>
+<title>CAVEsky Cirrus</title>
 <script src="version.js"></script>
 <!-- Darstellung (Standard / Hell / Dunkel) schon hier setzen, damit beim Start nichts aufblitzt -->
 <script src="js/geruest.js"></script>
@@ -21,12 +21,10 @@
        Cirrus (Web) und Nimbus (APK) teilen es sich: Texte mit nur-cirrus / nur-nimbus sieht nur die jeweilige App. -->
   <div id="splash" class="splash" role="status">
     <div class="splash-oben">
-      <h2 class="splash-titel nur-cirrus">Cirrus</h2>
-      <h2 class="splash-titel nur-nimbus">Nimbus</h2>
-      <p class="splash-slogan nur-cirrus" data-i18n="seite.splash.cirrusSlogan">Das Wetter, federleicht</p>
-      <p class="splash-slogan nur-nimbus" data-i18n="seite.splash.nimbusSlogan">Das Wetter, immer dabei</p>
-      <p class="splash-bedeutung nur-cirrus" data-i18n-html="seite.splash.cirrusName"><b>Cirrus</b>: die hohe, zarte Federwolke</p>
-      <p class="splash-bedeutung nur-nimbus" data-i18n-html="seite.splash.nimbusName"><b>Nimbus</b>: lateinisch für Regenwolke</p>
+      <h2 class="splash-titel nur-cirrus">CAVEsky Cirrus</h2>
+      <h2 class="splash-titel nur-nimbus">CAVEsky Nimbus</h2>
+      <p class="splash-slogan" data-i18n="seite.splash.slogan">Wetter im Blick, von Cirrus bis Nimbus.</p>
+      <p class="splash-bedeutung" data-i18n-html="seite.cave"><b>C</b>heck, <b>A</b>ussichten, <b>V</b>orhersage &amp; <b>E</b>ntwicklung</p>
     </div>
     <img id="splashBild" src="icon-512.png" alt="" width="512" height="512" class="splash-icon" draggable="false">
     <div class="splash-unten">
@@ -173,7 +171,10 @@
       <button id="btnUeberZu" class="symbol" aria-label="Schließen" data-i18n-attr="aria-label:seite.schliessen">✕</button>
     </div>
     <div class="sheet-liste hilfetext">
-      <p data-i18n-html="seite.ueber.eigene"><b>Wetter</b><br>Unsere eigene Wetter-App: ohne Konto, ohne Werbung, mit 16 Tagen Vorschau.</p>
+      <p data-i18n-html="seite.ueber.eigene"><b>CAVEsky</b><br>Unsere eigene Wetter-App: ohne Konto, ohne Werbung, mit 16 Tagen Vorschau.</p>
+      <p data-i18n="seite.splash.slogan">Wetter im Blick, von Cirrus bis Nimbus.</p>
+      <p data-i18n-html="seite.cave"><b>C</b>heck, <b>A</b>ussichten, <b>V</b>orhersage &amp; <b>E</b>ntwicklung</p>
+      <p><span data-i18n-html="seite.splash.cirrusName"><b>Cirrus</b>: die hohe, zarte Federwolke</span><br><span data-i18n-html="seite.splash.nimbusName"><b>Nimbus</b>: lateinisch für Regenwolke</span></p>
       <p data-i18n-html="seite.ueber.idee">Idee und Gestaltung: <b>Dieter Stolpmann</b><br>Gebaut zusammen mit <b>Claude Code</b></p>
       <p data-i18n-html="seite.ueber.lizenz">Quelltext und Lizenz (MIT): <a href="https://github.com/dieterstolpmann/wetter-app" target="_blank" rel="noopener">github.com/dieterstolpmann/wetter-app</a></p>
       <p data-i18n="seite.ueber.gebrauch">Nur für den privaten Gebrauch. Alle Angaben ohne Gewähr, bei Unwetter zählen die amtlichen Warnungen.</p>
@@ -230,6 +231,10 @@
     <div class="sheet-liste hilfetext">
       <!-- Gegliedert nach Versionsgruppen, neueste oben (aufgeklappt). Einträge mit nur-nimbus / nur-cirrus sieht nur die jeweilige App (js/neu.js). -->
       <details class="neu-gruppe" open>
+        <summary data-i18n-html="seite.neu.g61.summary"><b>Version 61</b><small>25.12.2026</small></summary>
+        <p data-i18n-html="seite.neu.g61.p1">☁️ <b>Neuer Name: CAVEsky</b><br>Die Wetter-App gehört jetzt sichtbar zur CAVE-Familie: CAVEsky Cirrus im Browser, CAVEsky Nimbus für Android. Daten und Symbole bleiben, wie sie sind.</p>
+      </details>
+      <details class="neu-gruppe">
         <summary data-i18n-html="seite.neu.g60.summary"><b>Version 60</b><small>20.12.2026</small></summary>
         <p data-i18n-html="seite.neu.g60.p1">🪨 <b>Neue App-Symbole</b><br>Cirrus und Nimbus zeigen ihre Wolke jetzt in der C-förmigen CAVE-Höhle.</p>
         <p class="nur-cirrus" data-i18n-html="seite.neu.g60.p2">📲 <b>Auf dem Startbildschirm</b><br>Das neue Symbol kommt dort oft erst an, wenn du Cirrus entfernst und neu installierst. Nimm vorher deine Favoriten unter „Daten sichern“ mit.</p>

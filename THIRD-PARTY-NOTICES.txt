@@ -1,12 +1,12 @@
 Drittanbieter-Hinweise · Third-party notices
 =============================================
 
-Cirrus (Web-App) und Nimbus (Android-App) enthalten die folgenden Bausteine
+CAVEsky Cirrus (Web-App) und CAVEsky Nimbus (Android-App) enthalten die folgenden Bausteine
 anderer. Der eigene Code steht unter der MIT-Lizenz (siehe LICENSE).
 Daten und Quellen (Open-Meteo, DWD, RainViewer, OpenStreetMap, Copernicus,
 GeoNames) werden in der App unter "Verwendete Quellen" genannt.
 
-Cirrus (web app) and Nimbus (Android app) contain the following components
+CAVEsky Cirrus (web app) and CAVEsky Nimbus (Android app) contain the following components
 by others. The app's own code is under the MIT licence (see LICENSE).
 Data sources are listed in the app under "Sources used".
 
