@@ -68,7 +68,7 @@ const weitereBlock = () => abschnitt(t('einst.ab.weitere')) + karte(G.weitere(sp
 
 // Neueste APK suchen; Link zeigt direkt auf die Datei, bei Fehler bleibt die Download-Seite.
 async function ladeNimbus() {
-  if (!nimbusSichtbar) return;
+  if (!nimbusSichtbar || !$('btnNimbus')) return; // Eintrag nur vorhanden, wenn Nimbus in der Liste steht
   try {
     const r = await fetch(`https://api.github.com/repos/${NIMBUS_REPO}/releases?per_page=10`);
     if (!r.ok) return;
