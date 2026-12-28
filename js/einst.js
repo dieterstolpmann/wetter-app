@@ -1,7 +1,7 @@
 // Menü: Allgemein, Einstellungen, Daten und Info, Weitere Apps (in allen Apps gleich aufgebaut).
 // Die Liste der Schalter steht in store.js (EINSTELLUNGEN), die Liste der weiteren Apps in geruest.js.
 import { EINSTELLUNGEN, einstellung, setzeEinstellung, einheit, setzeEinheit, FROST_PUFFER, frostPuffer, setzeFrostPuffer,
-  uebertragCode, leseUebertragCode, uebernimm, zuruecksetzen, sicherungArt, stelleSicherungWiederHer } from './store.js';
+  uebertragCode, leseUebertragCode, uebernimm, zuruecksetzen, sicherungArt, stelleSicherungWiederHer, favoriten } from './store.js';
 import { esc } from './ui.js';
 import { initNeu, zeigeNeu } from './neu.js';
 import { istNimbus, eigeneVersion, pruefeJetzt } from './update.js';
@@ -112,6 +112,29 @@ async function symbol(name) {
   } catch { if (name) $('symbolInfo').textContent = t('einst.symbol.fehler'); }
 }
 
+// ---------- Wo die Daten liegen (nur im Browser, Nimbus hat einen eigenen Speicher) ----------
+const HINWEIS_WEG = 'speicherHinweisWeg'; // „1“ = nicht mehr zeigen
+// Erinnerung unter dem Wetter: erst, wenn es Favoriten zu verlieren gibt
+export function zeigeSpeicherHinweis() {
+  const box = $('speicherHinweis');
+  box.hidden = !!window.Capacitor || localStorage.getItem(HINWEIS_WEG) === '1' || !favoriten().length;
+  box.innerHTML = box.hidden ? '' : `<p>${t('einst.sp.wo')} ${t('einst.sp.karte')}</p>
+    <div class="ue-knoepfe"><button id="btnSpeicherSichern" class="knopf">${t('einst.sp.sichern')}</button><button id="btnSpeicherWeg" class="knopf zweit">${t('einst.sp.weg')}</button></div>`;
+}
+function initSpeicherHinweis() {
+  $('speicherHinweis').addEventListener('click', e => {
+    if (e.target.closest('#btnSpeicherWeg')) {
+      try { localStorage.setItem(HINWEIS_WEG, '1'); } catch { /* Speicher voll */ }
+      zeigeSpeicherHinweis();
+    } else if (e.target.closest('#btnSpeicherSichern')) {
+      oeffne(); // Menü auf, „Daten sichern“ aufgeklappt
+      const d = $('einstListe').querySelector('details.uebertragen');
+      d.open = true;
+      d.scrollIntoView({ block: 'start' });
+    }
+  });
+}
+
 // ---------- Einstellungen übertragen ----------
 const APPNAME = window.Capacitor ? 'Nimbus' : 'Cirrus';
 const uebertragBlock = () => `
@@ -119,6 +142,7 @@ const uebertragBlock = () => `
     <summary class="g-zeile">${zeichen('daten')}<span class="m"><b>${t('einst.ue.titel')}</b><small>${t('einst.ue.untertitel')}</small></span>${PFEIL()}</summary>
     <div class="ue-inhalt">
       <p class="hinweis">${t('einst.ue.hinweis')}</p>
+      ${window.Capacitor ? '' : `<p class="hinweis speicher-wo">${t('einst.sp.wo')} ${t('einst.sp.aufheben')}</p>`}
       <h3>${t('einst.ue.schritt1', { app: APPNAME })}</h3>
       <div class="ue-knoepfe"><button id="btnUeKopieren" class="knopf">${t('einst.ue.kopieren')}</button>${navigator.share ? `<button id="btnUeTeilen" class="knopf zweit">${t('einst.ue.teilen')}</button>` : ''}</div>
       <textarea id="ueCodeAus" class="ue-feld" readonly hidden aria-label="${t('einst.ue.codeAus')}"></textarea>
@@ -244,6 +268,7 @@ export function initEinstellungen(beiAenderung) {
   $('btnEinst').addEventListener('click', oeffne);
   $('btnEinstZu').addEventListener('click', () => { $('einst').hidden = true; });
   initNeu();
+  initSpeicherHinweis();
   if (istNimbus) symbol(); // gewähltes Symbol fürs nächste Startbild merken
   $('btnQuellenFuss').addEventListener('click', () => { $('quellen').hidden = false; });
   $('btnQuellenZu').addEventListener('click', () => { $('quellen').hidden = true; });

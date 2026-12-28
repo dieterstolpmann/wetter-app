@@ -6,7 +6,7 @@ import { renderRegenNah, renderSchnee, renderLuft } from './extras.js';
 import { ladeWarnungen, ladeWarnOrte, renderWarnungen } from './warnungen.js';
 import { initRadar, oeffneRadar, wechsleRadarOrt } from './radar.js';
 import { initDiagramme, oeffneDiagramme, schliesseDiagramme, aktualisiereDiagramme } from './diagramme.js';
-import { initEinstellungen } from './einst.js';
+import { initEinstellungen, zeigeSpeicherHinweis } from './einst.js';
 import { initHilfe } from './hilfe.js';
 import { initTagSeite, oeffneTag, aktualisiereTag } from './tagseite.js';
 import { pruefeBeimStart } from './update.js';
@@ -69,6 +69,7 @@ window.addEventListener('scroll', haftKopf, { passive: true });
 window.addEventListener('resize', haftKopf);
 
 function zeichneKopf() {
+  zeigeSpeicherHinweis();
   $('ortName').textContent = ort ? (ort.name === OHNE_NAME ? t('app.meinStandort') : ort.name) : t('app.ortWaehlen');
   const land = store.landKuerzel(ort); // nur außerhalb Deutschlands, z. B. „US“
   $('ortLand').textContent = land;

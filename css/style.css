@@ -446,6 +446,9 @@ a.zeile { color: inherit; text-decoration: none; }
 .uebertragen summary::-webkit-details-marker { display: none; }
 .uebertragen[open] summary { border-bottom: 0; }
 .ue-inhalt { padding: 0 0 .8rem; }
+.speicher-hinweis { margin: 0 .8rem .4rem; padding: .7rem .9rem; font-size: .85rem; }
+.speicher-hinweis p { margin: 0; }
+.speicher-hinweis .knopf { padding: .4rem .8rem; font-size: .85rem; }
 .ue-knoepfe { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0; }
 .knopf.zweit { background: transparent; color: var(--text); border: 1px solid var(--text2); }
 .ue-feld { display: block; width: 100%; box-sizing: border-box; min-height: 4.5rem; margin: .4rem 0; padding: .5rem; border: 1px solid var(--linie); border-radius: .6rem; background: var(--cover); color: var(--text); font-family: inherit; font-size: .8rem; line-height: 1.3; overflow-wrap: anywhere; resize: vertical; }
